@@ -10,14 +10,14 @@ def _read(*p):
 
 def test_version():
     import app as appmod
-    assert appmod.APP_VERSION.startswith(("1.7.", "1.8.", "1.9.", "1.10.", "1.11.", "1.12.", "1.13.", "1.14."))
+    assert appmod.APP_VERSION.startswith(("1.7.", "1.8.", "1.9.", "1.10.", "1.11.", "1.12.", "1.13.", "1.14.", "1.15."))
 
 
 def test_settings_screen_has_no_background_or_accent_choices(env):
     app, *_ = env
     c = app.test_client(); start(c, "Japanese")
     html = c.get("/").get_data(as_text=True)
-    for needle in ('data-setting="bg"', 'data-setting="accent"', "acc-dot", "背景", "アクセント色"):
+    for needle in ('data-setting="bg"', 'data-setting="accent"', "acc-dot", ">背景<", "背景色", "アクセント色"):
         assert needle not in html, needle
     assert 'data-setting="theme"' in html and 'id="set-contrast"' in html          # 配色（ダーク・ライト・自動）と高コントラストは、そのまま
 

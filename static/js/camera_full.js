@@ -59,10 +59,14 @@ async function toggleTorch() {
 }
 
 // 撮った（選んだ）写真をカメラタブに出す。翻訳は「翻訳する」を押したときだけ（無料枠を使わない）
-function camTake(dataUrl) {
+async function camTake(dataUrl) {
+    closeCameraFull();
+    if (typeof PhotoOnline !== 'undefined') {                                       // 送る前に、範囲・向き・傾きを選ぶ（v1.15.0）。やめたら、何も変えない
+        dataUrl = await PhotoOnline.adjustDataUrl(dataUrl);
+        if (!dataUrl) return;
+    }
     $('camera_data').value = dataUrl;
     if (typeof storeLastImage === 'function') storeLastImage(dataUrl, 'camera');   // 結果に写真を重ねて見せるため、端末に一時保持
-    closeCameraFull();
     const pv = $('camera-preview');
     pv.src = dataUrl;
     pv.classList.remove('hidden');

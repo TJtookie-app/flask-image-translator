@@ -28,6 +28,7 @@
 
 <!-- 2. 画像 -->
 <div id="tab-image" class="tab-content hidden space-y-4">
+    {% include 'components/photo_panel.html' %}
     <form action="/" method="POST" enctype="multipart/form-data" class="tx-form space-y-4">
         <input type="hidden" name="mode" value="image">
         <input type="hidden" name="overlay" value="1">
@@ -39,7 +40,7 @@
                     <p class="text-sm text-slate-300 font-medium">{{ ui.file_input_label }}</p>
                     <p class="text-xs text-slate-400 mt-1">PNG, JPG, WEBP, HEIC, PDF</p>
                 </div>
-                <input type="file" name="image" accept="image/*,application/pdf,.pdf" required class="hidden" onchange="document.getElementById('img-file-name').textContent = this.files[0] ? this.files[0].name : ''">
+                <input type="file" name="image" accept="image/*,application/pdf,.pdf" required class="hidden" onchange="imageChosen(this)">
             </label>
             <p id="img-file-name" class="text-xs text-indigo-400 mt-2 h-4 font-medium break-all"></p>
             <p class="text-xs text-slate-400 mt-1 text-center">{{ ui.pdf_hint|replace('{m}', pdf_max_pages|string) }}</p>

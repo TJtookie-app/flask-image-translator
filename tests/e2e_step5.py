@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # ---- 画像の重ね翻訳 ----
     pg.click("#nav-image")
     check("overlay hidden before translating", not pg.is_visible("#overlay-box"))
-    pg.set_input_files("#tab-image input[type=file]", imgpath)
+    pg.set_input_files("#tab-image input[type=file]", imgpath); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=10000); pg.click('#omt-pv-go'); pg.wait_for_function("document.querySelector('#tab-image input[type=file]').files.length === 1")
     pg.click("#tab-image button[type=submit]")
     pg.wait_for_selector("#overlay-box:not(.hidden)")
     pg.wait_for_function("document.getElementById('overlay-img').complete && document.getElementById('overlay-img').naturalWidth>0")

@@ -54,7 +54,7 @@ with sync_playwright() as p:
 
     # ================= 画像タブ: 結果の操作ボタン =================
     pg.goto(B + "/", wait_until="domcontentloaded"); pg.click("#nav-image")
-    pg.set_input_files("#tab-image input[type=file]", imgpath)
+    pg.set_input_files("#tab-image input[type=file]", imgpath); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=10000); pg.click('#omt-pv-go'); pg.wait_for_function("document.querySelector('#tab-image input[type=file]').files.length === 1")
     pg.click("#tab-image button[type=submit]")
     pg.wait_for_selector("#overlay-box:not(.hidden)")
     pg.wait_for_function("document.getElementById('overlay-img').complete && document.getElementById('overlay-img').naturalWidth>0")
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     check("camera tab overlay hidden before translating", hidden(pg, "#ovc-box"))
     pg.click("#camera-open-btn")
     pg.wait_for_function("document.getElementById('camera-video').videoWidth > 0", timeout=15000)
-    pg.click("#camera-capture-btn")
+    pg.click("#camera-capture-btn"); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=10000); pg.click('#omt-pv-go')
     pg.click("#camera-submit-btn")
     pg.wait_for_selector("#ovc-box:not(.hidden)", timeout=20000)
     pg.wait_for_function("document.getElementById('ovc-img').complete && document.getElementById('ovc-img').naturalWidth>0")

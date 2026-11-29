@@ -29,7 +29,7 @@ def badge(pg, ui, detected, via="image"):
     DETECTED["v"] = detected
     pg.context.request.post(B + "/set-display-language", form={"ui_lang": ui})
     pg.goto(B + "/", wait_until="domcontentloaded"); pg.click("#nav-image")
-    pg.set_input_files("#tab-image input[type=file]", imgpath)
+    pg.set_input_files("#tab-image input[type=file]", imgpath); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=10000); pg.click('#omt-pv-go'); pg.wait_for_function("document.querySelector('#tab-image input[type=file]').files.length === 1")
     pg.click("#tab-image button[type=submit]")
     pg.wait_for_selector(".lang-badge")
     pg.wait_for_load_state("load")   # 言語名の書き換え（display.js）は読み込み後に走る。先に読むと「Español (Spanish)」のままになる
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     DETECTED["v"] = "es"
     ctx.request.post(B + "/set-display-language", form={"ui_lang": "Japanese"})
     pg.goto(B + "/", wait_until="domcontentloaded"); pg.click("#nav-image")
-    pg.set_input_files("#tab-image input[type=file]", imgpath)
+    pg.set_input_files("#tab-image input[type=file]", imgpath); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=10000); pg.click('#omt-pv-go'); pg.wait_for_function("document.querySelector('#tab-image input[type=file]').files.length === 1")
     check("overlay mode used", pg.evaluate("document.querySelector('#tab-image input[name=overlay]') !== null"))
     check("no JS errors", not errs)
     if errs: print(errs)

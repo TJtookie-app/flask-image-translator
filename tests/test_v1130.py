@@ -42,9 +42,9 @@ def test_offline_screen_has_the_panel_and_the_scripts_load_in_order(env):
         assert f'id="{i}"' in off, i
     assert 'style="touch-action:none"' in off and 'value="11"' in off and 'value="6"' in off
     order = re.findall(r"js/([a-z_0-9]+)\.js", _read("templates", "offline.html"))
-    assert order.index("offline_mt_tab") < order.index("offline_ocr_img") < order.index("offline_photo_ui") < order.index("offline_photo") < order.index("pwa")
+    assert order.index("offline_mt_tab") < order.index("photo_img") < order.index("photo_panel") < order.index("offline_photo") < order.index("pwa")
     main = c.get("/").get_data(as_text=True)
-    assert 'id="omt-panel"' not in main and "offline_ocr_img" not in main
+    assert "offline_photo.js" not in main and "offline_overlay" not in main          # v1.15.0: 範囲を選ぶ画面（photo_panel.js）は、オンラインの画像・カメラにも使う
     for pk in NEW:
         assert f'data-pack="{pk}"' in main and f'data-ocr-pack="{pk}"' in main
     for name in ("Portuguese", "Vietnamese"):
@@ -52,7 +52,7 @@ def test_offline_screen_has_the_panel_and_the_scripts_load_in_order(env):
 
 
 def test_files_are_small_and_do_not_use_innerhtml():
-    for f in ("offline_ocr", "offline_ocr_img", "offline_photo_ui", "offline_photo", "offline_ocr_ui"):
+    for f in ("offline_ocr", "photo_img", "photo_panel", "offline_photo", "offline_ocr_ui"):
         js = _read("static", "js", f + ".js")
         assert len(js.splitlines()) <= 200 and "innerHTML" not in js, f
 

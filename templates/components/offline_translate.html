@@ -39,29 +39,7 @@
             <button type="button" id="omt-ov-close" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100">{{ ui.pov_close }}</button>
         </div>
     </div>
-    <!-- 読み取る前の画面（v1.13.0）: 範囲を指で選ぶ・回す・傾き・補正・縦書き・並び方。動きは static/js/offline_photo_ui.js -->
-    <div id="omt-panel" class="hidden space-y-2 rounded-xl border border-slate-600 p-2.5">
-        <p class="text-xs text-slate-300 leading-relaxed">{{ ui.ocr_p_title }}</p>
-        <canvas id="omt-pv" class="w-full rounded-lg bg-black" style="touch-action:none"></canvas>
-        <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="omt-pv-l" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100" aria-label="{{ ui.ocr_p_left }}">↺ {{ ui.ocr_p_left }}</button>
-            <button type="button" id="omt-pv-r" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100" aria-label="{{ ui.ocr_p_right }}">↻ {{ ui.ocr_p_right }}</button>
-            <button type="button" id="omt-pv-all" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100">{{ ui.ocr_p_all }}</button>
-        </div>
-        <label class="flex items-center gap-2 text-xs text-slate-300">{{ ui.ocr_p_tilt }}<input type="range" id="omt-pv-tilt" min="-15" max="15" step="0.5" value="0" class="flex-1"><span id="omt-pv-deg" class="w-10 text-right">0°</span></label>
-        <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="omt-pv-fix" checked> {{ ui.ocr_p_fix }}</label>
-        <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="omt-pv-inv"> {{ ui.ocr_p_invert }}</label>
-        <label id="omt-pv-vertrow" class="hidden flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="omt-pv-vert"> {{ ui.ocr_p_vert }}</label>
-        <select id="omt-pv-psm" class="w-full rounded-xl border border-slate-700 bg-transparent text-sm text-slate-100 p-2.5 min-h-[2.75rem]">
-            <option value="3">{{ ui.ocr_p_psm_auto }}</option>
-            <option value="11">{{ ui.ocr_p_psm_sparse }}</option>
-            <option value="6">{{ ui.ocr_p_psm_block }}</option>
-        </select>
-        <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="omt-pv-cancel" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100">{{ ui.ocr_p_cancel }}</button>
-            <button type="button" id="omt-pv-go" class="min-h-[2.75rem] bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl">{{ ui.ocr_p_go }}</button>
-        </div>
-    </div>
+    {% include 'components/photo_panel.html' %}
     <div id="omt-tab-need" class="hidden rounded-xl bg-amber-950/30 border border-amber-900/60 p-2.5 space-y-2">
         <p class="text-xs text-amber-200 leading-relaxed">{{ ui.ot_need }} <span id="omt-tab-missing" class="font-semibold"></span></p>
         <button type="button" id="omt-tab-open" class="w-full min-h-[2.75rem] bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl py-2 transition"><i class="fa-solid fa-gear"></i> {{ ui.ot_open }}</button>
