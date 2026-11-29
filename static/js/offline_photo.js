@@ -26,6 +26,7 @@
         if (!OfflineOCR.supported()) { say(UI.ocr_unsupported, true); return; }
         if (!code || !OfflineOCR.isDownloaded(code)) { say(UI.ocr_need.replace('{l}', native), true); return; }
         busy = true; say('');
+        document.dispatchEvent(new CustomEvent('omt-photo-read', { detail: null }));   // 前の「写真に訳を重ねる」を閉じる
         try {
             const sel = typeof PhotoPanel !== 'undefined' ? await PhotoPanel.open(file, from === 'Japanese') : { canvas: file, fix: true, invert: false, psm: '3' };
             if (!sel) { busy = false; return; }                                   // やめた
@@ -42,6 +43,8 @@
             const text = await OfflineOCR.recognize(sel.canvas, use, { fix: sel.fix, invert: sel.invert, psm: sel.psm });
             if (!text) { say(UI.ocr_empty, true); }
             else {
+                const lines = OfflineOCR.lastLines || [];
+                if (!sel.vertical && lines.length && sel.canvas instanceof HTMLCanvasElement) document.dispatchEvent(new CustomEvent('omt-photo-read', { detail: { canvas: sel.canvas, lines, from } }));   // 縦書きは、横に重ねると読みにくいので出さない
                 say(UI.ocr_done.replace('{s}', ((Date.now() - t0) / 1000).toFixed(1)));
                 const ta = $t('omt-tab-in');
                 ta.value = text.slice(0, 2000);

@@ -86,6 +86,17 @@ const OfflineOCR = (function () {
         return t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
     }
 
+    // 認識結果から、行ごとの { text, x0, y0, x1, y1 } を取り出す（Tesseract.js 6 は blocks の中、古い形は lines）
+    function linesOf(data) {
+        const out = [], push = (l) => {
+            const b = l && l.bbox, t = clean(l && l.text);
+            if (t && b && b.x1 > b.x0 && b.y1 > b.y0) out.push({ text: t.replace(/\n/g, ' '), x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 });
+        };
+        if (data && data.lines && data.lines.length) data.lines.forEach(push);
+        else ((data && data.blocks) || []).forEach((bl) => (bl.paragraphs || []).forEach((pa) => (pa.lines || []).forEach(push)));
+        return out;
+    }
+
     // input: 写真（File）か、下ごしらえ済みの canvas。opt: { fix: 暗さ・影を補正, invert: 白い文字, psm: 文字の並び方（'3' 自動 / '11' ばらばら / '6' ひとかたまり / '5' 縦書き）}
     async function recognize(input, code, opt) {
         opt = opt || {};
@@ -95,7 +106,8 @@ const OfflineOCR = (function () {
         const w = await make(code), t0 = Date.now();
         try {
             if (opt.psm && String(opt.psm) !== '3') await w.setParameters({ tessedit_pageseg_mode: String(opt.psm) });
-            const r = await w.recognize(canvas), text = clean(r && r.data && r.data.text);
+            const r = await w.recognize(canvas, {}, { text: true, blocks: true }), text = clean(r && r.data && r.data.text);
+            api.lastLines = linesOf(r && r.data);                       // 行ごとの位置（写真に訳を重ねる用。canvas と同じ座標）
             log(code + ': read ' + text.length + ' chars (' + (Date.now() - t0) + ' ms)');
             return text;
         } catch (e) { log(code + ': read FAILED ' + ((e && e.message) || e)); throw e; }
@@ -111,5 +123,6 @@ const OfflineOCR = (function () {
         try { await navigator.clipboard.writeText(diag()); return true; } catch (e) { return false; }
     }
 
-    return { supported, codeFor, isDownloaded, packReady, download, remove, recognize, toCanvas, clean, diag, copyDiag, PACK, CODE, VERT: 'jpn_vert', dataPath, LIB };
+    const api = { lastLines: [], supported, codeFor, isDownloaded, packReady, download, remove, recognize, toCanvas, clean, diag, copyDiag, PACK, CODE, VERT: 'jpn_vert', dataPath, LIB };
+    return api;
 })();

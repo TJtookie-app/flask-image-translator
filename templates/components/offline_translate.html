@@ -29,6 +29,16 @@
         <p id="omt-photo-msg" class="hidden text-xs text-slate-300 leading-relaxed break-words whitespace-pre-wrap" role="status"></p>
         <button type="button" id="omt-photo-copy" class="hidden min-h-[2.75rem] border border-slate-600 rounded-xl px-3 py-1.5 text-xs text-slate-200">{{ ui.omt_diag_copy }}</button>
     </div>
+    <!-- 写真に訳を重ねる（v1.14.0 試作）: 読み取りのあとだけ出る。動きは static/js/offline_overlay.js -->
+    <div id="omt-ov-box" class="hidden space-y-2">
+        <button type="button" id="omt-ov-btn" class="w-full min-h-[2.75rem] border border-indigo-400/60 text-indigo-100 hover:bg-indigo-500/20 text-sm font-semibold rounded-xl py-2 transition disabled:opacity-50"><i class="fa-solid fa-camera"></i> {{ ui.pov_btn }}</button>
+        <p id="omt-ov-msg" class="hidden text-xs text-slate-300 leading-relaxed break-words" role="status"></p>
+        <canvas id="omt-ov" class="hidden w-full rounded-lg bg-black"></canvas>
+        <div id="omt-ov-act" class="hidden grid grid-cols-2 gap-2">
+            <button type="button" id="omt-ov-save" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100">{{ ui.pov_save }}</button>
+            <button type="button" id="omt-ov-close" class="min-h-[2.75rem] border border-slate-600 rounded-xl text-sm text-slate-100">{{ ui.pov_close }}</button>
+        </div>
+    </div>
     <!-- 読み取る前の画面（v1.13.0）: 範囲を指で選ぶ・回す・傾き・補正・縦書き・並び方。動きは static/js/offline_photo_ui.js -->
     <div id="omt-panel" class="hidden space-y-2 rounded-xl border border-slate-600 p-2.5">
         <p class="text-xs text-slate-300 leading-relaxed">{{ ui.ocr_p_title }}</p>
