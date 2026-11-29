@@ -30,20 +30,19 @@ const PhotoOverlay = (function () {
         return { f, ls: wrap(g, text, w), lh: f * 1.15 };
     }
 
-    // 枠のすぐ外側の色の平均（紙や看板の地の色）
+    // 枠のすぐ外側の色（紙や看板の地の色）。中央値なので、隣の行の文字が少し入っても、色が暗くならない
     function ring(src, b) {
         const P = 3, x = Math.max(0, Math.floor(b.x0 - P)), y = Math.max(0, Math.floor(b.y0 - P));
         const w = Math.max(1, Math.min(src.width - x, Math.ceil(b.x1 - b.x0 + P * 2))), h = Math.max(1, Math.min(src.height - y, Math.ceil(b.y1 - b.y0 + P * 2)));
-        const d = src.getContext('2d').getImageData(x, y, w, h).data;
-        let r = 0, gg = 0, bb = 0, n = 0;
+        const d = src.getContext('2d').getImageData(x, y, w, h).data, ch = [[], [], []];
         for (let j = 0; j < h; j++) {
             for (let i = 0; i < w; i++) {
                 const px = x + i, py = y + j;
                 if (px >= b.x0 && px < b.x1 && py >= b.y0 && py < b.y1) continue;   // 文字のある中は使わない
-                const k = (j * w + i) * 4; r += d[k]; gg += d[k + 1]; bb += d[k + 2]; n++;
+                const k = (j * w + i) * 4; ch[0].push(d[k]); ch[1].push(d[k + 1]); ch[2].push(d[k + 2]);
             }
         }
-        return n ? [Math.round(r / n), Math.round(gg / n), Math.round(bb / n)] : [255, 255, 255];
+        return ch.map((a) => (a.length ? a.sort((p, q) => p - q)[a.length >> 1] : 255));
     }
 
     // items: [{ box: { x0, y0, x1, y1 }, out: 訳 }]。src は変えずに、重ねた新しい canvas を返す

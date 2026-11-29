@@ -8,9 +8,9 @@ from werkzeug.serving import make_server
 from app import app
 
 rates._http_get = lambda url: {"result": "success", "time_last_update_unix": 1794900000, "base_code": "USD", "rates": {"USD": 1, "JPY": 154.3}}
-srv = make_server("127.0.0.1", 5117, app, threaded=True)
+srv = make_server("127.0.0.1", 5119, app, threaded=True)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-B = "http://127.0.0.1:5117"
+B = "http://127.0.0.1:5119"
 LIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2"
 OCR_LIB = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"
 OCR_DATA = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/"
@@ -94,6 +94,17 @@ with sync_playwright() as p:
     check(f"the original text is painted over with the ground colour {r['outCorner']}", r["outCorner"][:3] == [250, 240, 200])
     check(f"new (dark) text is drawn on it, much less ink than the black block {r['darkOut']} < {r['darkSrc']}", 50 < r["darkOut"] < r["darkSrc"] / 2)
     check(f"a long translation wraps to more lines {r['fitLong']}", 2 <= r["fitLong"] <= 4)
+    r = pg.evaluate("""() => {
+        const c = document.createElement('canvas'); c.width = 300; c.height = 120; const g = c.getContext('2d');
+        g.fillStyle = 'rgb(240,240,240)'; g.fillRect(0, 0, 300, 120); g.fillStyle = '#000';
+        g.fillRect(100, 25, 60, 2); g.fillRect(150, 92, 40, 2);                       // 隣の行の文字の一部が、枠のすぐ外に入っている
+        return { ring: PhotoOverlay.ring(c, { x0: 50, y0: 30, x1: 250, y1: 90 }),
+                 tidy: ['その 友, アントイ,', 'それ を 実行 し なさ い.ギコヅ と いう 人', '(それ と 同じ).', '価格は 1,000 円 です.'].map((t) => OfflineText.tidy(t, 'Japanese')),
+                 zh: OfflineText.tidy('你 好, 世界.', 'Chinese (Simplified)'), en: OfflineText.tidy('Hello, world.', 'English') };
+    }""")
+    check(f"the ground colour ignores a little ink next to the box (median) {r['ring']}", r["ring"] == [240, 240, 240])
+    check(f"Japanese output: no spaces between characters, 、 and 。 {r['tidy']}", r["tidy"] == ["その友、アントイ、", "それを実行しなさい。ギコヅという人", "(それと同じ)。", "価格は 1,000 円です。"])
+    check(f"Chinese output is tidied too, English is left alone {r['zh']} {r['en']}", r["zh"] == "你好，世界。" and r["en"] == "Hello, world.")
     # ---- 1) 日本語パック → 写真 → 読み取り → 重ねるボタン ----
     pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
     pg.locator('.ocr-row[data-ocr-pack="ja"] .ocr-get').click()

@@ -39,6 +39,17 @@ const OfflineText = (function () {
 
     const joiner = (to) => (LANG[to] && (LANG[to].code === 'ja' || LANG[to].code === 'zh') ? '' : ' ');
 
+    // 日本語・中国語の訳の整え（v1.14.0）: モデルは、単語の間に空白を入れ、句読点も半角で出す。文字どうしの空白を詰め、読点・句点にする
+    const CJKR = '\\u3000-\\u9fff\\uff00-\\uffef';
+    function tidy(out, to) {
+        const code = LANG[to] && LANG[to].code;
+        if (code !== 'ja' && code !== 'zh') return out;
+        const comma = code === 'ja' ? '、' : '，', stop = '。';
+        return String(out || '').replace(new RegExp('([' + CJKR + ']) +(?=[' + CJKR + '])', 'g'), '$1')
+            .replace(new RegExp('([\\u3040-\\u9fff])\\s*,\\s*', 'g'), '$1' + comma)
+            .replace(new RegExp('([\\u3040-\\u9fff)）」』])\\s*\\.', 'g'), '$1' + stop);
+    }
+
     // 1文ずつ: メモリー（同じ文）→ 端末内の AI（手順の順に、全文を1つのモデルで訳してから、次のモデルへ。モデルの入れ替えを減らす）
     async function byModel(text, steps, to) {
         const sentences = [];                               // 文: { s, out } 。改行は { nl: true }
@@ -58,7 +69,7 @@ const OfflineText = (function () {
         }
         for (const x of todo) x.cur = x.s;
         for (const st of steps) for (const x of todo) x.cur = await OfflineMT.translate(st.pair, x.cur, st.prefix);
-        for (const x of todo) x.out = x.cur;
+        for (const x of todo) x.out = tidy(x.cur, to);
         const sep = joiner(to), lines = [[]];
         for (const x of sentences) { if (x.nl) lines.push([]); else lines[lines.length - 1].push(x.out); }
         return { out: lines.map((l) => l.join(sep)).join('\n'), mem, ai: todo.length };
@@ -88,7 +99,7 @@ const OfflineText = (function () {
     // 「足りないモデル: 中国語 → 英語、…」（設定のラベルと同じ名前）
     const missingText = (list) => (list && list.length ? ' ' + UI.ot_missing.replace('{m}', list.map((p) => UI['omt_' + p.replace('-', '_')] || p).join('、')) : '');
 
-    return { translate, route, detect, viaText, missingText, NAMES, LANG, HAVE, LATIN_LANGS };
+    return { translate, route, detect, tidy, viaText, missingText, NAMES, LANG, HAVE, LATIN_LANGS };
 })();
 
 // ---- 通常の画面の「テキスト」: 圏外のときだけ、サーバーに送らずここで訳す ----
