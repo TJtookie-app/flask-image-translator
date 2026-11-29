@@ -15,6 +15,13 @@
         </div>
     </div>
     <textarea id="omt-tab-in" rows="4" maxlength="2000" placeholder="{{ ui.ot_ph }}" class="w-full rounded-xl border border-slate-700 bg-transparent text-sm text-slate-100 p-2.5"></textarea>
+    <!-- 声で入力する案内（v1.13.2）: 圏外では、このアプリのマイク（ブラウザの音声認識）は使えない。iPhone のキーボードのマイクを案内する -->
+    <details id="omt-voice" class="rounded-xl border border-slate-700 px-3 py-2">
+        <summary class="cursor-pointer text-xs font-semibold text-slate-200 min-h-[2.75rem] flex items-center gap-2"><i class="fa-solid fa-microphone"></i> {{ ui.omt_voice_title }}</summary>
+        <ol class="list-decimal pl-5 pb-1 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            <li>{{ ui.omt_voice_1 }}</li><li>{{ ui.omt_voice_2 }}</li><li>{{ ui.omt_voice_3 }}</li>
+        </ol>
+    </details>
     <!-- 写真から読み取る（v1.12.0 試作）: 設定で文字認識のデータを入れた言語だけ。読み取った文字は上の欄に入り、そのまま翻訳する。動きは static/js/offline_photo.js -->
     <div class="space-y-1.5">
         <label for="omt-photo" class="flex items-center justify-center gap-2 min-h-[2.75rem] cursor-pointer border border-slate-600 hover:bg-slate-800 text-slate-100 text-sm font-semibold rounded-xl py-2 transition"><i class="fa-solid fa-camera"></i> {{ ui.ocr_photo_btn }}</label>

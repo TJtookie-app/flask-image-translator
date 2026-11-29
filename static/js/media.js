@@ -35,6 +35,7 @@ function toggleVoiceRecording() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const status = $('voice-status');
     if (!SR) { status.textContent = UI.err_no_speech_api; return; }
+    if (navigator.onLine === false && !isRecording) { status.textContent = UI.voice_offline; return; }   // 圏外: 音声認識は通信が必要。キーボードのマイクを案内する
     if (isRecording && recognition) { recognition.stop(); return; }
 
     recognition = new SR();
@@ -55,6 +56,7 @@ function toggleVoiceRecording() {
         $('voice-form').classList.remove('hidden');
     };
     recognition.onerror = (event) => {
+        if (event.error === 'network') { status.textContent = UI.voice_offline; return; }
         status.textContent = (event.error === 'no-speech') ? UI.err_no_speech : (UI.err_no_speech + ' (' + event.error + ')');
     };
     recognition.onend = () => {
