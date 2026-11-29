@@ -1,4 +1,5 @@
-// オフライン画面の「写真から読み取る」: 写真の文字を端末内で読んで、そのまま翻訳する（v1.12.0 試作）。読み取る言語は、上の翻訳元の言語
+// オフライン画面の「写真から読み取る」: 写真を選ぶ → 範囲・向き・補正を選ぶ（offline_photo_ui.js）→ 端末内で読む → そのまま翻訳する（v1.12.0 試作、v1.13.0 で選べる画面を追加）
+// 読み取る言語は、上の翻訳元の言語
 (function () {
     const input = document.getElementById('omt-photo');
     if (!input || typeof OfflineOCR === 'undefined') return;
@@ -24,10 +25,21 @@
         const native = (typeof langByName === 'function' && (langByName(from) || {}).native) || from;
         if (!OfflineOCR.supported()) { say(UI.ocr_unsupported, true); return; }
         if (!code || !OfflineOCR.isDownloaded(code)) { say(UI.ocr_need.replace('{l}', native), true); return; }
-        busy = true; say(UI.ocr_reading);
-        const t0 = Date.now();
+        busy = true; say('');
         try {
-            const text = await OfflineOCR.recognize(file, code);
+            const sel = typeof PhotoPanel !== 'undefined' ? await PhotoPanel.open(file, from === 'Japanese') : { canvas: file, fix: true, invert: false, psm: '3' };
+            if (!sel) { busy = false; return; }                                   // やめた
+            let use = code;
+            if (sel.vertical) {                                                   // 縦書きは、別のデータ。無ければ、このとき入れる（通信が必要）
+                use = OfflineOCR.VERT;
+                if (!OfflineOCR.isDownloaded(use)) {
+                    say(UI.ocr_p_vert_dl);
+                    try { await OfflineOCR.download(use); } catch (e) { say(UI.ocr_p_vert_fail + ' (' + ((e && e.message) || e) + ')', true, true); busy = false; return; }
+                }
+            }
+            say(UI.ocr_reading);
+            const t0 = Date.now();
+            const text = await OfflineOCR.recognize(sel.canvas, use, { fix: sel.fix, invert: sel.invert, psm: sel.psm });
             if (!text) { say(UI.ocr_empty, true); }
             else {
                 say(UI.ocr_done.replace('{s}', ((Date.now() - t0) / 1000).toFixed(1)));

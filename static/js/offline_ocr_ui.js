@@ -37,7 +37,7 @@
 
     function del(pk) {
         if (busy || !window.confirm(UI.omt_confirm_del)) return;
-        OfflineOCR.remove(OfflineOCR.PACK[pk].filter((c) => c !== 'eng' || !other(pk)));
+        OfflineOCR.remove(OfflineOCR.PACK[pk].filter((c) => c !== 'eng' || !other(pk)).concat(pk === 'ja' ? [OfflineOCR.VERT] : []));   // 縦書きのデータは、日本語といっしょに消す
         paint(); document.dispatchEvent(new Event('ocr-changed'));
     }
     // 英語の認識データは、ほかの言語でも使うので、ほかに入れた言語が残っているあいだは消さない

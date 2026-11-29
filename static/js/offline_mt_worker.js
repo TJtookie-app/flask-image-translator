@@ -7,6 +7,8 @@ const MODELS = {
     'zh-en': 'Xenova/opus-mt-zh-en', 'en-zh': 'Xenova/opus-mt-en-zh', 'ko-en': 'Xenova/opus-mt-ko-en',
 };
 for (const c of ['es', 'fr', 'de', 'it', 'ru', 'id', 'ar', 'hi']) { MODELS[c + '-en'] = 'Xenova/opus-mt-' + c + '-en'; MODELS['en-' + c] = 'Xenova/opus-mt-en-' + c; }   // v1.11.2: 英語との両方向
+// v1.13.0: ポルトガル語は、ロマンス諸語の1つのモデル（書き先の印 >>pt<< が要る）。ベトナム語→英語だけ、別の置き場（onnx-community。デコーダが大きく、約210MB）
+MODELS['pt-en'] = 'Xenova/opus-mt-ROMANCE-en'; MODELS['en-pt'] = 'Xenova/opus-mt-en-ROMANCE'; MODELS['vi-en'] = 'onnx-community/opus-mt-vi-en'; MODELS['en-vi'] = 'Xenova/opus-mt-en-vi';
 let lib = null;
 const pipes = {};
 const post = (m) => self.postMessage(m);

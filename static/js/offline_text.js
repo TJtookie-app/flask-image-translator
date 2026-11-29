@@ -6,12 +6,12 @@ const OfflineText = (function () {
         'Japanese': { code: 'ja' }, 'English': { code: 'en' }, 'Korean': { code: 'ko' },
         'Chinese (Simplified)': { code: 'zh', tok: '>>cmn_Hans<<' }, 'Chinese (Traditional)': { code: 'zh', tok: '>>cmn_Hant<<' },
         'Spanish': { code: 'es' }, 'French': { code: 'fr' }, 'German': { code: 'de' }, 'Italian': { code: 'it' }, 'Russian': { code: 'ru' }, 'Indonesian': { code: 'id' },   // v1.11.2
-        'Arabic': { code: 'ar', tok: '>>ara<<' }, 'Hindi': { code: 'hi' },   // v1.12.1（アラビア語は、書き先の言語の印が要る）
+        'Arabic': { code: 'ar', tok: '>>ara<<' }, 'Hindi': { code: 'hi' }, 'Portuguese': { code: 'pt', tok: '>>pt<<' }, 'Vietnamese': { code: 'vi' },   // v1.13.0   // v1.12.1（アラビア語は、書き先の言語の印が要る）
     };
-    const LATIN_LANGS = ['English', 'Spanish', 'French', 'German', 'Italian', 'Indonesian'];   // アルファベットで書く言語（文字だけでは見分けられない）
+    const LATIN_LANGS = ['English', 'Spanish', 'French', 'German', 'Italian', 'Indonesian', 'Portuguese', 'Vietnamese'];   // アルファベットで書く言語（文字だけでは見分けられない）
     const NAMES = Object.keys(LANG);
     const HAVE = ['ja-en', 'en-ja', 'zh-en', 'en-zh', 'ko-en'];          // 使えるモデル（英語 → 韓国語は、使えるモデルが見つかっていない）
-    ['es', 'fr', 'de', 'it', 'ru', 'id', 'ar', 'hi'].forEach((c) => HAVE.push(c + '-en', 'en-' + c));
+    ['es', 'fr', 'de', 'it', 'ru', 'id', 'ar', 'hi', 'pt', 'vi'].forEach((c) => HAVE.push(c + '-en', 'en-' + c));
     const KANA = /[\u3040-\u30ff]/, HANGUL = /[\u1100-\u11ff\uac00-\ud7af]/, HAN = /[\u3400-\u9fff]/, LATIN = /[A-Za-z]/, CYRILLIC = /[\u0400-\u04ff]/, ARABIC = /[\u0600-\u06ff]/, DEVANAGARI = /[\u0900-\u097f]/;
     const PIECES = /.+?(?:[。！？!?]+|\.(?=\s|$)|$)\s*/g;     // offline_mt_worker.js の文の区切りと同じ
 

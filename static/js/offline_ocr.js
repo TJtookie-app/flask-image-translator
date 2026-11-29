@@ -7,10 +7,10 @@ const OfflineOCR = (function () {
     // 画面の言語名 → 認識データの名前
     const CODE = {
         'Japanese': 'jpn', 'English': 'eng', 'Chinese (Simplified)': 'chi_sim', 'Chinese (Traditional)': 'chi_tra', 'Korean': 'kor',
-        'Spanish': 'spa', 'French': 'fra', 'German': 'deu', 'Italian': 'ita', 'Russian': 'rus', 'Indonesian': 'ind', 'Arabic': 'ara', 'Hindi': 'hin',
+        'Spanish': 'spa', 'French': 'fra', 'German': 'deu', 'Italian': 'ita', 'Russian': 'rus', 'Indonesian': 'ind', 'Arabic': 'ara', 'Hindi': 'hin', 'Portuguese': 'por', 'Vietnamese': 'vie',
     };
     // 言語パックごとに入れる認識データ（英語は、どのパックにも入る。小さい）
-    const PACK = { ja: ['jpn', 'eng'], zh: ['chi_sim', 'chi_tra', 'eng'], ko: ['kor', 'eng'], es: ['spa', 'eng'], fr: ['fra', 'eng'], de: ['deu', 'eng'], it: ['ita', 'eng'], ru: ['rus', 'eng'], id: ['ind', 'eng'], ar: ['ara', 'eng'], hi: ['hin', 'eng'] };
+    const PACK = { ja: ['jpn', 'eng'], zh: ['chi_sim', 'chi_tra', 'eng'], ko: ['kor', 'eng'], es: ['spa', 'eng'], fr: ['fra', 'eng'], de: ['deu', 'eng'], it: ['ita', 'eng'], ru: ['rus', 'eng'], id: ['ind', 'eng'], ar: ['ara', 'eng'], hi: ['hin', 'eng'], pt: ['por', 'eng'], vi: ['vie', 'eng'] };
     const KEY = 'tl_ocr_v1';       // 入れ終えた認識データ: { jpn: 1, ... }（端末のこのブラウザの中だけ）
     const MAXSIDE = 1800;          // 大きすぎる写真は、この長さまで縮める（速さとメモリーのため）
     let loading = null;
@@ -86,11 +86,15 @@ const OfflineOCR = (function () {
         return t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
     }
 
-    async function recognize(file, code) {
-        const canvas = await toCanvas(file);
-        log('photo: ' + canvas.width + 'x' + canvas.height);
+    // input: 写真（File）か、下ごしらえ済みの canvas。opt: { fix: 暗さ・影を補正, invert: 白い文字, psm: 文字の並び方（'3' 自動 / '11' ばらばら / '6' ひとかたまり / '5' 縦書き）}
+    async function recognize(input, code, opt) {
+        opt = opt || {};
+        let canvas = typeof HTMLCanvasElement !== 'undefined' && input instanceof HTMLCanvasElement ? input : await toCanvas(input);
+        log('photo: ' + canvas.width + 'x' + canvas.height + ' fix=' + !!opt.fix + ' invert=' + !!opt.invert + ' psm=' + (opt.psm || '3'));
+        if ((opt.fix || opt.invert) && window.OcrImage) { const p0 = Date.now(); canvas = window.OcrImage.prepare(canvas, opt); log('prepare: ' + (Date.now() - p0) + ' ms'); }
         const w = await make(code), t0 = Date.now();
         try {
+            if (opt.psm && String(opt.psm) !== '3') await w.setParameters({ tessedit_pageseg_mode: String(opt.psm) });
             const r = await w.recognize(canvas), text = clean(r && r.data && r.data.text);
             log(code + ': read ' + text.length + ' chars (' + (Date.now() - t0) + ' ms)');
             return text;
@@ -107,5 +111,5 @@ const OfflineOCR = (function () {
         try { await navigator.clipboard.writeText(diag()); return true; } catch (e) { return false; }
     }
 
-    return { supported, codeFor, isDownloaded, packReady, download, remove, recognize, clean, diag, copyDiag, PACK, CODE, dataPath, LIB };
+    return { supported, codeFor, isDownloaded, packReady, download, remove, recognize, toCanvas, clean, diag, copyDiag, PACK, CODE, VERT: 'jpn_vert', dataPath, LIB };
 })();

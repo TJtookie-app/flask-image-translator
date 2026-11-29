@@ -21,7 +21,7 @@ window.Tesseract = { createWorker: async (lang, oem, opts) => {
   if (window.__ocr.fail) throw new Error('boom');
   const r = await fetch(opts.langPath + '/' + lang + '.traineddata.gz'); await r.arrayBuffer(); window.__ocr.urls.push(r.url);
   opts.logger({ status: 'loading language traineddata', progress: 1 });
-  return { recognize: async (c) => { window.__ocr.size = c.width + 'x' + c.height + ':' + lang; return { data: { text: window.__ocr.text } }; }, terminate: async () => {} };
+  return { setParameters: async (p) => { window.__ocr.params = p; }, recognize: async (c) => { window.__ocr.size = c.width + 'x' + c.height + ':' + lang; return { data: { text: window.__ocr.text } }; }, terminate: async () => {} };
 } };
 """
 CORS = {"Access-Control-Allow-Origin": "*"}
@@ -83,6 +83,8 @@ with sync_playwright() as p:
     def photo():
         pg.evaluate("""() => new Promise((ok) => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; c.getContext('2d').fillRect(0, 0, 50, 50);
             c.toBlob((b) => { const dt = new DataTransfer(); dt.items.add(new File([b], 'a.png', { type: 'image/png' })); const i = document.getElementById('omt-photo'); i.files = dt.files; i.dispatchEvent(new Event('change')); ok(); }); })""")
+    def photo_go(*a):
+        photo(*a); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=5000); pg.click('#omt-pv-go')
     # ---- 1) アラビア語のパック: 追加→モデルと写真データが入る→英語から訳すと、書き先の印が付く ----
     check("both bars list Arabic and Hindi", all(pg.locator(f"#omt-tab-from option[value='{n}']").count() == 1 for n in ("Arabic", "Hindi")))
     pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
@@ -98,10 +100,10 @@ with sync_playwright() as p:
     check(f"Arabic script turns From into Arabic {bar(pg)}", bar(pg)[0] == "Arabic")
     # ---- 3) 写真: 成功すると時間が出る。失敗すると診断のボタンが出て、コピーできる ----
     pg.select_option("#omt-tab-from", "Arabic"); pg.select_option("#omt-tab-to", "English")
-    pg.evaluate("window.__ocr.text = 'مرحبا'"); photo()
+    pg.evaluate("window.__ocr.text = 'مرحبا'"); photo_go()
     pg.wait_for_function("document.getElementById('omt-photo-msg').textContent.includes('秒')", timeout=10000)
     check("success: shows the time and no diagnostics button", not pg.is_visible("#omt-photo-copy"))
-    pg.evaluate("window.__ocr.fail = true"); photo()
+    pg.evaluate("window.__ocr.fail = true"); photo_go()
     pg.wait_for_function("document.getElementById('omt-photo-msg').textContent.includes('boom')", timeout=10000)
     check("failure: the diagnostics button appears", pg.is_visible("#omt-photo-copy"))
     pg.click("#omt-photo-copy"); pg.wait_for_timeout(300)

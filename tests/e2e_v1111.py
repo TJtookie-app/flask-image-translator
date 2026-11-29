@@ -57,7 +57,7 @@ with sync_playwright() as p:
     settings(pg)
     # ---- 1) 最初: 日本語⇄英語だけが並び、ほかは「言語を追加」の中 ----
     check(f"only the Japanese pack is listed at first {packs(pg)}", packs(pg) == ["ja"])
-    check("the add box is shown, with every other language to choose from", vis(pg, "#omt-add") and opts(pg) == ["zh", "ko", "es", "fr", "de", "it", "ru", "id", "ar", "hi"])
+    check("the add box is shown, with every other language to choose from", vis(pg, "#omt-add") and opts(pg) == ["zh", "ko", "es", "fr", "de", "it", "ru", "id", "ar", "hi", "pt", "vi"])
     check("the add button waits for a choice", pg.locator("#omt-add-btn").is_disabled())
     check("the test box is hidden while nothing is downloaded", not vis(pg, "#omt-test"))
     # ---- 2) 中国語を追加 → 両方向が順に入り、並ぶ ----
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelectorAll('.omt-row[data-pair=\"zh-en\"] .omt-del:not(.hidden), .omt-row[data-pair=\"en-zh\"] .omt-del:not(.hidden)').length === 2", timeout=15000)
     pg.wait_for_timeout(300)
     check(f"Chinese is listed with both directions downloaded {packs(pg)}", packs(pg) == ["ja", "zh"])
-    check(f"Chinese is gone from the choices {opts(pg)}", opts(pg) == ["ko", "es", "fr", "de", "it", "ru", "id", "ar", "hi"])
+    check(f"Chinese is gone from the choices {opts(pg)}", opts(pg) == ["ko", "es", "fr", "de", "it", "ru", "id", "ar", "hi", "pt", "vi"])
     check("run buttons: only the downloaded directions", pg.evaluate("Array.from(document.querySelectorAll('.omt-run')).filter(b => b.offsetParent).map(b => b.dataset.omtRun)") == ["zh-en", "en-zh"])
     # ---- 3) 再読み込み: ダウンロード済みの言語だけが並ぶ（追加した覚えがなくても） ----
     settings(pg)

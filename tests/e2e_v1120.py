@@ -21,7 +21,7 @@ window.Tesseract = { createWorker: async (lang, oem, opts) => {
   if (window.__ocr.fail) throw new Error('boom');
   const r = await fetch(opts.langPath + '/' + lang + '.traineddata.gz'); await r.arrayBuffer(); window.__ocr.urls.push(r.url);
   opts.logger({ status: 'loading language traineddata', progress: 1 });
-  return { recognize: async (c) => { window.__ocr.size = c.width + 'x' + c.height + ':' + lang; return { data: { text: window.__ocr.text } }; }, terminate: async () => {} };
+  return { setParameters: async (p) => { window.__ocr.params = p; }, recognize: async (c) => { window.__ocr.size = c.width + 'x' + c.height + ':' + lang; return { data: { text: window.__ocr.text } }; }, terminate: async () => {} };
 } };
 """
 CORS = {"Access-Control-Allow-Origin": "*"}
@@ -84,6 +84,8 @@ with sync_playwright() as p:
     def photo(w=3600, h=1800):
         pg.evaluate("""([w, h]) => new Promise((ok) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, 50, 50);
             c.toBlob((b) => { const dt = new DataTransfer(); dt.items.add(new File([b], 'a.png', { type: 'image/png' })); const i = document.getElementById('omt-photo'); i.files = dt.files; i.dispatchEvent(new Event('change')); ok(); }); })""", [w, h])
+    def photo_go(*a):
+        photo(*a); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=5000); pg.click('#omt-pv-go')
     # ---- 1) 設定: 日本語のパックに、写真の文字認識の行。入れる ----
     pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
     check(f"the Japanese pack has a photo-recognition row, not downloaded yet {state('ja')!r}", "未ダウンロード" in state("ja") and flags() == [])
@@ -96,7 +98,7 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelector('.omt-row[data-pair=\"ja-en\"] .omt-del:not(.hidden)')", timeout=10000)
     # ---- 2) 写真 → 読み取り（空白を除いて、改行は残す）→ そのまま翻訳。大きい写真は縮める ----
     pg.select_option("#omt-tab-from", "Japanese"); pg.select_option("#omt-tab-to", "English")
-    photo()
+    photo_go()
     pg.wait_for_function("document.getElementById('omt-tab-out').textContent.includes('ja-en')", timeout=10000)
     check(f"text read, cleaned and put in the box {pg.input_value('#omt-tab-in')!r}", pg.input_value("#omt-tab-in") == "駅は\nどこですか？")
     out = pg.inner_text("#omt-tab-out")
@@ -109,11 +111,11 @@ with sync_playwright() as p:
     msg = pg.inner_text("#omt-photo-msg")
     check(f"no data for Korean: says which language and does not read {msg!r}", "한국어" in msg and pg.evaluate("window.__ocr.size") is None)
     # ---- 4) 文字が読めなかったとき ----
-    pg.select_option("#omt-tab-from", "Japanese"); pg.evaluate("window.__ocr.text = ''"); photo(200, 100)
+    pg.select_option("#omt-tab-from", "Japanese"); pg.evaluate("window.__ocr.text = ''"); photo_go(200, 100)
     pg.wait_for_function("document.getElementById('omt-photo-msg').textContent.includes('読み取れませんでした')", timeout=5000)
     check("empty result: a how-to-shoot hint", "明るい" in pg.inner_text("#omt-photo-msg"))
     # ---- 5) エラー: 理由を添えて出す ----
-    pg.evaluate("window.__ocr.fail = true"); photo(200, 100)
+    pg.evaluate("window.__ocr.fail = true"); photo_go(200, 100)
     pg.wait_for_function("document.getElementById('omt-photo-msg').textContent.includes('boom')", timeout=5000)
     check("engine error is shown with its reason", "うまくいきませんでした" in pg.inner_text("#omt-photo-msg"))
     pg.evaluate("window.__ocr.fail = false; window.__ocr.text = 'x'")
@@ -129,7 +131,7 @@ with sync_playwright() as p:
     # ---- 7) 通常の画面の設定にも、行がある ----
     pg2 = ctx.new_page(); pg2.on("pageerror", lambda e: errs.append(str(e)))
     pg2.goto(B + "/", wait_until="networkidle"); pg2.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg2.wait_for_timeout(400)
-    check("the main page settings also show the photo row (and no photo button there)", pg2.locator(".ocr-row").count() == 11 and pg2.locator("#omt-photo").count() == 0)
+    check("the main page settings also show the photo row (and no photo button there)", pg2.locator(".ocr-row").count() == 13 and pg2.locator("#omt-photo").count() == 0)
     check(f"no page errors {errs}", not errs)
     br.close()
 print("FAILS:", fails); print("ALL PASS" if not fails else "SOME FAILED"); sys.exit(1 if fails else 0)

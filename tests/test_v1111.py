@@ -27,7 +27,7 @@ def test_template_has_packs_and_only_japanese_is_shown_first(env):
     app, *_ = env
     c = app.test_client(); start(c, "Japanese")
     html = c.get("/").get_data(as_text=True)
-    assert html.count('class="omt-pack ') == 11   # v1.12.1: ja zh ko es fr de it ru id ar hi
+    assert html.count('class="omt-pack ') == 13   # v1.13.0: ja zh ko es fr de it ru id ar hi pt vi
     ja = html.split('data-pack="ja"')[0].rsplit("<div", 1)[1]
     assert "hidden" not in ja and 'data-base="1"' in html.split('data-pack="ja"')[1][:30]
     for pk in ("zh", "ko", "es", "id"):
