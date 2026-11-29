@@ -197,6 +197,14 @@ html[data-theme=light] .money-select, html[data-theme=light] .money-popup { colo
 html[data-theme=light] .money-select option, html[data-theme=light] .money-select optgroup, html[data-theme=light] .money-popup option { background: var(--card); color: var(--text); }
 html[data-theme=light] .money-select option:disabled { color: #94a3b8; }
 
+/* V1.13.1: すべての select の開いたリストを、文字が読める配色にする（透明な select だと、白い一覧に薄い文字が出て見えなかった） */
+select { color-scheme: dark; }
+select option, select optgroup { background-color: #121A2E; color: #f1f5f9; }
+select option:disabled { color: #6F7A96; }
+html[data-theme=light] select { color-scheme: light; }
+html[data-theme=light] select option, html[data-theme=light] select optgroup { background-color: var(--card); color: var(--text); }
+html[data-theme=light] select option:disabled { color: #94a3b8; }
+
 /* ---- 下に固定するタブバー（V12.9.1: Instagram のような、浮いたカプセル型） ---- */
 :root { --nav-h: 4.4rem; --nav-gap: .4rem; }   /* カプセルの高さと、画面の下からの距離。本文の下の余白・「元に戻す」の位置はこの2つで決まる */
 .bottom-nav {
