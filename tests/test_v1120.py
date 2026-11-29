@@ -8,7 +8,7 @@ import pytest
 from conftest import ROOT, start
 
 LABELS = ["ocr_row", "ocr_intro", "ocr_photo_btn", "ocr_reading", "ocr_need", "ocr_empty", "ocr_err", "ocr_unsupported", "ocr_state_none"]
-PACKS = ["ja", "zh", "ko", "es", "fr", "de", "it", "ru", "id"]
+PACKS = ["ja", "zh", "ko", "es", "fr", "de", "it", "ru", "id", "ar", "hi"]
 
 
 def _read(*p):
@@ -61,7 +61,7 @@ def test_settings_have_an_ocr_row_in_every_pack_and_the_offline_screen_has_the_p
     for pk in PACKS:
         pack = html.split(f'data-pack="{pk}"', 1)[1].split('data-pack=', 1)[0]
         assert f'data-ocr-pack="{pk}"' in pack, pk
-    assert html.count('class="ocr-row ') == 9 and 'id="ocr-err"' in html and "写真の文字認識" in html
+    assert html.count('class="ocr-row ') == 11 and 'id="ocr-err"' in html and "写真の文字認識" in html
     off = c.get("/offline").get_data(as_text=True)
     assert 'id="omt-photo"' in off and 'accept="image/*"' in off and 'id="omt-photo-msg"' in off and "写真から読み取る" in off
     assert 'id="omt-photo"' not in html
@@ -76,7 +76,7 @@ def _ocr(expr):
 @pytest.mark.skipif(shutil.which("node") is None, reason="node がない")
 def test_every_offline_language_has_ocr_data_and_every_pack_lists_english_too():
     out = _ocr("[Object.keys(O.CODE).length, O.codeFor('Japanese'), O.codeFor('Chinese (Traditional)'), O.codeFor('Klingon'), Object.keys(O.PACK).join(','), Object.values(O.PACK).every(a => a.indexOf('eng') >= 0)]")
-    assert out == '[11,"jpn","chi_tra","","ja,zh,ko,es,fr,de,it,ru,id",true]'
+    assert out == '[13,"jpn","chi_tra","","ja,zh,ko,es,fr,de,it,ru,id,ar,hi",true]'
     names = re.findall(r"'([A-Za-z() ]+)': \{ code:", _read("static", "js", "offline_text.js"))
     assert sorted(names) == sorted(_ocr("Object.keys(O.CODE)").strip("[]").replace('"', "").split(","))
 

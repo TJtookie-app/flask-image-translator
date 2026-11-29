@@ -65,7 +65,7 @@ def test_settings_has_the_card_after_translate_before_display(env):
     assert html.index('id="set-pron"') < html.index('id="omt-card"') < html.index('id="set-contrast"')
     for needle in ("オフライン翻訳（試作）", 'data-pair="ja-en"', 'data-pair="en-ja"', 'data-omt-run="ja-en"', 'id="omt-diag"', 'id="omt-copy"', "約100MB"):
         assert needle in html, needle
-    assert html.count('class="omt-row ') == 17      # v1.11.2: 17方向。v1.11.0: 日本語⇄英語、中国語⇄英語、韓国語→英語
+    assert html.count('class="omt-row ') == 21      # v1.11.2: 17方向。v1.11.0: 日本語⇄英語、中国語⇄英語、韓国語→英語
     off = c.get("/offline").get_data(as_text=True)
     assert 'id="omt-card"' in off and "js/offline_mt.js?v=" in off
 

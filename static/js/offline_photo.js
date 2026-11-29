@@ -3,11 +3,18 @@
     const input = document.getElementById('omt-photo');
     if (!input || typeof OfflineOCR === 'undefined') return;
     const $t = (id) => document.getElementById(id);
-    const say = (text, bad) => {
+    const copyBtn = $t('omt-photo-copy');
+    const say = (text, bad, withDiag) => {
         const m = $t('omt-photo-msg');
         m.textContent = text; m.classList.toggle('hidden', !text);
         m.classList.toggle('text-red-300', !!bad); m.classList.toggle('text-slate-300', !bad);
+        copyBtn.classList.toggle('hidden', !withDiag);   // 診断のボタンは、うまくいかなかったときだけ（データが無い・文字なしの案内には出さない）
     };
+    copyBtn.addEventListener('click', async () => {
+        const ok = await OfflineOCR.copyDiag();
+        if (ok) { copyBtn.textContent = UI.ocr_copied; setTimeout(() => { copyBtn.textContent = UI.omt_diag_copy; }, 1500); }
+        else { say(OfflineOCR.diag(), true, true); }      // コピーできないときは、画面に出す（長押しでコピー）
+    });
     let busy = false;
     input.addEventListener('change', async () => {
         const file = input.files && input.files[0];
@@ -18,17 +25,18 @@
         if (!OfflineOCR.supported()) { say(UI.ocr_unsupported, true); return; }
         if (!code || !OfflineOCR.isDownloaded(code)) { say(UI.ocr_need.replace('{l}', native), true); return; }
         busy = true; say(UI.ocr_reading);
+        const t0 = Date.now();
         try {
             const text = await OfflineOCR.recognize(file, code);
             if (!text) { say(UI.ocr_empty, true); }
             else {
-                say('');
+                say(UI.ocr_done.replace('{s}', ((Date.now() - t0) / 1000).toFixed(1)));
                 const ta = $t('omt-tab-in');
                 ta.value = text.slice(0, 2000);
                 ta.dispatchEvent(new Event('input'));       // 文字から言語を合わせる
                 $t('omt-tab-run').click();                  // 続けて翻訳する（読み間違いは、文を直して、もう一度押せる）
             }
-        } catch (e) { say(UI.ocr_err + ' (' + ((e && e.message) || e) + ')', true); }
+        } catch (e) { say(UI.ocr_err + ' (' + ((e && e.message) || e) + ')', true, true); }
         busy = false;
     });
 })();

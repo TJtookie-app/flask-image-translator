@@ -20,7 +20,7 @@
     async function get(pk) {
         const row = rows.find((r) => r.dataset.ocrPack === pk);
         if (!row || busy || OfflineOCR.packReady(pk)) return;
-        busy = true; loading = pk; q('#ocr-err').classList.add('hidden'); paint();
+        busy = true; loading = pk; q('#ocr-err').classList.add('hidden'); q('#ocr-copy').classList.add('hidden'); paint();
         const bar = q('.ocr-bar', row), fill = q('.pbar-fill', bar);
         bar.classList.remove('hidden'); fill.style.width = '0%';
         const codes = OfflineOCR.PACK[pk].filter((c) => !OfflineOCR.isDownloaded(c));
@@ -29,7 +29,7 @@
                 await OfflineOCR.download(codes[i], (r) => { fill.style.width = Math.round(((i + r) / codes.length) * 100) + '%'; });
             }
         } catch (e) {
-            const err = q('#ocr-err'); err.textContent = UI.ocr_err + ' (' + ((e && e.message) || e) + ')'; err.classList.remove('hidden');
+            const err = q('#ocr-err'); err.textContent = UI.ocr_err + ' (' + ((e && e.message) || e) + ')'; err.classList.remove('hidden'); q('#ocr-copy').classList.remove('hidden');
         }
         busy = false; loading = ''; paint();
         document.dispatchEvent(new Event('ocr-changed'));
@@ -43,6 +43,10 @@
     // 英語の認識データは、ほかの言語でも使うので、ほかに入れた言語が残っているあいだは消さない
     const other = (pk) => Object.keys(OfflineOCR.PACK).some((k) => k !== pk && OfflineOCR.PACK[k].some((c) => c !== 'eng' && OfflineOCR.isDownloaded(c)));
 
+    q('#ocr-copy').addEventListener('click', async () => {
+        const b = q('#ocr-copy'), ok = await OfflineOCR.copyDiag();
+        if (ok) { b.textContent = UI.ocr_copied; setTimeout(() => { b.textContent = UI.omt_diag_copy; }, 1500); } else { q('#ocr-err').textContent = OfflineOCR.diag(); }
+    });
     if (!OfflineOCR.supported()) { rows.forEach((r) => r.classList.add('hidden')); return; }
     rows.forEach((r) => {
         q('.ocr-get', r).addEventListener('click', () => get(r.dataset.ocrPack));

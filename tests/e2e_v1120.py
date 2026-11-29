@@ -102,7 +102,7 @@ with sync_playwright() as p:
     out = pg.inner_text("#omt-tab-out")
     check(f"and translated right away {out!r}", out == "<ja-en:駅は> <ja-en:どこですか？>".replace("> <", ">\n<") or "ja-en" in out)
     check(f"the photo was shrunk to 1800 on the long side and read as jpn {pg.evaluate('window.__ocr.size')}", pg.evaluate("window.__ocr.size") == "1800x900:jpn")
-    check("the progress message is cleared", not pg.is_visible("#omt-photo-msg"))
+    check("a done message with the time is shown, no diagnostics button", "読み取りました" in pg.inner_text("#omt-photo-msg") and not pg.is_visible("#omt-photo-copy"))
     # ---- 3) 認識データが無い言語 ----
     pg.select_option("#omt-tab-from", "Korean"); pg.evaluate("window.__ocr.size = null"); photo(200, 100)
     pg.wait_for_function("!document.getElementById('omt-photo-msg').classList.contains('hidden')", timeout=5000)
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     # ---- 7) 通常の画面の設定にも、行がある ----
     pg2 = ctx.new_page(); pg2.on("pageerror", lambda e: errs.append(str(e)))
     pg2.goto(B + "/", wait_until="networkidle"); pg2.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg2.wait_for_timeout(400)
-    check("the main page settings also show the photo row (and no photo button there)", pg2.locator(".ocr-row").count() == 9 and pg2.locator("#omt-photo").count() == 0)
+    check("the main page settings also show the photo row (and no photo button there)", pg2.locator(".ocr-row").count() == 11 and pg2.locator("#omt-photo").count() == 0)
     check(f"no page errors {errs}", not errs)
     br.close()
 print("FAILS:", fails); print("ALL PASS" if not fails else "SOME FAILED"); sys.exit(1 if fails else 0)

@@ -7,13 +7,16 @@ const OfflineOCR = (function () {
     // 画面の言語名 → 認識データの名前
     const CODE = {
         'Japanese': 'jpn', 'English': 'eng', 'Chinese (Simplified)': 'chi_sim', 'Chinese (Traditional)': 'chi_tra', 'Korean': 'kor',
-        'Spanish': 'spa', 'French': 'fra', 'German': 'deu', 'Italian': 'ita', 'Russian': 'rus', 'Indonesian': 'ind',
+        'Spanish': 'spa', 'French': 'fra', 'German': 'deu', 'Italian': 'ita', 'Russian': 'rus', 'Indonesian': 'ind', 'Arabic': 'ara', 'Hindi': 'hin',
     };
     // 言語パックごとに入れる認識データ（英語は、どのパックにも入る。小さい）
-    const PACK = { ja: ['jpn', 'eng'], zh: ['chi_sim', 'chi_tra', 'eng'], ko: ['kor', 'eng'], es: ['spa', 'eng'], fr: ['fra', 'eng'], de: ['deu', 'eng'], it: ['ita', 'eng'], ru: ['rus', 'eng'], id: ['ind', 'eng'] };
+    const PACK = { ja: ['jpn', 'eng'], zh: ['chi_sim', 'chi_tra', 'eng'], ko: ['kor', 'eng'], es: ['spa', 'eng'], fr: ['fra', 'eng'], de: ['deu', 'eng'], it: ['ita', 'eng'], ru: ['rus', 'eng'], id: ['ind', 'eng'], ar: ['ara', 'eng'], hi: ['hin', 'eng'] };
     const KEY = 'tl_ocr_v1';       // 入れ終えた認識データ: { jpn: 1, ... }（端末のこのブラウザの中だけ）
     const MAXSIDE = 1800;          // 大きすぎる写真は、この長さまで縮める（速さとメモリーのため）
     let loading = null;
+    // うまくいかないときのための記録（診断）。経過の時間と、失敗の理由を残す
+    const T0 = Date.now(), logs = [];
+    const log = (m) => { logs.push(((Date.now() - T0) / 1000).toFixed(1) + 's ' + m); if (logs.length > 60) logs.shift(); };
 
     const flags = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
     const setFlag = (code, on) => {
@@ -30,9 +33,9 @@ const OfflineOCR = (function () {
         if (!loading) {
             loading = new Promise((ok, ng) => {
                 const s = document.createElement('script');
-                s.src = LIB;
-                s.onload = () => (window.Tesseract ? ok(window.Tesseract) : ng(new Error('Tesseract not found')));
-                s.onerror = () => { loading = null; ng(new Error('engine load failed')); };
+                s.src = LIB; log('engine: loading');
+                s.onload = () => { log('engine: loaded'); return window.Tesseract ? ok(window.Tesseract) : ng(new Error('Tesseract not found')); };
+                s.onerror = () => { loading = null; log('engine: load FAILED'); ng(new Error('engine load failed')); };
                 document.head.appendChild(s);
             });
         }
@@ -40,11 +43,15 @@ const OfflineOCR = (function () {
     }
 
     async function make(code, onRatio) {
-        const T = await loadLib();
-        return T.createWorker(code, 1, {
-            langPath: dataPath(code),
-            logger: (m) => { if (onRatio && m && typeof m.progress === 'number') onRatio(m.progress); },
-        });
+        const T = await loadLib(), t0 = Date.now();
+        try {
+            const w = await T.createWorker(code, 1, {
+                langPath: dataPath(code),
+                logger: (m) => { if (onRatio && m && typeof m.progress === 'number') onRatio(m.progress); },
+            });
+            log(code + ': ready (' + (Date.now() - t0) + ' ms)');
+            return w;
+        } catch (e) { log(code + ': FAILED ' + ((e && e.message) || e)); throw e; }
     }
 
     // 認識データを入れる（認識の準備まで行う。入れ終えたら印を付ける）
@@ -81,10 +88,24 @@ const OfflineOCR = (function () {
 
     async function recognize(file, code) {
         const canvas = await toCanvas(file);
-        const w = await make(code);
-        try { const r = await w.recognize(canvas); return clean(r && r.data && r.data.text); }
+        log('photo: ' + canvas.width + 'x' + canvas.height);
+        const w = await make(code), t0 = Date.now();
+        try {
+            const r = await w.recognize(canvas), text = clean(r && r.data && r.data.text);
+            log(code + ': read ' + text.length + ' chars (' + (Date.now() - t0) + ' ms)');
+            return text;
+        } catch (e) { log(code + ': read FAILED ' + ((e && e.message) || e)); throw e; }
         finally { try { await w.terminate(); } catch (e) { /* 閉じられなくても続ける */ } }
     }
 
-    return { supported, codeFor, isDownloaded, packReady, download, remove, recognize, clean, PACK, CODE, dataPath, LIB };
+    // 診断の文章（端末・保存済みの認識データ・経過）。うまくいかないとき、コピーして送ってもらう
+    function diag() {
+        const sw = navigator.serviceWorker && navigator.serviceWorker.controller ? 'controlled' : 'not controlled';
+        return ['TOOKIE OCR', navigator.userAgent, 'online=' + navigator.onLine, 'sw=' + sw, 'data=' + Object.keys(flags()).join(',') + ' engine=' + (window.Tesseract ? 'loaded' : 'not loaded'), '---'].concat(logs).join('\n');
+    }
+    async function copyDiag() {
+        try { await navigator.clipboard.writeText(diag()); return true; } catch (e) { return false; }
+    }
+
+    return { supported, codeFor, isDownloaded, packReady, download, remove, recognize, clean, diag, copyDiag, PACK, CODE, dataPath, LIB };
 })();

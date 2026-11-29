@@ -28,7 +28,7 @@ def test_labels_for_every_new_pair_in_ja_and_en():
 def test_models_are_the_xenova_opus_mt_pairs_in_worker_and_main_thread():
     for f in ("offline_mt_worker.js", "offline_mt.js"):
         js = _read("static", "js", f)
-        assert "['es', 'fr', 'de', 'it', 'ru', 'id']" in js and "Xenova/opus-mt-' + c + '-en'" in js and "'Xenova/opus-mt-en-' + c" in js, f
+        assert "['es', 'fr', 'de', 'it', 'ru', 'id', 'ar', 'hi']" in js and "Xenova/opus-mt-' + c + '-en'" in js and "'Xenova/opus-mt-en-' + c" in js, f
 
 
 def test_settings_have_a_pack_for_each_new_language_and_hide_run_buttons_until_ready(env):

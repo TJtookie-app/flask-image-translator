@@ -6,12 +6,13 @@ const OfflineText = (function () {
         'Japanese': { code: 'ja' }, 'English': { code: 'en' }, 'Korean': { code: 'ko' },
         'Chinese (Simplified)': { code: 'zh', tok: '>>cmn_Hans<<' }, 'Chinese (Traditional)': { code: 'zh', tok: '>>cmn_Hant<<' },
         'Spanish': { code: 'es' }, 'French': { code: 'fr' }, 'German': { code: 'de' }, 'Italian': { code: 'it' }, 'Russian': { code: 'ru' }, 'Indonesian': { code: 'id' },   // v1.11.2
+        'Arabic': { code: 'ar', tok: '>>ara<<' }, 'Hindi': { code: 'hi' },   // v1.12.1（アラビア語は、書き先の言語の印が要る）
     };
     const LATIN_LANGS = ['English', 'Spanish', 'French', 'German', 'Italian', 'Indonesian'];   // アルファベットで書く言語（文字だけでは見分けられない）
     const NAMES = Object.keys(LANG);
     const HAVE = ['ja-en', 'en-ja', 'zh-en', 'en-zh', 'ko-en'];          // 使えるモデル（英語 → 韓国語は、使えるモデルが見つかっていない）
-    ['es', 'fr', 'de', 'it', 'ru', 'id'].forEach((c) => HAVE.push(c + '-en', 'en-' + c));
-    const KANA = /[\u3040-\u30ff]/, HANGUL = /[\u1100-\u11ff\uac00-\ud7af]/, HAN = /[\u3400-\u9fff]/, LATIN = /[A-Za-z]/, CYRILLIC = /[\u0400-\u04ff]/;
+    ['es', 'fr', 'de', 'it', 'ru', 'id', 'ar', 'hi'].forEach((c) => HAVE.push(c + '-en', 'en-' + c));
+    const KANA = /[\u3040-\u30ff]/, HANGUL = /[\u1100-\u11ff\uac00-\ud7af]/, HAN = /[\u3400-\u9fff]/, LATIN = /[A-Za-z]/, CYRILLIC = /[\u0400-\u04ff]/, ARABIC = /[\u0600-\u06ff]/, DEVANAGARI = /[\u0900-\u097f]/;
     const PIECES = /.+?(?:[。！？!?]+|\.(?=\s|$)|$)\s*/g;     // offline_mt_worker.js の文の区切りと同じ
 
     // 訳す手順（モデルの並び）。使えない組み合わせは null。例: ja→zh = [ja-en, en-zh（>>cmn_Hans<<）]
@@ -31,6 +32,8 @@ const OfflineText = (function () {
         if (KANA.test(text)) return 'Japanese';
         if (HAN.test(text)) return preferHan || 'Chinese (Simplified)';
         if (CYRILLIC.test(text)) return 'Russian';
+        if (ARABIC.test(text)) return 'Arabic';
+        if (DEVANAGARI.test(text)) return 'Hindi';
         return LATIN.test(text) ? (LATIN_LANGS.indexOf(preferLatin) >= 0 ? preferLatin : 'English') : null;
     }
 
