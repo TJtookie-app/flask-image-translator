@@ -67,6 +67,7 @@ LABELS = {
     'conv_reset': '会話をリセット',
     'conv_auto_reset': 'アプリを開き直したら、会話を消す',
     'conv_edit_short': '原文を直す',
+    'conv_delete_one': 'この会話を消す',
     'conv_clear': '会話をクリア',
     'conv_empty': '話しかけると、ここに会話が表示されます',
     'history_note': '履歴はこの端末内にのみ保存されます',

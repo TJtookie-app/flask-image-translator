@@ -53,3 +53,14 @@ async function convRetranslate(msg, text, els) {
         if (typeof refreshQuota === 'function') refreshQuota();
     }
 }
+
+// 1件だけ消す（送信取り消し）。保存してある会話から外してゴミ箱に入れ、「元に戻す」で元の位置に戻る。履歴（訳した記録）は消さない
+function convDeleteOne(msg, wrap) {
+    const list = loadChat(), m = list.find(x => x.id === msg.id);
+    let tid = null;
+    if (m) { tid = trashAdd('chat', [m]); saveChat(list.filter(x => x.id !== msg.id)); }
+    wrap.remove();
+    $('conv-empty').classList.toggle('hidden', !!$('conv-log').children.length);
+    refreshConvButtons();
+    if (tid) undoToast(tid);
+}

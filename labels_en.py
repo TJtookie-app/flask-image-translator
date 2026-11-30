@@ -67,6 +67,7 @@ LABELS = {
     'conv_reset': 'Reset conversation',
     'conv_auto_reset': 'Clear the conversation when the app is reopened',
     'conv_edit_short': 'Edit original',
+    'conv_delete_one': 'Delete this message',
     'conv_clear': 'Clear conversation',
     'conv_empty': 'The conversation will appear here',
     'history_note': 'History is saved on this device only',

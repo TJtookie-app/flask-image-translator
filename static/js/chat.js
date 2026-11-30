@@ -46,7 +46,13 @@ function buildBubble(msg) {
     const editIcon = document.createElement('i'); editIcon.className = 'fa-solid fa-pen-to-square';
     editSrc.append(editIcon, ' ' + UI.conv_edit_short);
     editSrc.addEventListener('click', () => convEditSource(msg, { b, orig, trans, pron, refresh: addActions }));
-    head.append(who, editSrc);
+    const delBtn = document.createElement('button');                       // この1件だけを消す（送信取り消し）。ゴミ箱に入り、「元に戻す」で戻せる
+    delBtn.type = 'button'; delBtn.title = UI.conv_delete_one; delBtn.setAttribute('aria-label', UI.conv_delete_one);
+    delBtn.className = 'conv-del-one min-h-[2rem] min-w-[2rem] rounded-lg text-[11px] text-slate-400 hover:bg-slate-800 hover:text-red-300' + (msg.out ? '' : ' hidden');
+    const delIcon = document.createElement('i'); delIcon.className = 'fa-solid fa-trash-can'; delBtn.appendChild(delIcon);
+    delBtn.addEventListener('click', () => convDeleteOne(msg, wrap));
+    const tools = document.createElement('span'); tools.className = 'flex items-center'; tools.append(editSrc, delBtn);
+    head.append(who, tools);
 
     const orig = document.createElement('div');
     orig.dir = 'auto';
@@ -100,7 +106,7 @@ function buildBubble(msg) {
     refreshConvButtons();
     log.scrollTop = log.scrollHeight;
     return {
-        done() { editSrc.classList.remove('hidden'); trans.textContent = msg.out; pron.textContent = msg.pron || ''; pron.classList.toggle('hidden', !msg.pron); addActions(); log.scrollTop = log.scrollHeight; },
+        done() { editSrc.classList.remove('hidden'); delBtn.classList.remove('hidden'); trans.textContent = msg.out; pron.textContent = msg.pron || ''; pron.classList.toggle('hidden', !msg.pron); addActions(); log.scrollTop = log.scrollHeight; },
         fail(text) { trans.textContent = text; trans.classList.add('text-red-300'); },
         remove() { wrap.remove(); if (!log.children.length) $('conv-empty').classList.remove('hidden'); refreshConvButtons(); },
     };
