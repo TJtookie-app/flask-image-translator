@@ -105,8 +105,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('conv-auto-speak').checked = !!chatPrefs.speak;
     $('conv-auto-switch').checked = !!chatPrefs.autoSwitch;
-    ['conv-auto-speak', 'conv-auto-switch'].forEach(id => $(id).addEventListener('change', () => {
-        chatPrefs = { speak: $('conv-auto-speak').checked, autoSwitch: $('conv-auto-switch').checked };
+    $('conv-auto-reset').checked = !!chatPrefs.reset;
+    ['conv-auto-speak', 'conv-auto-switch', 'conv-auto-reset'].forEach(id => $(id).addEventListener('change', () => {
+        chatPrefs = { speak: $('conv-auto-speak').checked, autoSwitch: $('conv-auto-switch').checked, reset: $('conv-auto-reset').checked };
         try { localStorage.setItem(PREFKEY, JSON.stringify(chatPrefs)); } catch (e) {}
     }));
 
@@ -121,6 +122,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // 「アプリを開き直したら会話を消す」: 開き直し（新しい起動）のときだけ。画面の読み込み直しでは消さない。消した会話はゴミ箱に入る（30日）
+    let freshStart = true;
+    try { freshStart = !sessionStorage.getItem('tl_chat_session'); sessionStorage.setItem('tl_chat_session', '1'); } catch (e) {}
+    if (chatPrefs.reset && freshStart && loadChat().length) { trashAdd('chat', loadChat()); saveChat([]); }
     loadChat().forEach(m => buildBubble(m));
     setSpeaker('A');
     checkChatSame();

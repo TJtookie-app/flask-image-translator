@@ -121,6 +121,12 @@
         {% endfor %}
     </div>
 
+    <div class="flex justify-end">
+        <button type="button" id="conv-reset" onclick="clearConversation()" disabled
+                class="min-h-[2.25rem] px-3 rounded-xl border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent transition">
+            <i class="fa-solid fa-rotate-left"></i> {{ ui.conv_reset }}
+        </button>
+    </div>
     <div id="conv-log" class="space-y-2 max-h-72 overflow-y-auto"></div>
     <p id="conv-empty" class="text-center text-xs text-slate-400 py-3">{{ ui.conv_empty }}</p>
     <p id="conv-warn" role="status" class="hidden text-xs text-amber-200 bg-amber-950/30 border border-amber-900/50 rounded-xl p-2 text-center">{{ ui.warn_same_chat }}</p>
@@ -142,10 +148,8 @@
     <div class="space-y-1.5 text-xs text-slate-300">
         <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="conv-auto-speak" class="accent-indigo-500"> {{ ui.conv_auto_speak }}</label>
         <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="conv-auto-switch" checked class="accent-indigo-500"> {{ ui.chat_auto_switch }}</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="conv-auto-reset" class="accent-indigo-500"> {{ ui.conv_auto_reset }}</label>
     </div>
-    <button type="button" onclick="clearConversation()" class="w-full text-xs text-slate-400 hover:text-slate-200 py-2">
-        <i class="fa-solid fa-eraser"></i> {{ ui.conv_clear }}
-    </button>
 </div>
 
 {% include 'components/history_tab.html' %}

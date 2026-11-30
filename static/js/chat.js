@@ -36,8 +36,17 @@ function buildBubble(msg) {
         (isA ? 'bg-indigo-950/50 border-indigo-800/60' : 'bg-emerald-950/40 border-emerald-800/60');
 
     const head = document.createElement('div');
-    head.className = 'text-[11px] text-slate-400';
-    head.textContent = (isA ? UI.conv_person_a : UI.conv_person_b) + ' · ' + ((langByName(msg.srcLang) || {}).native || msg.srcLang);
+    head.className = 'flex items-center justify-between gap-2 text-[11px] text-slate-400';
+    const who = document.createElement('span');
+    who.textContent = (isA ? UI.conv_person_a : UI.conv_person_b) + ' · ' + ((langByName(msg.srcLang) || {}).native || msg.srcLang);
+    // 「原文を直す」は、原文のすぐ上（訳を直す鉛筆とは別）。訳が出てから使える
+    const editSrc = document.createElement('button');
+    editSrc.type = 'button'; editSrc.title = UI.conv_edit_src; editSrc.setAttribute('aria-label', UI.conv_edit_src);
+    editSrc.className = 'conv-edit-src min-h-[2rem] px-2 rounded-lg text-[11px] text-slate-300 hover:bg-slate-800' + (msg.out ? '' : ' hidden');
+    const editIcon = document.createElement('i'); editIcon.className = 'fa-solid fa-pen-to-square';
+    editSrc.append(editIcon, ' ' + UI.conv_edit_short);
+    editSrc.addEventListener('click', () => convEditSource(msg, { b, orig, trans, pron, refresh: addActions }));
+    head.append(who, editSrc);
 
     const orig = document.createElement('div');
     orig.dir = 'auto';
@@ -88,12 +97,26 @@ function buildBubble(msg) {
     wrap.appendChild(b);
     const log = $('conv-log');
     log.appendChild(wrap);
+    refreshConvButtons();
     log.scrollTop = log.scrollHeight;
     return {
-        done() { trans.textContent = msg.out; pron.textContent = msg.pron || ''; pron.classList.toggle('hidden', !msg.pron); addActions(); log.scrollTop = log.scrollHeight; },
+        done() { editSrc.classList.remove('hidden'); trans.textContent = msg.out; pron.textContent = msg.pron || ''; pron.classList.toggle('hidden', !msg.pron); addActions(); log.scrollTop = log.scrollHeight; },
         fail(text) { trans.textContent = text; trans.classList.add('text-red-300'); },
-        remove() { wrap.remove(); if (!log.children.length) $('conv-empty').classList.remove('hidden'); },
+        remove() { wrap.remove(); if (!log.children.length) $('conv-empty').classList.remove('hidden'); refreshConvButtons(); },
     };
+}
+
+// 会話の1文を訳してもらう（converse と、原文を直したときの訳し直しで共通）。失敗は Error を投げる
+async function convTranslate(text, src, tgt, context) {
+    const r = await fetch('/api/translate-text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, source: src, target: tgt, context, glossary: relevantGlossary(text, tgt), formality: loadSettings().formality, pron: loadSettings().pron }),
+    });
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok || !data.translation) throw new Error(data.error || UI.err_failed);
+    return data;
 }
 
 async function converse(side, text) {
@@ -103,20 +126,14 @@ async function converse(side, text) {
     const context = loadChat().filter(m => m.out).slice(-6).map(m => ({ speaker: m.side, text: m.src }));
     const bubble = buildBubble(msg);
     try {
-        const r = await fetch('/api/translate-text', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, source: src, target: tgt, context, glossary: relevantGlossary(text, tgt), formality: loadSettings().formality, pron: loadSettings().pron }),
-        });
-        let data = {};
-        try { data = await r.json(); } catch (e) {}
-        if (!r.ok || !data.translation) throw new Error(data.error || UI.err_failed);
+        const data = await convTranslate(text, src, tgt, context);
         msg.out = data.translation;
         msg.pron = data.pronunciation || '';
         bubble.done();
         const list = loadChat();
         list.push(msg);
         saveChat(list);
+        refreshConvButtons();
         addHistory({ mode: 'conversation', src: text, out: msg.out, srcLang: src, tgt, tcode: msg.tcode });
         if ($('conv-auto-speak').checked) speak(msg.out, msg.tcode);
     } catch (e) {
@@ -147,51 +164,23 @@ function convSend(ev) {
     return false;
 }
 
-let convRec = null;
-function convListen() {
-    unlockTTS();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { setConvStatus(UI.err_no_speech_api); return; }
-    if (convRec) { convRec.stop(); return; }
-
-    const side = speaker;
-    const icon = $('conv-mic').querySelector('i');
-    const rec = new SR();
-    rec.lang = codeOf(convLangs[side]);
-    rec.continuous = false;
-    rec.interimResults = true;
-    let transcript = '';
-
-    rec.onstart = () => { icon.className = 'fa-solid fa-square text-red-400 animate-pulse'; setConvStatus(UI.voice_listening); };
-    rec.onresult = (ev) => {
-        transcript = '';
-        for (let i = 0; i < ev.results.length; i++) transcript += ev.results[i][0].transcript;
-        setConvStatus(transcript);
-    };
-    rec.onerror = (ev) => { setConvStatus(UI.err_no_speech + (ev.error && ev.error !== 'no-speech' ? ' (' + ev.error + ')' : '')); };
-    rec.onend = () => {
-        convRec = null;
-        icon.className = 'fa-solid fa-microphone';
-        if (transcript.trim()) {
-            setConvStatus('');
-            converse(side, transcript.trim());
-            afterSend(side);
-        }
-    };
-    convRec = rec;
-    try { rec.start(); } catch (e) { convRec = null; icon.className = 'fa-solid fa-microphone'; }
-}
-
 function clearConversation() {
     const tid = trashAdd('chat', loadChat());
     saveChat([]);
     $('conv-log').replaceChildren();
     $('conv-empty').classList.remove('hidden');
     setConvStatus('');
+    refreshConvButtons();
     undoToast(tid);
 }
 
 // 2人の言語が同じなら警告を出す
 function checkChatSame() {
     $('conv-warn').classList.toggle('hidden', convLangs.A !== convLangs.B);
+}
+
+// 「会話をリセット」は、会話があるときだけ押せる
+function refreshConvButtons() {
+    const b = $('conv-reset');
+    if (b) b.disabled = !$('conv-log').children.length;
 }
