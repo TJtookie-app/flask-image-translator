@@ -69,6 +69,10 @@
     </div>
 
     <div id="offline-section" class="hidden space-y-5">
+        <div id="offline-total-box" class="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-3 space-y-1">
+            <p id="offline-total" class="text-sm font-semibold text-indigo-100"></p>
+            <p id="offline-parts" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
         <p id="offline-storage" class="text-xs text-slate-400 leading-relaxed"></p>
         <!-- オフライン翻訳（試作）: 端末の中で日本語⇄英語を翻訳する -->
         <div id="omt-card" class="space-y-3">
@@ -87,6 +91,7 @@
                     <p class="text-sm font-semibold text-slate-200">{{ ui['omt_' ~ pair|replace('-', '_')] }}</p>
                     <span class="omt-state text-xs text-slate-400 text-right"></span>
                 </div>
+                <p class="omt-size hidden text-xs text-slate-400"></p>
                 <div class="omt-bar pbar hidden"><div class="pbar-fill"></div></div>
                 <div class="grid grid-cols-1 gap-2">
                     <button type="button" class="omt-get min-h-[2.75rem] bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl py-2 transition"><i class="fa-solid fa-download"></i> {{ ui.omt_btn_get }}</button>

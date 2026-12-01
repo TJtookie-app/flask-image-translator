@@ -119,5 +119,5 @@ const OfflineMT = (function () {
         return out.join('\n');
     }
 
-    return { supported, isDownloaded, PAIRS: Object.keys(MODELS), download, translate, remove, envText, setLogger(fn) { onLog = fn; fn(logs.slice()); } };
+    return { supported, isDownloaded, PAIRS: Object.keys(MODELS), modelOf: (pair) => MODELS[pair] || '', download, translate, remove, envText, setLogger(fn) { onLog = fn; fn(logs.slice()); } };
 })();
