@@ -61,7 +61,7 @@ def new_ctx(br, width=390, theme=None, target="English"):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def get_model(pg, pair):
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     if pg.locator(f'.omt-row[data-pair="{pair}"] .omt-del:not(.hidden)').count(): return
     if not pg.locator(f'.omt-row[data-pair="{pair}"]').is_visible():       # v1.11.1: 言語パック。追加した言語の、すべての方向が入る
         pk = pair.replace("en", "").replace("-", ""); pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
@@ -110,7 +110,7 @@ with sync_playwright() as p:
     check(f"rotate by 90 swaps the size, a tilt grows it, 3 turns = 270 {r['rot']}", r["rot"][0] == [100, 200] and r["rot"][1][0] > 200 and r["rot"][1][1] > 100 and r["rot"][2] == [100, 200])
     check(f"crop clamps to the picture {r['crop']}", r["crop"] == [50, 50])
     # ---- 1) Japanese pack + OCR data, then the panel ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(300)
     pg.locator('.ocr-row[data-ocr-pack="ja"] .ocr-get').click()
     pg.wait_for_function("document.querySelector('.ocr-row[data-ocr-pack=\"ja\"] .ocr-del:not(.hidden)')", timeout=10000)
     pg.locator('.omt-row[data-pair="ja-en"] .omt-get').click()
@@ -153,7 +153,7 @@ with sync_playwright() as p:
     check("failed vertical download: a message with diagnostics, nothing read", pg.evaluate("window.__ocr.size") is None and pg.is_visible("#omt-photo-copy"))
     pg.evaluate("window.__ocr.fail = false")
     # ---- 7) ポルトガル語・ベトナム語: パックを追加 → 書き先の印と、モデルの置き場 ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(200)
     for pk in ("pt", "vi"):
         pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
         pg.wait_for_function(f"document.querySelectorAll('.omt-row[data-pair=\"{pk}-en\"] .omt-del:not(.hidden), .omt-row[data-pair=\"en-{pk}\"] .omt-del:not(.hidden)').length === 2 && document.querySelector('.ocr-row[data-ocr-pack=\"{pk}\"] .ocr-del:not(.hidden)')", timeout=20000)

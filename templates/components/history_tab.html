@@ -5,6 +5,7 @@
         <button type="button" id="hist-arrow-l" class="hist-arrow hist-arrow-l" aria-hidden="true" tabindex="-1" onclick="scrollChips(-1)">&#8249;</button>
         <div class="hist-chips" id="hist-chips" role="tablist">
             <button type="button" id="hf-settings" onclick="setHistFilter('settings')" class="hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition"><i class="fa-solid fa-gear"></i> {{ ui.filter_settings }}</button>
+            <button type="button" id="hf-offline" onclick="setHistFilter('offline')" class="hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition"><i class="fa-solid fa-download"></i> {{ ui.filter_offline }}</button>
             <button type="button" id="hf-all" onclick="setHistFilter('all')" class="hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition"><i class="fa-solid fa-clock-rotate-left"></i> {{ ui.nav_history }}</button>
             <button type="button" id="hf-fav" onclick="setHistFilter('fav')" class="hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition"><i class="fa-solid fa-star text-yellow-400"></i> {{ ui.filter_fav }}</button>
             <button type="button" id="hf-gl" onclick="setHistFilter('gl')" class="hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition"><i class="fa-solid fa-book"></i> {{ ui.filter_glossary }}</button>
@@ -67,31 +68,8 @@
         <p id="study-empty" class="hidden text-center text-sm text-slate-400 py-4">{{ ui.study_empty }}</p>
     </div>
 
-    <div id="trash-section" class="hidden space-y-3">
-        <p id="trash-note" class="text-xs text-slate-400"></p>
-        <div id="trash-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
-        <p id="trash-empty" class="hidden text-center text-sm text-slate-400 py-6">{{ ui.trash_empty }}</p>
-        <button type="button" id="trash-empty-btn" onclick="emptyTrashAll()" class="hidden w-full text-sm text-red-300 hover:text-red-200 border border-red-900/60 rounded-xl py-2.5 transition"><i class="fa-solid fa-trash"></i> {{ ui.trash_empty_btn }}</button>
-    </div>
-
-    <div id="settings-section" class="hidden space-y-5">
-
-        <!-- 翻訳 -->
-        <div class="space-y-3">
-            <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.set_group_translate }}</p>
-            <div class="space-y-1.5">
-                <p class="text-xs font-semibold text-slate-300">{{ ui.set_style }}</p>
-                <div class="grid grid-cols-3 gap-1.5" data-setting="formality">
-                    <button type="button" data-v="auto" class="set-opt">{{ ui.formality_auto }}</button>
-                    <button type="button" data-v="natural" class="set-opt">{{ ui.formality_natural }}</button>
-                    <button type="button" data-v="literal" class="set-opt">{{ ui.formality_literal }}</button>
-                    <button type="button" data-v="formal" class="set-opt">{{ ui.formality_formal }}</button>
-                    <button type="button" data-v="business" class="set-opt">{{ ui.formality_business }}</button>
-                </div>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-pron" class="accent-indigo-500"> {{ ui.set_pron }}</label>
-        </div>
-
+    <div id="offline-section" class="hidden space-y-5">
+        <p id="offline-storage" class="text-xs text-slate-400 leading-relaxed"></p>
         <!-- オフライン翻訳（試作）: 端末の中で日本語⇄英語を翻訳する -->
         <div id="omt-card" class="space-y-3">
             <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.omt_group }}</p>
@@ -166,6 +144,38 @@
                 </div>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">{{ ui.omt_net }}</p>
+        </div>
+    </div>
+
+    <div id="trash-section" class="hidden space-y-3">
+        <p id="trash-note" class="text-xs text-slate-400"></p>
+        <div id="trash-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+        <p id="trash-empty" class="hidden text-center text-sm text-slate-400 py-6">{{ ui.trash_empty }}</p>
+        <button type="button" id="trash-empty-btn" onclick="emptyTrashAll()" class="hidden w-full text-sm text-red-300 hover:text-red-200 border border-red-900/60 rounded-xl py-2.5 transition"><i class="fa-solid fa-trash"></i> {{ ui.trash_empty_btn }}</button>
+    </div>
+
+    <div id="settings-section" class="hidden space-y-5">
+
+        <!-- 翻訳 -->
+        <div class="space-y-3">
+            <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.set_group_translate }}</p>
+            <div class="space-y-1.5">
+                <p class="text-xs font-semibold text-slate-300">{{ ui.set_style }}</p>
+                <div class="grid grid-cols-3 gap-1.5" data-setting="formality">
+                    <button type="button" data-v="auto" class="set-opt">{{ ui.formality_auto }}</button>
+                    <button type="button" data-v="natural" class="set-opt">{{ ui.formality_natural }}</button>
+                    <button type="button" data-v="literal" class="set-opt">{{ ui.formality_literal }}</button>
+                    <button type="button" data-v="formal" class="set-opt">{{ ui.formality_formal }}</button>
+                    <button type="button" data-v="business" class="set-opt">{{ ui.formality_business }}</button>
+                </div>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-pron" class="accent-indigo-500"> {{ ui.set_pron }}</label>
+        </div>
+
+        <!-- オフライン翻訳は、専用の「オフライン」タブへ（v1.16.1） -->
+        <div id="offline-link" class="space-y-2">
+            <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.omt_group }}</p>
+            <button type="button" onclick="setHistFilter('offline')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-2 text-sm text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3 py-2 transition"><span><i class="fa-solid fa-download"></i> {{ ui.omt_link }}</span><i class="fa-solid fa-chevron-right text-xs"></i></button>
         </div>
 
         <!-- 表示 -->

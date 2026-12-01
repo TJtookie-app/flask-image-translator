@@ -60,7 +60,7 @@ def new_ctx(br, width=390, theme=None, target="English"):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def get_model(pg, pair):
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     if pg.locator(f'.omt-row[data-pair="{pair}"] .omt-del:not(.hidden)').count(): return
     if not pg.locator(f'.omt-row[data-pair="{pair}"]').is_visible():       # v1.11.1: 言語パック。追加した言語の、すべての方向が入る
         pk = pair.replace("en", "").replace("-", ""); pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     check(f"Japanese output: no spaces between characters, 、 and 。 {r['tidy']}", r["tidy"] == ["その友、アントイ、", "それを実行しなさい。ギコヅという人", "(それと同じ)。", "価格は 1,000 円です。"])
     check(f"Chinese output is tidied too, English is left alone {r['zh']} {r['en']}", r["zh"] == "你好，世界。" and r["en"] == "Hello, world.")
     # ---- 1) 日本語パック → 写真 → 読み取り → 重ねるボタン ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(300)
     pg.locator('.ocr-row[data-ocr-pack="ja"] .ocr-get').click()
     pg.wait_for_function("document.querySelector('.ocr-row[data-ocr-pack=\"ja\"] .ocr-del:not(.hidden)')", timeout=10000)
     pg.locator('.omt-row[data-pair="ja-en"] .omt-get').click()

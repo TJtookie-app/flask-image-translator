@@ -61,7 +61,7 @@ def new_ctx(br, width=390, theme=None, target="English"):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def get_model(pg, pair):
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     if pg.locator(f'.omt-row[data-pair="{pair}"] .omt-del:not(.hidden)').count(): return
     if not pg.locator(f'.omt-row[data-pair="{pair}"]').is_visible():       # v1.11.1: 言語パック。追加した言語の、すべての方向が入る
         pk = pair.replace("en", "").replace("-", ""); pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     def photo_go(*a):
         photo(*a); pg.wait_for_selector('#omt-panel:not(.hidden)', timeout=5000); pg.click('#omt-pv-go')
     # ---- 1) 設定: 日本語のパックに、写真の文字認識の行。入れる ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(300)
     check(f"the Japanese pack has a photo-recognition row, not downloaded yet {state('ja')!r}", "未ダウンロード" in state("ja") and flags() == [])
     pg.locator('.ocr-row[data-ocr-pack="ja"] .ocr-get').click()
     pg.wait_for_function("document.querySelector('.ocr-row[data-ocr-pack=\"ja\"] .ocr-del:not(.hidden)')", timeout=10000)
@@ -120,7 +120,7 @@ with sync_playwright() as p:
     check("engine error is shown with its reason", "うまくいきませんでした" in pg.inner_text("#omt-photo-msg"))
     pg.evaluate("window.__ocr.fail = false; window.__ocr.text = 'x'")
     # ---- 6) 言語パックを追加すると、文字認識のデータも続けて入る。削除のとき、英語は他に残る間は消さない ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(200)
     pg.select_option("#omt-add-sel", "es"); pg.click("#omt-add-btn")
     pg.wait_for_function("document.querySelector('.ocr-row[data-ocr-pack=\"es\"] .ocr-del:not(.hidden)')", timeout=20000)
     check(f"adding Spanish also downloads its photo data {flags()}", flags() == ["eng", "jpn", "spa"])
@@ -130,7 +130,7 @@ with sync_playwright() as p:
     check(f"deleting the last one removes English too {flags()}", flags() == [])
     # ---- 7) 通常の画面の設定にも、行がある ----
     pg2 = ctx.new_page(); pg2.on("pageerror", lambda e: errs.append(str(e)))
-    pg2.goto(B + "/", wait_until="networkidle"); pg2.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg2.wait_for_timeout(400)
+    pg2.goto(B + "/", wait_until="networkidle"); pg2.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg2.wait_for_timeout(400)
     check("the main page settings also show the photo row (and no photo button there)", pg2.locator(".ocr-row").count() == 13 and pg2.locator("#omt-photo").count() == 0)
     check(f"no page errors {errs}", not errs)
     br.close()

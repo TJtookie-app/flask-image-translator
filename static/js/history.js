@@ -93,7 +93,7 @@ function scrollChips(dir) {
 
 function renderHistory() {
     const on = 'bg-indigo-600 text-white', off = 'bg-slate-800 text-slate-300';
-    ['all', 'fav', 'gl', 'phrases', 'study', 'trash', 'settings'].forEach(k => {
+    ['all', 'fav', 'gl', 'phrases', 'study', 'trash', 'settings', 'offline'].forEach(k => {
         const pill = $('hf-' + k);
         if (pill) pill.className = 'hist-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 transition ' + (histFilter === k ? on : off);
     });
@@ -101,18 +101,20 @@ function renderHistory() {
     const cur = $('hf-' + histFilter);
     if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
     updateChipHints(); setTimeout(updateChipHints, 350);   // 動いたあと（スムーズに動く間）にも、もう一度確かめる
-    const isGl = histFilter === 'gl', isPh = histFilter === 'phrases', isSet = histFilter === 'settings', isStudy = histFilter === 'study';
+    const isGl = histFilter === 'gl', isPh = histFilter === 'phrases', isSet = histFilter === 'settings', isStudy = histFilter === 'study', isOff = histFilter === 'offline';
     const isTr = histFilter === 'trash';
-    $('history-section').classList.toggle('hidden', isGl || isPh || isSet || isStudy || isTr);
+    $('history-section').classList.toggle('hidden', isGl || isPh || isSet || isStudy || isTr || isOff);
     $('trash-section').classList.toggle('hidden', !isTr);
     $('glossary-section').classList.toggle('hidden', !isGl);
     $('phrase-section').classList.toggle('hidden', !isPh);
     $('settings-section').classList.toggle('hidden', !isSet);
+    $('offline-section').classList.toggle('hidden', !isOff);
     $('study-section').classList.toggle('hidden', !isStudy);
-    $('history-clear-btn').classList.toggle('hidden', isGl || isPh || isSet || isStudy || isTr);
+    $('history-clear-btn').classList.toggle('hidden', isGl || isPh || isSet || isStudy || isTr || isOff);
     if (isTr) { renderTrash(); return; }
     if (isStudy) { renderStudy(); return; }
     if (isSet) { renderSettings(); renderDataInfo(); return; }
+    if (isOff) { if (typeof showOfflineInfo === 'function') showOfflineInfo(); return; }
     if (isGl) { renderGlossary(); return; }
     if (isPh) { renderPhrasebook(); return; }
 

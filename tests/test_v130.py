@@ -17,7 +17,7 @@ def test_settings_tab_chips_are_one_scrolling_row(env):
     row = html[html.index('id="hist-chips"'):]
     row = row[:row.index('id="hist-arrow-r"')]
     chips = re.findall(r'<button type="button" id="hf-(\w+)"', row)
-    assert chips[:4] == ["settings", "all", "fav", "gl"] and chips[-1] == "trash" and "study" in chips
+    assert chips[:5] == ["settings", "offline", "all", "fav", "gl"] and chips[-1] == "trash" and "study" in chips
     assert row.count('class="hist-chip ') == len(chips)                       # 全部が、折り返さないボタンの部品
     assert "flex-wrap" not in row                                             # Tailwind の折り返し指定は、もう無い
     # 「履歴を消去」は、ボタン列の外（下の行）にある

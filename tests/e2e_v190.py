@@ -38,7 +38,7 @@ def check(name, cond):
 from playwright.sync_api import sync_playwright
 def open_settings(pg, path="/"):
     pg.goto(B + path, wait_until="load"); pg.wait_for_timeout(300)
-    pg.evaluate("switchTab('history')"); pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
+    pg.evaluate("switchTab('history')"); pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(300)
 def new_ctx(br, lib="ok", width=390, theme=None):
     ctx = br.new_context(viewport={"width": width, "height": 900}, service_workers="block", accept_downloads=False)
     def h(r):
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     # ---- 8) 圏外画面（/offline）にも、同じカードがある ----
     c3 = new_ctx(br); q = c3.new_page(); q.on("pageerror", lambda e: errs.append(str(e)))
     q.goto(B + "/offline", wait_until="load"); q.wait_for_timeout(400)
-    q.evaluate("setHistFilter('settings')"); q.wait_for_timeout(200)
+    q.evaluate("setHistFilter('offline')"); q.wait_for_timeout(200)
     check("the /offline page also has the card", q.locator("#omt-card").is_visible())
     c3.close()
 

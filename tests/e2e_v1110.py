@@ -48,7 +48,7 @@ def new_ctx(br, width=390, theme=None, target="English"):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def get_model(pg, pair):
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     if pg.locator(f'.omt-row[data-pair="{pair}"] .omt-del:not(.hidden)').count(): return
     if not pg.locator(f'.omt-row[data-pair="{pair}"]').is_visible():       # v1.11.1: 言語パック。追加した言語の、すべての方向が入る
         pk = pair.replace("en", "").replace("-", ""); pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
@@ -139,11 +139,11 @@ with sync_playwright() as p:
     check(f"a remembered sentence comes from the memory, the other one goes through English {out!r}", out.startswith("こんにちは。") and "<zh-en:我很好。>" in out and "メモリー＋" in pg.inner_text("#omt-tab-label"))
 
     # ---- 7) 設定: 5つの行。自動ダウンロードは日本語⇄英語だけ ----
-    pg.evaluate("setHistFilter('settings')")
+    pg.evaluate("setHistFilter('offline')")
     check("settings have five rows, each with a state and a delete button after download", pg.locator(".omt-row").count() == 25 and pg.locator(".omt-run").count() == 25)
     c2 = new_ctx(br); a = c2.new_page(); a.on("pageerror", lambda e: errs.append(str(e)))
     a.goto(B + "/", wait_until="load"); a.wait_for_timeout(300)
-    a.evaluate("switchTab('history'); setHistFilter('settings')"); a.wait_for_timeout(200)
+    a.evaluate("switchTab('history'); setHistFilter('offline')"); a.wait_for_timeout(200)
     a.locator("#set-auto-model").check()
     a.wait_for_function("document.querySelectorAll('.omt-del:not(.hidden)').length === 2", timeout=15000); a.wait_for_timeout(1500)
     done = a.evaluate("Promise.all(OfflineMT.PAIRS.map(p => OfflineMT.isDownloaded(p)))")
@@ -180,7 +180,7 @@ with sync_playwright() as p:
         ow = q.evaluate("document.documentElement.scrollWidth <= innerWidth")
         small = q.evaluate("[...document.querySelectorAll('#omt-tab button, #omt-tab select')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height).filter(h => h < 40).length")
         if w == 390: q.screenshot(path=f"/tmp/v1110_{theme}.png")
-        q.evaluate("setHistFilter('settings')"); q.locator("#omt-card").scroll_into_view_if_needed(); q.wait_for_timeout(200)
+        q.evaluate("setHistFilter('offline')"); q.locator("#omt-card").scroll_into_view_if_needed(); q.wait_for_timeout(200)
         ow2 = q.evaluate("document.documentElement.scrollWidth <= innerWidth")
         check(f"{theme} {w}px: no overflow in the tab ({ow}) or the settings ({ow2}); selects and buttons tall enough ({small} too small)", ow and ow2 and small == 0)
         c5.close()

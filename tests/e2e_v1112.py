@@ -48,7 +48,7 @@ def new_ctx(br, width=390, theme=None, target="English"):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def get_model(pg, pair):
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     if pg.locator(f'.omt-row[data-pair="{pair}"] .omt-del:not(.hidden)').count(): return
     if not pg.locator(f'.omt-row[data-pair="{pair}"]').is_visible():       # v1.11.1: 言語パック。追加した言語の、すべての方向が入る
         pk = pair.replace("en", "").replace("-", ""); pg.select_option("#omt-add-sel", pk); pg.click("#omt-add-btn")
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     packs = lambda: pg.evaluate("Array.from(document.querySelectorAll('.omt-pack')).filter(e => e.offsetParent).map(e => e.dataset.pack)")
     # ---- 1) 言語バー・追加の選択肢に6言語 ----
     check("the language bars have the six new languages", all(pg.locator(f"#omt-tab-from option[value='{n}']").count() == 1 for n in ("Spanish", "French", "German", "Italian", "Russian", "Indonesian")))
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(300)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(300)
     check(f"six new languages are offered under 'add a language' {opts()}", all(x in opts() for x in ("es", "fr", "de", "it", "ru", "id")))
     # ---- 2) スペイン語と日本語を追加 → 日本語 → スペイン語は、英語を経由 ----
     pg.locator('.omt-row[data-pair="ja-en"] .omt-get').click()

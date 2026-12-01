@@ -89,7 +89,7 @@
     $t('omt-tab-run').addEventListener('click', () => { refresh().then(run); });   // 押すたびに、ダウンロードの状態を確かめ直す
     $t('omt-tab-copy').addEventListener('click', copy);
     $t('omt-tab-open').addEventListener('click', () => {
-        if (typeof setHistFilter === 'function') setHistFilter('settings');
+        if (typeof setHistFilter === 'function') setHistFilter('offline');
         const card = $t('omt-card');
         if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
     });

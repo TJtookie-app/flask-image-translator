@@ -53,7 +53,7 @@ def new_ctx(br, width=390, theme=None, cellular=False, init=None):
 def setting(on, key): return f"localStorage.setItem('tl_settings_v1', JSON.stringify(Object.assign(loadSettings(), {{{key}: {on}}})))"
 def has_model(pg, pair): return pg.evaluate(f"OfflineMT.isDownloaded('{pair}')")
 def download(pg, pair):
-    pg.evaluate("switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(200)
     pg.locator(f'.omt-row[data-pair="{pair}"] .omt-get').click()
     pg.wait_for_function(f"document.querySelector('.omt-row[data-pair=\"{pair}\"] .omt-del:not(.hidden)')", timeout=10000)
     pg.evaluate("switchTab('text')")
@@ -125,7 +125,7 @@ with sync_playwright() as p:
     # ---- 5) 設定: スイッチ・件数・消去 ----
     q = ctx.new_page(); q.on("pageerror", lambda e: errs.append(str(e))); q.on("dialog", lambda d: d.accept())
     q.goto(B + "/", wait_until="load"); q.wait_for_timeout(300)
-    q.evaluate("tmClear(); tmAdd('a文です','A','English',false); tmAdd('b文です','B','English',false); switchTab('history'); setHistFilter('settings')"); q.wait_for_timeout(300)
+    q.evaluate("tmClear(); tmAdd('a文です','A','English',false); tmAdd('b文です','B','English',false); switchTab('history'); setHistFilter('offline')"); q.wait_for_timeout(300)
     print(q.locator("#set-tm").is_checked(), q.locator("#set-auto-model").is_checked(), repr(q.inner_text("#tm-count")), q.evaluate("tmCount()"), q.evaluate("localStorage.getItem('tl_tm_v1')"))
     check("settings show both switches (memory ON, auto-download OFF) and the count", q.locator("#set-tm").is_checked() and not q.locator("#set-auto-model").is_checked() and "2件" in q.inner_text("#tm-count"))
     q.locator("#set-tm").uncheck(); check("the memory switch is saved", q.evaluate("loadSettings().tm") is False)
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     # ---- 6) 自動ダウンロード ----
     c2 = new_ctx(br); a = c2.new_page(); a.on("pageerror", lambda e: errs.append(str(e)))
     a.goto(B + "/", wait_until="load"); a.wait_for_timeout(300)
-    a.evaluate("switchTab('history'); setHistFilter('settings')"); a.wait_for_timeout(200)
+    a.evaluate("switchTab('history'); setHistFilter('offline')"); a.wait_for_timeout(200)
     check("auto-download is off by default: nothing is downloaded after the page has been open for a while", not has_model(a, "ja-en"))
     a.locator("#set-auto-model").check()
     a.wait_for_function("document.querySelectorAll('.omt-del:not(.hidden)').length === 2", timeout=15000)
@@ -165,7 +165,7 @@ with sync_playwright() as p:
         s.fill("#tab-text textarea", "駅はどこですか？"); s.click("#tab-text button[type=submit]"); s.wait_for_function("!document.getElementById('local-result').classList.contains('hidden')", timeout=5000)
         ow = s.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if w == 390: s.screenshot(path=f"/tmp/local_{theme}.png")
-        s.evaluate("switchTab('history'); setHistFilter('settings')"); s.locator("#set-tm").scroll_into_view_if_needed(); s.wait_for_timeout(200)
+        s.evaluate("switchTab('history'); setHistFilter('offline')"); s.locator("#set-tm").scroll_into_view_if_needed(); s.wait_for_timeout(200)
         ow2 = s.evaluate("document.documentElement.scrollWidth <= innerWidth")
         small = s.evaluate("[...document.querySelectorAll('#tm-clear')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height).filter(h => h < 40).length")
         check(f"{theme} {w}px: no overflow on the result card ({ow}) or the settings ({ow2}), clear button tall enough ({small} too small)", ow and ow2 and small == 0)

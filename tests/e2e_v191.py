@@ -46,7 +46,7 @@ def new_ctx(br, width=390, theme=None):
     if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', %r)" % ('{"theme":"%s"}' % theme))
     return ctx
 def download(pg, pair):
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(200)
     pg.locator(f'.omt-row[data-pair="{pair}"] .omt-get').click()
     pg.wait_for_function(f"document.querySelector('.omt-row[data-pair=\"{pair}\"] .omt-del:not(.hidden)')", timeout=10000)
 
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     check("the error line goes away after a success", not pg.locator("#omt-tab-err").is_visible())
 
     # ---- 8) 削除すると案内に戻る ----
-    pg.evaluate("setHistFilter('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("setHistFilter('offline')"); pg.wait_for_timeout(200)
     pg.locator('.omt-row[data-pair="ja-en"] .omt-del').click()
     pg.wait_for_function("document.querySelector('.omt-row[data-pair=\"ja-en\"] .omt-get:not(.hidden)')", timeout=5000)
     pg.wait_for_timeout(200)

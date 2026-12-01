@@ -7,7 +7,7 @@ const PAGE_TITLES = {
 const HIST_TITLES = {
     settings: ['fa-gear', 'filter_settings'], all: ['fa-clock-rotate-left', 'nav_history'], fav: ['fa-star', 'filter_fav'],
     gl: ['fa-book', 'filter_glossary'], phrases: ['fa-comment-dots', 'filter_phrases'], study: ['fa-graduation-cap', 'filter_study'],
-    trash: ['fa-trash-can', 'filter_trash'],
+    trash: ['fa-trash-can', 'filter_trash'], offline: ['fa-download', 'filter_offline'],
 };
 
 function updatePageTitle() {

@@ -46,7 +46,7 @@ def new_ctx(br):
     return ctx
 def settings(pg):
     pg.goto(B + "/", wait_until="networkidle")
-    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('settings')"); pg.wait_for_timeout(500)
+    pg.evaluate("if (document.getElementById('nav-history')) switchTab('history'); setHistFilter('offline')"); pg.wait_for_timeout(500)
 vis = lambda pg, sel: pg.locator(sel).is_visible()
 packs = lambda pg: pg.evaluate("Array.from(document.querySelectorAll('.omt-pack')).filter(e => e.offsetParent).map(e => e.dataset.pack)")
 opts = lambda pg: pg.evaluate("Array.from(document.querySelectorAll('#omt-add-sel option')).filter(o => o.value && !o.hidden && !o.disabled).map(o => o.value)")

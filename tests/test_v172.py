@@ -11,7 +11,7 @@ def _read(*p):
 
 def test_version_is_1_7_2():
     import app as appmod
-    assert appmod.APP_VERSION.startswith(("1.7.", "1.8.", "1.9.", "1.10.", "1.11.", "1.12.", "1.13.", "1.14.", "1.15.", "1.16."))
+    assert appmod.APP_VERSION.startswith(("1.7.", "1.8.", "1.9.", "1.10.", "1.11.", "1.12.", "1.13.", "1.14.", "1.15.", "1.16.", "1.17."))
 
 
 def test_no_color_gradients_left_in_theme_css():
@@ -41,7 +41,7 @@ def test_titles_use_existing_labels_only():
     js = _read("static", "js", "page_title.js")
     keys = set(re.findall(r"'((?:nav|filter)_\w+|money_title)'", js))
     assert keys == {"nav_text", "nav_image", "nav_voice", "nav_camera", "nav_conversation", "money_title", "filter_settings", "nav_history",
-                    "filter_fav", "filter_glossary", "filter_phrases", "filter_study", "filter_trash"}
+                    "filter_fav", "filter_glossary", "filter_phrases", "filter_study", "filter_trash", "filter_offline"}
     from labels_ja import LABELS
     assert all(k in LABELS for k in keys)
     assert len(js.splitlines()) <= 200
