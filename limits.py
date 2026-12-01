@@ -2,6 +2,8 @@
 再起動やデプロイで数え直しになるため、Google 側の上限（無料枠）より少し低めに設定しておく。
 
 環境変数:
+  LIMIT_PROFILE       上限のセットを 1 つで切り替える（v1.16.3）: free（既定。いままでの値）/ paid_small / paid / paid_large。
+                      下の個別の環境変数を設定すると、そちらが優先される
   RATE_PER_MIN        IPごとの1分あたり上限（既定 20）
   DAILY_LIMIT_PER_IP  IPごとの1日あたり上限（既定 300）
   SITE_RATE_PER_MIN   サイト全体の1分あたり上限（既定 4。無料枠は1モデル1分5回。0で無効）
@@ -21,6 +23,39 @@ def _num(name, default):
         return int(os.environ.get(name, default))
     except (TypeError, ValueError):
         return default
+
+
+# 上限のセット（LIMIT_PROFILE）。free はこれまでの既定値と同じ（何も設定しなければ動作は変わらない）。
+# 費用の目安は、軽いモデル（Gemini 3.1 Flash-Lite）で文章だけの概算: 1回 約0.0006 USD。写真は2倍強。
+#   paid_small: 1日500回 → 月 約9 USD / paid: 1日3000回 → 月 約52 USD / paid_large: 1日10000回 → 月 約170 USD（上限いっぱいの場合）
+PROFILES = {
+    "free":       {"per_min": 20, "per_ip": 300, "site_min": 4,   "site_day": 3000},
+    "paid_small": {"per_min": 20, "per_ip": 300, "site_min": 60,  "site_day": 500},
+    "paid":       {"per_min": 20, "per_ip": 300, "site_min": 60,  "site_day": 3000},
+    "paid_large": {"per_min": 30, "per_ip": 500, "site_min": 200, "site_day": 10000},
+}
+_ENV = {"per_min": "RATE_PER_MIN", "per_ip": "DAILY_LIMIT_PER_IP", "site_min": "SITE_RATE_PER_MIN", "site_day": "SITE_DAILY_LIMIT"}
+_warned = set()
+
+
+def profile_name():
+    """LIMIT_PROFILE の名前（大文字小文字・ハイフンは見逃す）。知らない名前は free にして、ログに1回だけ出す"""
+    raw = (os.environ.get("LIMIT_PROFILE") or "free").strip().lower().replace("-", "_")
+    if raw in PROFILES:
+        return raw
+    if raw not in _warned:
+        _warned.add(raw)
+        print(f"[limits] unknown LIMIT_PROFILE '{raw}' -> using 'free'", flush=True)
+    return "free"
+
+
+def settings():
+    """いま効いている上限。個別の環境変数があればそれを、なければ LIMIT_PROFILE の値を使う"""
+    prof = PROFILES[profile_name()]
+    out = {key: _num(env, prof[key]) for key, env in _ENV.items()}
+    out["profile"] = profile_name()
+    out["quota_show_below"] = _num("QUOTA_SHOW_BELOW", 500)
+    return out
 
 
 def _today():
@@ -62,18 +97,18 @@ class Limiter:
 
     def quota(self):
         """画面に出す「今日の残り回数」。サイト全体の1日上限に対する残り"""
-        limit = _num("SITE_DAILY_LIMIT", 3000)
+        st = settings()
+        limit = st["site_day"]
         with self.lock:
             self._roll()
             used = self.site_day
         return {"limit": limit, "used": used, "remaining": max(0, limit - used),
-                "show": limit <= _num("QUOTA_SHOW_BELOW", 500)}
+                "show": limit <= st["quota_show_below"]}
 
     def check(self, ip):
         """OKなら None。制限に当たったらエラーラベル名（err_rate / err_daily）を返し、OKなら1回分を消費する"""
-        per_min, per_ip, site = (_num("RATE_PER_MIN", 20), _num("DAILY_LIMIT_PER_IP", 300),
-                                 _num("SITE_DAILY_LIMIT", 3000))
-        site_min = _num("SITE_RATE_PER_MIN", 4)
+        st = settings()
+        per_min, per_ip, site, site_min = st["per_min"], st["per_ip"], st["site_day"], st["site_min"]
         now = time.time()
         with self.lock:
             self._roll()

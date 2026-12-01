@@ -39,7 +39,7 @@ def _asset_version():
 
 
 ASSET_V = _asset_version()
-APP_VERSION = "1.16.2"   # 画面（設定の下）と X-App-Version ヘッダーに出る。どの版が動いているかの目印
+APP_VERSION = "1.16.3"   # 画面（設定の下）と X-App-Version ヘッダーに出る。どの版が動いているかの目印
 
 
 @app.context_processor
@@ -80,6 +80,10 @@ def _startup_note():
         except metadata.PackageNotFoundError:
             parts.append(f"{pkg} (なし)")
     print("[startup] " + " / ".join(parts), flush=True)
+    from limits import settings as _limits
+    st = _limits()
+    print(f"[startup] limits: profile={st['profile']} per_min={st['per_min']} per_ip_day={st['per_ip']} "
+          f"site_min={st['site_min']} site_day={st['site_day']}", flush=True)
 
 
 _startup_note()

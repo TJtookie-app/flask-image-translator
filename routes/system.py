@@ -4,7 +4,7 @@ import os
 
 from flask import abort, jsonify, make_response, render_template, request, session
 from helpers import client_ip, get_ui, get_ui_lang
-from limits import limiter, stats
+from limits import limiter, stats, settings as limit_settings
 from languages import get_lang_code, is_rtl
 import rates
 
@@ -33,6 +33,8 @@ def register(app):
         if not token or given != token:
             abort(404)
         data = stats.snapshot()
+        if request.args.get("limits"):   # いま効いている上限と、LIMIT_PROFILE の名前（v1.16.3）
+            return jsonify(limit_settings())
         if request.args.get("ip"):   # 利用制限が見ているIPの確認用（TRUSTED_PROXY_HOPS を決めるときに使う）
             return jsonify(seen_ip=client_ip(), x_forwarded_for=request.headers.get("X-Forwarded-For", ""),
                            remote_addr=request.remote_addr)

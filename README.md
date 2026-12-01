@@ -12,6 +12,7 @@ Flask製の翻訳アプリ（テキスト／画像／音声／カメラ／チャ
 | `GEMINI_THINKING_LEVEL` | 任意。既定は `low`。翻訳に長い「思考」は不要なので下げて速くします（`off` で指定なし、`GEMINI_THINKING=1` でモデルの既定に戻す） |
 | `GEMINI_TEXT_TIMEOUT` / `GEMINI_TIMEOUT` / `GEMINI_ATTEMPTS` | 任意。1回の待ち秒数（文字だけ 既定25／画像・PDF 既定40）／一時的な失敗時の試行回数（既定2）。文字の翻訳は2回試しても約50秒で終わります |
 | `RATE_PER_MIN` / `DAILY_LIMIT_PER_IP` / `SITE_DAILY_LIMIT` | 任意。1分・IP別1日・サイト全体1日の上限（既定 20 / 300 / 3000）。**無料枠の1日の上限は AI Studio の「レート制限」画面で確認し、`SITE_DAILY_LIMIT` をそれより少し低く設定してください**（2026-11 時点の無料枠は、モデルごとに1分5回・1日20回。`SITE_DAILY_LIMIT=16` を設定）。上限に達した日は「今日の翻訳の枠は終わりました」と表示されます |
+| `LIMIT_PROFILE` | 任意。上限のセットを 1 つで切り替えます（v1.16.3）。`free`（既定。いままでと同じ値）／`paid_small`（1日500回）／`paid`（1日3000回）／`paid_large`（1日10000回）。下の個別の環境変数を設定すると、そちらが優先されます |
 | `SITE_RATE_PER_MIN` | 任意。サイト全体の1分あたり上限（既定 4、0で無効）。無料枠は1モデル1分5回なので、それより少し低くしています。超えると「ただいま利用が集中しています」と表示されます。**課金を有効にしたら、この値と `SITE_DAILY_LIMIT` を上げてください** |
 | `LIMIT_DAY_TZ` | 任意。既定 `America/Los_Angeles`。上限の「1日」の区切りに使うタイムゾーン。Gemini の無料枠は太平洋時間の0時（日本時間の夕方、夏時間は16時・冬時間は17時ごろ）に戻るため、それに合わせています |
 | `QUOTA_SHOW_BELOW` | 任意。既定 500。`SITE_DAILY_LIMIT` がこの値以下のときだけ、画面に「今日の残り翻訳回数：あと○回」を出します（課金版で上限を大きくすると自動で非表示）。数字は `/api/quota` から取得します（利用回数には数えません） |
@@ -193,6 +194,12 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - **クラス名を足したり変えたりしたら**: `python tools/build_css.py` を実行して、`static/vendor/tailwind.css` を作り直す（Python の playwright が必要）。忘れると `tests/test_v180.py` が落ちて教えてくれる。`--check` で、作り直しが要るかだけ確かめられる。
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
+
+## v1.16.3 の変更
+
+- 環境変数 `LIMIT_PROFILE` で、利用制限（1人の1分・1日、サイト全体の1分・1日）をまとめて切り替えられるようにした（`free` / `paid_small` / `paid` / `paid_large`）。何も設定しなければ、いままでと同じ値（`free`）。個別の環境変数があればそちらが優先。
+- 起動ログに、効いている上限を1行出す（`[startup] limits: profile=…`）。`/api/stats?token=…&limits=1`（`ADMIN_TOKEN` が要る）でも見られる。
+- テスト: `tests/test_v1163.py`。
 
 ## v1.16.2 の変更
 
@@ -522,8 +529,19 @@ python tests/e2e_v129.py        # スマホ幅（390/360/320px）での重なり
 ## 無料枠から課金版へ切り替えるとき
 コードは変えずに、環境変数だけで切り替えられます。
 1. AI Studio で、このプロジェクトの請求を有効にする（予算アラートも設定する）
-2. Render の Environment で、`SITE_DAILY_LIMIT` と `SITE_RATE_PER_MIN`（必要なら `RATE_PER_MIN`）を上げる
-3. 保存すると自動で再デプロイされる
+2. Render の Environment で、`LIMIT_PROFILE` を `paid_small`（まずはここから）などにする
+3. 保存すると自動で再デプロイされる。起動ログの `[startup] limits: profile=…` で、効いている値を確認できる（`ADMIN_TOKEN` があれば `/api/stats?token=…&limits=1` でも見られる）
+
+| `LIMIT_PROFILE` | 1人の1分 | 1人の1日 | サイト全体の1分 | サイト全体の1日 | 月の費用の上限の目安 |
+| --- | --- | --- | --- | --- | --- |
+| `free`（既定） | 20 | 300 | 4 | 3000 | 無料枠のとき 0（無料枠は1日20回前後のモデルが多いので、`SITE_DAILY_LIMIT` を個別に下げる） |
+| `paid_small` | 20 | 300 | 60 | 500 | 約 9 USD |
+| `paid` | 20 | 300 | 60 | 3000 | 約 52 USD |
+| `paid_large` | 30 | 500 | 200 | 10000 | 約 170 USD |
+
+- 費用の目安は、軽いモデル（Gemini 3.1 Flash-Lite）で文章だけ、1回 約0.0006 USD の概算で、上限いっぱい使われた場合です。写真は1回あたり2倍強かかります。
+- `RATE_PER_MIN` などの個別の環境変数を設定すると、プロファイルの値より優先されます（例：`LIMIT_PROFILE=paid` のまま `SITE_DAILY_LIMIT=1000`）。
+- `SITE_DAILY_LIMIT` が 500 以下のとき（`paid_small` など）は、画面に「今日の残り翻訳回数」が出ます。
 
 ## セキュリティ
 - 全ページに `X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy` / `Permissions-Policy` / `Strict-Transport-Security` を付けています。
