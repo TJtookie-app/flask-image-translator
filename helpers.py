@@ -12,6 +12,8 @@ from languages import (
 )
 from limits import limiter, stats
 from phrasebook import available_languages
+import tcache
+import translator
 from translator import PDF_MAX_PAGES, TranslationError
 from ui_i18n import get_ui_labels
 
@@ -60,6 +62,21 @@ def guard():
 
 def track(kind, key="ok"):
     stats.record(kind, key)
+
+
+def translate_cached(text, source, target, glossary=None, formality=None, pronunciation=False, context=None):
+    """文章の翻訳。同じ短い文は、Gemini を呼ばず（利用回数にも数えず）に、メモリーに一時保管した前の結果を返す（v1.16.4）。
+    保管の対象でない文（長い文・会話の続き・無効の設定）は、いつもどおり guard() を通して翻訳する"""
+    key = tcache.make_key(text, source, target, glossary, formality, pronunciation, translator._model(), bool(context))
+    hit = tcache.cache.get(key)
+    if hit:
+        track("cache")
+        return hit
+    guard()
+    result = translator.translate_text(text, source, target, context=context, glossary=glossary,
+                                       formality=formality, pronunciation=pronunciation)
+    tcache.cache.put(key, result)
+    return result
 
 
 def api_error(ui, key, status=None):

@@ -7,7 +7,7 @@ from helpers import (
     ERROR_STATUS, MAX_TEXT_LEN, VALID_MODES, clean_glossary,
     client_ip, get_langs, get_ui, get_ui_lang,
     guard, read_camera_data, read_upload, remember_recent,
-    render_main, track,
+    render_main, track, translate_cached,
 )
 from limits import limiter
 from languages import (
@@ -49,10 +49,8 @@ def register(app):
                     glossary = clean_glossary(json.loads(request.form.get("glossary") or "[]"))
                 except ValueError:
                     glossary = []
-                guard()
-                result = translator.translate_text(
-                    text, source_lang, target_lang, glossary=glossary,
-                    formality=formality, pronunciation=want_pron)
+                result = translate_cached(text, source_lang, target_lang, glossary=glossary,
+                                          formality=formality, pronunciation=want_pron)
             else:
                 if mode == "image":
                     data, mime = read_upload()

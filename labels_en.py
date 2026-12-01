@@ -216,6 +216,7 @@ LABELS = {
     'privacy_body_8': 'Offline translation and offline photo reading, which use the language packs you download in the Offline tab, do not send the text or photos you enter outside your device. The engine and language data are fetched once, when you download them, from external hosts (jsDelivr and Hugging Face).',
     'privacy_body_9': 'The translation memory (which remembers earlier translations on this device) is also stored only in this device\'s browser. Your device asks for permission when the camera, photos or microphone are used. The other features work even if you decline.',
     'privacy_body_10': 'This page may be updated when features are added or external services change.',
+    'privacy_body_11': 'When the same short sentence (up to 200 characters) is sent again, the server may keep its translation in memory for up to 24 hours so it can answer quickly without calling Gemini again. It is never written to disk, it disappears when the server restarts, and it is not linked to who sent it (IP address or device). Sentences sent as part of a conversation, and long texts, are not kept.',
     'privacy_contact': 'Contact',
     'pdf_hint': 'PDFs can be translated too (up to {m} pages, 10MB)',
     'pdf_progress': 'Translating page {p} of {n}...',

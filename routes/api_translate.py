@@ -4,7 +4,7 @@ from flask import jsonify, request
 from helpers import (
     MAX_TEXT_LEN, SUMMARY_MIN_CHARS, api_error, clean_context, clean_glossary,
     get_ui, get_ui_lang, guard, read_pdf_upload,
-    track,
+    track, translate_cached,
 )
 from languages import AUTO, is_supported, normalize_language_name
 import translator
@@ -30,14 +30,10 @@ def register(app):
         if not is_supported(target) or not is_supported(source, allow_auto=True):
             return fail("err_failed", 400)
         try:
-            guard()
-            result = translator.translate_text(
-                text, source, target,
-                context=clean_context(data.get("context")),
-                glossary=clean_glossary(data.get("glossary")),
-                formality=translator.clean_formality(data.get("formality")),
-                pronunciation=bool(data.get("pron")),
-            )
+            result = translate_cached(
+                text, source, target, glossary=clean_glossary(data.get("glossary")),
+                formality=translator.clean_formality(data.get("formality")), pronunciation=bool(data.get("pron")),
+                context=clean_context(data.get("context")))
         except TranslationError as e:
             return fail(e.key)
         track("api")
