@@ -22,7 +22,8 @@ def register(app):
     @app.route("/privacy")
     def privacy():
         return render_template("privacy.html", ui=get_ui(), ui_code=get_lang_code(get_ui_lang() or "English"),
-                               ui_rtl=is_rtl(get_ui_lang() or "English"))
+                               ui_rtl=is_rtl(get_ui_lang() or "English"),
+                               contact_email=os.environ.get("CONTACT_EMAIL", "tatej.biz.contact@gmail.com"))
 
     @app.route("/api/stats")
     def api_stats():
