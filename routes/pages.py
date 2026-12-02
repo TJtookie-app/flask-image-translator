@@ -92,6 +92,7 @@ def register(app):
             if e.key not in ("err_empty", "err_too_long", "err_image"):
                 track(mode, e.key)
             ctx["error"] = get_ui().get(e.key, e.key)
+            ctx["error_key"] = e.key
             return render_main(status=ERROR_STATUS.get(e.key, 502) if e.key in ("err_rate", "err_busy", "err_daily") else 200, **ctx)
 
         return render_main(**ctx)

@@ -99,7 +99,14 @@ const OfflineText = (function () {
     // 「足りないモデル: 中国語 → 英語、…」（設定のラベルと同じ名前）
     const missingText = (list) => (list && list.length ? ' ' + UI.ot_missing.replace('{m}', list.map((p) => UI['omt_' + p.replace('-', '_')] || p).join('、')) : '');
 
-    return { translate, route, detect, tidy, viaText, missingText, NAMES, LANG, HAVE, LATIN_LANGS };
+    // 入れた文の言語: 文字から決める。漢字だけのときは、翻訳元に選んである言語（日本語・中国語）、なければ、翻訳先と別のほう（v1.16.5 でここへまとめた）
+    function guess(text) {
+        const chosen = (typeof SOURCE_CODE === 'string' && SOURCE_CODE) ? LANGS.find((l) => l.code === SOURCE_CODE) : null;
+        const han = chosen && /^(Japanese|Chinese)/.test(chosen.name) ? chosen.name : (TARGET_LANG === 'Japanese' ? 'Chinese (Simplified)' : 'Japanese');
+        return detect(text, han, chosen && chosen.name) || '';
+    }
+
+    return { translate, route, detect, guess, tidy, viaText, missingText, NAMES, LANG, HAVE, LATIN_LANGS };
 })();
 
 // ---- 通常の画面の「テキスト」: 圏外のときだけ、サーバーに送らずここで訳す ----
@@ -115,10 +122,7 @@ const OfflineText = (function () {
         if (!text) return;
         msg.classList.add('hidden'); card.classList.add('hidden');
         if (btn) btn.disabled = true;
-        // 入れた文の言語: 文字から決める。漢字だけのときは、翻訳元に選んである言語（日本語・中国語）、なければ、翻訳先と別のほう
-        const chosen = (typeof SOURCE_CODE === 'string' && SOURCE_CODE) ? LANGS.find((l) => l.code === SOURCE_CODE) : null;
-        const han = chosen && /^(Japanese|Chinese)/.test(chosen.name) ? chosen.name : (TARGET_LANG === 'Japanese' ? 'Chinese (Simplified)' : 'Japanese');
-        const from = OfflineText.detect(text, han, chosen && chosen.name) || '';
+        const from = OfflineText.guess(text);
         let r;
         try { r = await OfflineText.translate(text, TARGET_LANG, from); } catch (e) { r = { error: 'failed' }; }
         if (btn) btn.disabled = false;

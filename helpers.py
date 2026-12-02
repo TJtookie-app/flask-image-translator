@@ -165,6 +165,7 @@ def render_main(status=200, **ctx):
         detected_native=None,
         input_text="",
         error=None,
+        error_key=None,
         result_entry=None,
         pronunciation=None,
         overlay_blocks=None,

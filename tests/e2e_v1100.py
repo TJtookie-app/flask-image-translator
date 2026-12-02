@@ -119,6 +119,7 @@ with sync_playwright() as p:
 
     # ---- 4) オンラインでは、今まで通りサーバーに送る ----
     ev("Object.defineProperty(navigator, 'onLine', {get: () => true, configurable: true})")
+    ev("(()=>{const s=loadSettings();s.ofMem=false;saveSettings(s)})()")   # v1.16.5: 覚えている同じ文は、オンラインでも送らないのが既定。ここは「送る」ほうを確かめる
     posts.clear(); ta.fill("駅はどこですか？"); run.click(); pg.wait_for_timeout(600)
     check("online: the form is sent to the server as before", len(posts) == 1)
 

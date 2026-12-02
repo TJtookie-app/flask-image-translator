@@ -1,6 +1,6 @@
 // 表示・翻訳の設定（丁寧さ・読み方・文字サイズ・配色）。この端末の localStorage に保存する
 const SKEY = 'tl_settings_v1';
-const SETTING_DEFAULTS = { formality: 'auto', pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, autoModel: false };
+const SETTING_DEFAULTS = { formality: 'auto', pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, autoModel: false, ofFb: true, ofMem: true, ofShort: false, ofPriv: false };
 const SETTING_CHOICES = { formality: ['auto', 'natural', 'literal', 'formal', 'business'], fs: ['m', 'l', 'xl'], theme: ['dark', 'light', 'auto'] };
 
 function loadSettings() {
@@ -12,6 +12,7 @@ function loadSettings() {
         if (typeof saved.contrast === 'boolean') st.contrast = saved.contrast;
         if (typeof saved.tm === 'boolean') st.tm = saved.tm;                      // 翻訳メモリーを使う（既定: 使う）
         if (typeof saved.autoModel === 'boolean') st.autoModel = saved.autoModel;   // オフライン翻訳のモデルを、自動でダウンロード（既定: しない）
+        ['ofFb', 'ofMem', 'ofShort', 'ofPriv'].forEach(k => { if (typeof saved[k] === 'boolean') st[k] = saved[k]; });   // オフライン優先（v1.16.5）
     } catch (e) {}
     return st;
 }

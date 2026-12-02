@@ -19,6 +19,7 @@
         <span class="rc-tag text-xs font-bold text-indigo-400 uppercase tracking-wider">{{ ui.result_label }} ({{ target_display }})</span>
         <div id="local-out" dir="auto" class="rc-out text-indigo-100 font-medium whitespace-pre-wrap break-words"></div>
         <p id="local-via" class="text-xs text-slate-400 break-words"></p>
+        <button type="button" id="local-redo" class="hidden w-full min-h-[2.75rem] text-sm text-indigo-200 border border-indigo-700 hover:bg-indigo-900/40 rounded-xl px-3 transition"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ ui.of_redo }}</button>
         <div class="rc-actions local-actions">
             <button type="button" class="rc-btn" data-local="speak" title="{{ ui.speak }}" aria-label="{{ ui.speak }}"><i class="fa-solid fa-volume-high"></i></button>
             <div class="rc-right"><span class="contents"><button type="button" class="rc-btn" data-local="copy" title="{{ ui.copy_btn }}" aria-label="{{ ui.copy_btn }}"><i class="fa-solid fa-copy"></i></button></span></div>

@@ -37,6 +37,7 @@ with sync_playwright() as p:
     pg.wait_for_function("typeof refreshQuota==='function'")
     pg.evaluate("refreshQuota()")
     pg.wait_for_function("document.getElementById('quota-note').textContent.includes('16')")
+    pg.evaluate("(()=>{const s=loadSettings();s.ofMem=false;saveSettings(s)})()")   # v1.16.5: 端末の翻訳メモリー（既定ON）を止めて、サーバーの一時保管だけを確かめる
     def translate_once():
         pg.fill("textarea[name=direct_text]", "Hello")
         pg.click("#tab-text button[type=submit]")

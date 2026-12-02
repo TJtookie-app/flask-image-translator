@@ -74,6 +74,19 @@
             <p id="offline-parts" class="text-xs text-slate-300 leading-relaxed"></p>
         </div>
         <p id="offline-storage" class="text-xs text-slate-400 leading-relaxed"></p>
+        <!-- オフライン優先（v1.16.5）: 「テキスト」を、できるだけ端末の中で訳す設定。static/js/offline_first.js -->
+        <div id="of-card" class="space-y-2 rounded-2xl border border-slate-700/70 p-3">
+            <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.of_group }}</p>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ui.of_intro }}</p>
+            <label class="flex items-start gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-of-fb" class="accent-indigo-500 mt-1"> <span>{{ ui.of_fb }}</span></label>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ui.of_fb_help }}</p>
+            <label class="flex items-start gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-of-mem" class="accent-indigo-500 mt-1"> <span>{{ ui.of_mem }}</span></label>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ui.of_mem_help }}</p>
+            <label class="flex items-start gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-of-short" class="accent-indigo-500 mt-1"> <span>{{ ui.of_short }}</span></label>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ui.of_short_help }}</p>
+            <label class="flex items-start gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-of-priv" class="accent-indigo-500 mt-1"> <span>{{ ui.of_priv }}</span></label>
+            <p class="text-xs text-slate-400 leading-relaxed">{{ ui.of_priv_help }}</p>
+        </div>
         <!-- オフライン翻訳（試作）: 端末の中で日本語⇄英語を翻訳する -->
         <div id="omt-card" class="space-y-3">
             <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.omt_group }}</p>
