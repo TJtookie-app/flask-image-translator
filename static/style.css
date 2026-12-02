@@ -337,3 +337,19 @@ html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); 
 .rc-cap { font-size: .75rem; line-height: 1.15; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .rc-box > .rc-actions .rc-wrap { display: flex; }
 .rc-box > .rc-actions .rc-wrap > .rc-btn { width: 100%; height: auto; min-height: 3.25rem; }
+
+/* つながり具合の表示（v1.17.1） */
+.net-pill { position: relative; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; border-radius: 9999px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; cursor: pointer; }
+.net-pill:focus-visible { outline: 2px solid #8D93F2; outline-offset: 2px; }
+.net-dot { position: absolute; top: .3rem; right: .3rem; width: .6rem; height: .6rem; border-radius: 9999px; border: 2px solid #1e293b; background: #34d399; }
+.net-pill[data-state=offline] .net-dot { background: #f87171; }
+.net-pill[data-state=offline] { color: #fca5a5; }
+.net-pill[data-state=waking] .net-dot { background: #fbbf24; animation: net-blink 1.2s ease-in-out infinite; }
+@keyframes net-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .net-pill[data-state=waking] .net-dot { animation: none; } }
+.net-toast { position: fixed; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60; width: min(92vw, 28rem); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; background: #0f172a; border: 1px solid #4f46e5; color: #e2e8f0; font-size: .85rem; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.net-toast.hidden { display: none; }
+.net-toast-btn { flex: 0 0 auto; min-height: 2.5rem; padding: 0 .9rem; border-radius: .75rem; border: 0; background: #4f46e5; color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; }
+html[data-theme=light] .net-pill { background: var(--card2); border-color: var(--line); color: var(--text2); }
+html[data-theme=light] .net-dot { border-color: var(--card2); }
+html[data-theme=light] .net-toast { background: var(--card); border-color: #0f766e; color: var(--text); }

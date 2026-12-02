@@ -52,7 +52,8 @@ with sync_playwright() as p:
     def set_opt(**kw): pg.evaluate("(kw)=>{const s=loadSettings();Object.assign(s,kw);saveSettings(s);}", kw)
 
     # 1) 既定: 初めての文はサーバー、同じ文は2回目から覚えている訳（サーバーを呼ばない）
-    check("defaults: fallback ON, memory ON, short OFF, private OFF", pg.evaluate("(()=>{const s=loadSettings();return [s.ofFb,s.ofMem,s.ofShort,s.ofPriv].join()})()") == "true,true,false,false")
+    check("defaults (v1.17.1): all four OFF", pg.evaluate("(()=>{const s=loadSettings();return [s.ofFb,s.ofMem,s.ofShort,s.ofPriv].join()})()") == "false,false,false,false")
+    set_opt(ofFb=True, ofMem=True)    # 以下は、スイッチを入れた状態での動き
     send("Hello")
     check("first sentence goes to the server", len(calls) == 1 and "サーバーの訳" in pg.inner_text("#tab-text .rc-box"), len(calls))
     pg.wait_for_function("tmCount()>=1")

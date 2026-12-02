@@ -1,0 +1,5 @@
+<!-- つながり具合の表示（v1.17.1）: 緑=オンライン、赤=オフライン、黄=サーバー起動中。タップで説明。static/js/net_status.js -->
+<button type="button" id="net-pill" class="net-pill" data-state="{{ 'offline' if offline_page else 'online' }}" aria-label="{{ ui.net_online }}" title="{{ ui.net_online }}">
+    <i class="fa-solid fa-wifi"></i><span class="net-dot" aria-hidden="true"></span>
+</button>
+<div id="net-toast" class="net-toast hidden" role="status" aria-live="polite"></div>

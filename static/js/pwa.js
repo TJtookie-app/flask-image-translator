@@ -58,7 +58,7 @@
     async function syncOnline() {
         const online = await reachable();
         const banner = document.getElementById('offline-banner');
-        if (banner) banner.classList.toggle('hidden', online);
+        if (banner && !window.NetStatus) banner.classList.toggle('hidden', online);   // v1.17.1: NetStatus があるときは、そちらが知らせる
         const status = document.getElementById('offline-status');
         if (status) {
             status.textContent = online ? UI.offline_back : UI.offline_title;

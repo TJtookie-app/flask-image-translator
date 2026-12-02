@@ -73,7 +73,7 @@ with sync_playwright() as p:
     check("tapping outside closes the menu", not pg.is_visible(".rc-menu"))
 
     # 各メニュー項目
-    pg.click(".rc-more"); pg.click(".rc-item:has-text('大きく表示')")
+    pg.click("button[onclick*=showBigResult]")   # v1.17.0: 「大きく表示」は、メニューの外に出た
     pg.wait_for_selector(".big-overlay")
     check("big display opened from the menu and menu closed", pg.is_visible(".big-overlay") and not pg.is_visible(".rc-menu"))
     pg.click(".big-close"); 

@@ -110,7 +110,7 @@ with sync_playwright() as p:
     ctx.set_offline(False)
     pg.goto(B + "/")
     check("offline MODE + network available: '/' still shows the offline page", pg.locator("#offline-status").count() == 1)
-    pg.click("text=翻訳画面に戻る")
+    pg.click("[onclick^=leaveOffline]")   # v1.17.1: オンラインに戻ると、ボタンの文言が「オンライン画面へ」に変わる
     pg.wait_for_selector("textarea[name=direct_text]")
     check("'back to translator' switches to online mode", pg.evaluate("getNetMode()") == "online")
     pg.goto(B + "/")
@@ -120,14 +120,15 @@ with sync_playwright() as p:
     pg.evaluate("Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}); window.dispatchEvent(new Event('offline'))")
     pg.wait_for_timeout(600)
     check("banner stays hidden when browser says offline but server is reachable", pg.is_hidden("#offline-banner"))
+    # v1.17.1: 本当に届かないときは、バナーではなく、3秒後にオフライン画面へ自動で移る（状態の丸も赤くなる）
     ctx.set_offline(True)
     pg.evaluate("window.dispatchEvent(new Event('offline'))")
-    pg.wait_for_function("!document.getElementById('offline-banner').classList.contains('hidden')", timeout=8000)
-    check("banner shown when the server is really unreachable", True)
+    pg.wait_for_url(B + "/offline", timeout=12000)
+    check("server really unreachable: moved to the offline screen automatically", pg.url.endswith("/offline"))
     ctx.set_offline(False)
     pg.evaluate("Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true}); window.dispatchEvent(new Event('online'))")
-    pg.wait_for_function("document.getElementById('offline-banner').classList.contains('hidden')")
-    check("banner hidden again when back online", True)
+    pg.wait_for_function("document.getElementById('net-pill').dataset.state==='online'", timeout=8000)
+    check("back online on the offline screen: it says so", "オンラインに戻りました" in pg.inner_text("#offline-status"))
 
     # --- スタート画面の選択式（Online / Offline） ---
     pg.evaluate("setNetMode('online')")
@@ -137,7 +138,7 @@ with sync_playwright() as p:
     pg.check("input[name=network_mode][value=offline]")
     pg.click("button.start-opt:has-text('日本語')")
     pg.wait_for_selector("#offline-status")
-    check("start: choosing Offline opens the offline page", "オフライン" in pg.inner_text("#offline-status"))
+    check("start: choosing Offline opens the offline page", pg.url.endswith("/offline") and pg.locator("#offline-status").count() == 1)   # v1.17.1: サーバーに届くと文言が変わるので、画面で確かめる
     check("start: mode remembered (page + service worker)", pg.evaluate("getNetMode()") == "offline" and pg.evaluate("(async()=>{const r=await (await caches.open('tookie-mode')).match('/__net_mode');return await r.text()})()") == "offline")
     pg.goto(B + "/start")
     check("start: remembers the last choice", pg.is_checked("input[name=network_mode][value=offline]"))
@@ -150,7 +151,7 @@ with sync_playwright() as p:
     ctx2 = br.new_context(); ctx2.route("**/*", lambda r: r.abort() if not r.request.url.startswith(B) else r.continue_())
     q = ctx2.new_page(); q.on("pageerror", lambda e: errs.append(str(e)))
     q.goto(B + "/offline")
-    check("fresh visitor can open /offline (English)", "You are offline" in q.inner_text("#offline-status"))
+    check("fresh visitor can open /offline (English)", "You are offline" in ctx2.request.get(B + "/offline").text())   # v1.17.1: 画面の文言は、サーバーに届くとすぐ「オンラインに戻りました」に変わるので、届いた HTML で確かめる
     q.click("#hf-phrases")
     q.wait_for_function("document.querySelectorAll('#phrase-list > div.space-y-2 > div').length === 81")
     check("English UI: phrase meaning line is English", "Hello" in q.inner_text("#phrase-list") or "Bonjour" in q.inner_text("#phrase-list"))

@@ -14,9 +14,12 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-start justify-center px-4">
     <div class="max-w-xl w-full bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 p-5 md:p-7 my-4 space-y-4">
         <!-- ロゴ部分（画像名修正 ＆ 翻訳除外） -->
-        <div class="flex items-center gap-2.5" translate="no">
-            <img src="{{ url_for('static', filename='icon-192.png', v=asset_v) }}" alt="TOOKIE" class="w-9 h-9 rounded-xl object-cover border border-slate-700/50 shadow">
-            <span class="text-lg font-extrabold text-white tracking-wider">TOOKIE</span>
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5" translate="no">
+                <img src="{{ url_for('static', filename='icon-192.png', v=asset_v) }}" alt="TOOKIE" class="w-9 h-9 rounded-xl object-cover border border-slate-700/50 shadow">
+                <span class="text-lg font-extrabold text-white tracking-wider">TOOKIE</span>
+            </div>
+            {% set offline_page = true %}{% include 'components/net_pill.html' %}
         </div>
 
         <!-- オフライン通知（w-fullを追加して縦潰れを防止） -->
@@ -72,6 +75,7 @@
     <script src="{{ url_for('static', filename='js/photo_panel.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/offline_photo.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/offline_overlay.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/net_status.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/pwa.js', v=asset_v) }}"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ def test_version():
 
 def test_settings_defaults_in_js():
     s = _read("static", "js", "settings.js")
-    assert "ofFb: true, ofMem: true, ofShort: false, ofPriv: false" in s
+    assert "ofFb: false, ofMem: false, ofShort: false, ofPriv: false" in s   # v1.17.1 で、すべて既定 OFF に
     for k in ("ofFb", "ofMem", "ofShort", "ofPriv"):
         assert k in s
 

@@ -1,6 +1,6 @@
 // オフライン優先（v1.16.5）: 「テキスト」の文を、できるだけ端末の中で訳す設定。
-//  ・サーバーが使えない（混雑・上限・通信エラー）ときは、端末内の翻訳（簡易）に切り替える        … ofFb（既定: ON）
-//  ・前に訳した同じ文は、オンラインでもサーバーに送らず、覚えている訳を出す                       … ofMem（既定: ON）
+//  ・サーバーが使えない（混雑・上限・通信エラー）ときは、端末内の翻訳（簡易）に自動で切り替える    … ofFb（既定: OFF。OFF でも、エラーの下に「端末で訳す（簡易）」ボタンが出る）
+//  ・前に訳した同じ文は、オンラインでもサーバーに送らず、覚えている訳を出す                       … ofMem（既定: OFF）
 //  ・短い文（100文字まで）は、モデルが入っていれば先に端末で訳す                                 … ofShort（既定: OFF）
 //  ・送信しないモード: 「テキスト」の文を一切サーバーに送らず、端末の中だけで訳す                 … ofPriv（既定: OFF）
 // 圏外（navigator.onLine が false）のときの動きは、これまでどおり offline_text.js が受け持つ。
@@ -97,16 +97,34 @@
         if (form) sendOnline(form);
     });
 
-    // サーバーのエラー画面が出たとき（混雑・上限・通信エラー）: 端末で訳せるなら、そのまま訳して出す
+    // サーバーのエラー画面が出たとき（混雑・上限・通信エラー）。
+    //  ・「自動で端末の訳に切り替える」が ON のとき: 端末で訳せるなら、そのまま訳して出す
+    //  ・OFF（既定）のとき: エラーはそのまま見せ、下に「端末で訳す（簡易）」ボタンを出す（押したときだけ端末で訳す）
     const err = $('main-error');
-    if (err && err.dataset.errorMode === 'text' && FB_KEYS.indexOf(err.dataset.errorKey) >= 0 && loadSettings().ofFb && navigator.onLine !== false) {
+    if (err && err.dataset.errorMode === 'text' && FB_KEYS.indexOf(err.dataset.errorKey) >= 0 && navigator.onLine !== false) {
         const ta = document.querySelector('#tab-text textarea');
         const text = (ta ? ta.value : '').trim();
-        if (text) run(text).then(({ from, r }) => {
-            if (r.error) return;       // 訳せないときは、サーバーのエラーをそのまま見せる
+        const apply = () => run(text).then(({ from, r }) => {
+            if (r.error) return false;       // 訳せないときは、サーバーのエラーをそのまま見せる
             err.classList.add('hidden');
+            const b = $('fb-btn'); if (b) b.remove();
             show(text, from, r, UI.of_fb_note, false);
             $('local-result').scrollIntoView({ block: 'nearest' });
+            return true;
         });
+        if (text && loadSettings().ofFb) apply();
+        else if (text) {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.id = 'fb-btn';
+            btn.className = 'w-full mb-4 min-h-[2.75rem] text-sm text-indigo-200 border border-indigo-700 hover:bg-indigo-900/40 rounded-xl px-3 transition';
+            btn.textContent = UI.of_fb_btn;
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                const ok = await apply();
+                btn.disabled = false;
+                if (ok === false) { const r = await run(text); const m = $('local-msg'); m.textContent = (UI['lo_msg_' + r.r.error] || UI.lo_msg_failed) + OfflineText.missingText(r.r.missing); m.classList.remove('hidden'); }
+            });
+            err.insertAdjacentElement('afterend', btn);
+        }
     }
 })();
