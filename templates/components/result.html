@@ -12,12 +12,15 @@
     <div id="resultText-{{ mode }}" dir="auto" class="rc-out text-indigo-100 font-medium whitespace-pre-wrap">{{ translated_text }}</div>
     <div id="pron-{{ mode }}" dir="auto" class="{{ '' if pronunciation else 'hidden ' }}rc-pron text-indigo-300 whitespace-pre-wrap" title="{{ ui.pron_label }}">{{ pronunciation or '' }}</div>
     <div class="rc-actions">
-        <button type="button" class="rc-btn" onclick="speakResult('resultText-{{ mode }}')" title="{{ ui.speak }}" aria-label="{{ ui.speak }}">
-            <i class="fa-solid fa-volume-high"></i>
+        <button type="button" class="rc-btn rc-txt" onclick="speakResult('resultText-{{ mode }}')" title="{{ ui.speak }}" aria-label="{{ ui.speak }}">
+            <i class="fa-solid fa-volume-high"></i><span class="rc-cap">{{ ui.speak }}</span>
+        </button>
+        <button type="button" class="rc-btn rc-txt" onclick="showBigResult('{{ mode }}')" title="{{ ui.big_show }}" aria-label="{{ ui.big_show }}">
+            <i class="fa-solid fa-expand"></i><span class="rc-cap">{{ ui.big_show }}</span>
         </button>
         <div class="rc-right">
-            <button type="button" class="rc-btn" onclick="copyResult('resultText-{{ mode }}', this)" title="{{ ui.copy_btn }}" aria-label="{{ ui.copy_btn }}">
-                <i class="fa-solid fa-copy"></i>
+            <button type="button" class="rc-btn rc-txt" onclick="copyResult('resultText-{{ mode }}', this)" title="{{ ui.copy_btn }}" aria-label="{{ ui.copy_btn }}">
+                <i class="fa-solid fa-copy"></i><span class="rc-cap">{{ ui.copy_btn }}</span>
             </button>
             <div class="rc-wrap">
                 <button type="button" class="rc-btn rc-more" onclick="toggleResultMenu(this)" title="{{ ui.more_actions }}" aria-label="{{ ui.more_actions }}" aria-haspopup="menu" aria-expanded="false">
@@ -27,8 +30,8 @@
                     <button type="button" role="menuitem" class="rc-item" onclick="closeResultMenus(); editResult('resultText-{{ mode }}')">
                         <i class="fa-solid fa-pen"></i><span class="rc-label">{{ ui.edit_translation }}</span>
                     </button>
-                    <button type="button" role="menuitem" class="rc-item" onclick="closeResultMenus(); showBigResult('{{ mode }}')">
-                        <i class="fa-solid fa-expand"></i><span class="rc-label">{{ ui.big_show }}</span>
+                    <button type="button" role="menuitem" class="rc-item" onclick="closeResultMenus(); backTranslate('{{ mode }}', this)">
+                        <i class="fa-solid fa-rotate-left"></i><span class="rc-label">{{ ui.back_btn }}</span>
                     </button>
                     <button type="button" role="menuitem" class="rc-item" onclick="closeResultMenus(); showAlternatives('{{ mode }}', this)">
                         <i class="fa-solid fa-shuffle"></i><span class="rc-label">{{ ui.alts_btn }}</span>
@@ -64,6 +67,7 @@
     </button>
     <div id="summary-{{ mode }}" dir="auto" class="hidden text-sm text-indigo-100 bg-indigo-950/60 border border-indigo-800/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed"></div>
     {% endif %}
+    <div id="back-{{ mode }}" dir="auto" class="hidden text-sm text-indigo-100 bg-indigo-950/60 border border-indigo-800/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed"></div>
     <div id="alts-{{ mode }}" class="hidden space-y-1.5"></div>
     <div id="tones-{{ mode }}" class="hidden space-y-1.5"></div>
     <div id="replies-{{ mode }}" class="hidden space-y-1.5"></div>

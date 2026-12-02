@@ -137,6 +137,7 @@ const OfflineText = (function () {
         if (!b) return;
         const text = $o('local-out').textContent;
         if (b.dataset.local === 'speak') speak(text, codeOf(TARGET_LANG));
+        else if (b.dataset.local === 'big') showBig(text, '', 'auto');
         else if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     });
 })();

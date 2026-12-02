@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check("settings survive reload (light)", pg.evaluate("document.documentElement.getAttribute('data-theme')") == "light")
 
     # --- 大きく表示 ---
-    pg.click("#tab-text .rc-more"); pg.click("#tab-text button[onclick*=showBigResult]")
+    pg.click("#tab-text button[onclick*=showBigResult]")
     pg.wait_for_selector(".big-overlay")
     fs = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.big-text')).fontSize)")
     check(f"big text is large ({fs}px)", fs >= 60)

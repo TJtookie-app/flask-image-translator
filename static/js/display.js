@@ -12,7 +12,9 @@ function fitBigText(box, text) {
     text.style.fontSize = lo + 'px';
 }
 
+let bigLock = null;   // 見せている間は、画面が暗くならないようにする（対応している端末だけ）
 function closeBig() {
+    if (bigLock) { try { bigLock.release(); } catch (e) {} bigLock = null; }
     if (bigEl) { bigEl.remove(); bigEl = null; }
     document.removeEventListener('keydown', bigKey);
 }
@@ -52,6 +54,7 @@ function showBig(text, pron, dir) {
     bigEl = ov;
     document.addEventListener('keydown', bigKey);
     fitBigText(box, t);
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (bigEl === ov) bigLock = l; else l.release(); }).catch(() => {}); } catch (e) {}
 }
 
 function showBigResult(mode) {

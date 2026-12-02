@@ -24,11 +24,11 @@ def test_result_card_has_speak_copy_and_more_menu(env):
     # 読み上げ・コピーは外に出ていて、残りの9つ（v1.2 で「口調を変える」、v1.6 で「返信を提案」「辞書・文法」を追加）が「…」メニューの中にある
     menu = re.search(r'<div class="rc-menu hidden" role="menu">(.*?)\n                </div>\n            </div>', html, re.S).group(1)
     assert menu.count('role="menuitem"') == 9
-    for fn in ("editResult", "showBigResult", "showAlternatives", "showTones", "explainResult", "suggestReplies", "showDictionary", "saveVocabCurrent", "toggleFavCurrent"):
+    for fn in ("editResult", "backTranslate", "showAlternatives", "showTones", "explainResult", "suggestReplies", "showDictionary", "saveVocabCurrent", "toggleFavCurrent"):
         assert fn in menu, fn
-    assert "speakResult" not in menu and "copyResult" not in menu
+    assert "speakResult" not in menu and "copyResult" not in menu and "showBigResult" not in menu   # v1.17.0: 「大きく表示」は外に出した
     outer = html.split('<div class="rc-menu hidden"')[0]
-    assert "speakResult('resultText-text')" in outer and "copyResult('resultText-text'" in outer
+    assert "speakResult('resultText-text')" in outer and "copyResult('resultText-text'" in outer and "showBigResult('text')" in outer
     assert 'class="fav-btn' not in outer and "rc-item fav-btn" in menu     # お気に入りの★は menu 内で更新される
     head = html.split("border border-indigo-800/60 space-y-3")[1].split('class="rc-actions"')[0]
     assert "<button" not in head                                          # 旧: 上に8個並べたボタン列は無い

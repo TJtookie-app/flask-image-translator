@@ -11,7 +11,7 @@ def _read(*p):
 
 def test_version():
     import app as appmod
-    assert appmod.APP_VERSION == "1.16.5"
+    assert appmod.APP_VERSION.startswith(("1.16.", "1.17."))
 
 
 def test_settings_defaults_in_js():

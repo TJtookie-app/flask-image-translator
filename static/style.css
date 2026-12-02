@@ -328,3 +328,12 @@ html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); 
 .pt-act.hidden { display: none; }
 /* 押す場所は、文字より広く（高さ44px）。見た目の高さは増やさない */
 .page-title .hist-clear { align-self: auto; display: inline-flex; align-items: center; gap: .3rem; min-height: 2.75rem; padding: 0 .35rem; margin: -.25rem 0; white-space: nowrap; }
+
+/* 結果の下のボタン（v1.17.0）: 「読み上げ」「大きく表示」「コピー」に文字を付け、その他（…）を右端に */
+.rc-box > .rc-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.75rem; gap: .5rem; align-items: stretch; }
+.rc-box > .rc-actions > .rc-right { display: contents; }
+.rc-box > .rc-actions.local-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rc-btn.rc-txt { width: auto; min-width: 0; height: auto; min-height: 3.25rem; flex-direction: column; gap: .2rem; padding: .4rem .15rem; }
+.rc-cap { font-size: .75rem; line-height: 1.15; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.rc-box > .rc-actions .rc-wrap { display: flex; }
+.rc-box > .rc-actions .rc-wrap > .rc-btn { width: 100%; height: auto; min-height: 3.25rem; }
