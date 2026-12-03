@@ -36,19 +36,19 @@ function buildBubble(msg) {
         (isA ? 'bg-indigo-950/50 border-indigo-800/60' : 'bg-emerald-950/40 border-emerald-800/60');
 
     const head = document.createElement('div');
-    head.className = 'flex items-center justify-between gap-2 text-[11px] text-slate-400';
+    head.className = 'flex items-center justify-between gap-2 text-xs text-slate-400';
     const who = document.createElement('span');
     who.textContent = (isA ? UI.conv_person_a : UI.conv_person_b) + ' · ' + ((langByName(msg.srcLang) || {}).native || msg.srcLang);
     // 「原文を直す」は、原文のすぐ上（訳を直す鉛筆とは別）。訳が出てから使える
     const editSrc = document.createElement('button');
     editSrc.type = 'button'; editSrc.title = UI.conv_edit_src; editSrc.setAttribute('aria-label', UI.conv_edit_src);
-    editSrc.className = 'conv-edit-src min-h-[2rem] px-2 rounded-lg text-[11px] text-slate-300 hover:bg-slate-800' + (msg.out ? '' : ' hidden');
+    editSrc.className = 'conv-edit-src min-h-[2rem] px-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800' + (msg.out ? '' : ' hidden');
     const editIcon = document.createElement('i'); editIcon.className = 'fa-solid fa-pen-to-square';
     editSrc.append(editIcon, ' ' + UI.conv_edit_short);
     editSrc.addEventListener('click', () => convEditSource(msg, { b, orig, trans, pron, refresh: addActions }));
     const delBtn = document.createElement('button');                       // この1件だけを消す（送信取り消し）。ゴミ箱に入り、「元に戻す」で戻せる
     delBtn.type = 'button'; delBtn.title = UI.conv_delete_one; delBtn.setAttribute('aria-label', UI.conv_delete_one);
-    delBtn.className = 'conv-del-one min-h-[2rem] min-w-[2rem] rounded-lg text-[11px] text-slate-400 hover:bg-slate-800 hover:text-red-300' + (msg.out ? '' : ' hidden');
+    delBtn.className = 'conv-del-one min-h-[2rem] min-w-[2rem] rounded-lg text-xs text-slate-400 hover:bg-slate-800 hover:text-red-300' + (msg.out ? '' : ' hidden');
     const delIcon = document.createElement('i'); delIcon.className = 'fa-solid fa-trash-can'; delBtn.appendChild(delIcon);
     delBtn.addEventListener('click', () => convDeleteOne(msg, wrap));
     const tools = document.createElement('span'); tools.className = 'flex items-center'; tools.append(editSrc, delBtn);

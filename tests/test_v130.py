@@ -24,7 +24,7 @@ def test_settings_tab_chips_are_one_scrolling_row(env):
     assert html.index('id="history-clear-btn"') < html.index('id="hf-trash"')   # v1.7.2: 「履歴を消去」は、上のタイトル行へ移った
     css = _read("static", "style.css")
     rule = css.split(".hist-chips {", 1)[1].split("}", 1)[0]
-    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
+    assert "flex-wrap: wrap" in rule and "overflow-x: visible" in rule
 
 
 def test_active_chip_keeps_its_class_and_scrolls_into_view():
@@ -36,6 +36,6 @@ def test_active_chip_keeps_its_class_and_scrolls_into_view():
 def test_nav_labels_and_header_fit_narrow_screens():
     css = _read("static", "style.css")
     nav = css.split("下のナビの文字", 1)[1]
-    assert "clamp(9px, 2.7vw, 11px)" in nav and "html[data-fs=xl] .bottom-nav .nav-btn span" in nav
+    assert "clamp(11.5px, 3.2vw, 12px)" in nav and "html[data-fs=xl] .bottom-nav .nav-btn span" in nav
     assert "text-overflow: ellipsis" in nav
     assert re.search(r"@media \(max-width: 349px\) \{ \.hdr-brand > div > span:nth-child\(2\) \{ display: none; \} \}", css)

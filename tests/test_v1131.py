@@ -17,7 +17,7 @@ def test_version():
 
 def test_select_options_have_explicit_readable_colors_in_both_themes():
     css = _read("static", "style.css")
-    assert re.search(r"^select option, select optgroup \{[^}]*background-color: #121A2E; color: #f1f5f9;", css, re.M)
+    assert re.search(r"^select option, select optgroup \{[^}]*background-color: #0D1424; color: #f1f5f9;", css, re.M)
     assert "html[data-theme=light] select option, html[data-theme=light] select optgroup { background-color: var(--card); color: var(--text); }" in css
     assert re.search(r"^select \{ color-scheme: dark; \}", css, re.M)
     assert "html[data-theme=light] select { color-scheme: light; }" in css

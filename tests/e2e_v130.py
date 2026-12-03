@@ -27,7 +27,8 @@ with sync_playwright() as p:
         pg.reload(wait_until="domcontentloaded"); pg.add_style_tag(content=CSS)
         pg.click("#nav-history")
         tops = pg.evaluate("[...document.querySelectorAll('#hist-chips .hist-chip')].map(b => Math.round(b.getBoundingClientRect().top))")
-        check(f"{width}px/{fs}: chips on one line {set(tops)}", len(set(tops)) == 1 and len(tops) >= 6)
+        inside = pg.evaluate("[...document.querySelectorAll('#hist-chips .hist-chip')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; })")
+        check(f"{width}px/{fs}: chips wrap and all fit inside the screen {set(tops)}", inside and len(tops) >= 6)   # v1.17.6: 1行の横スクロールをやめて、折り返し
         sw = pg.evaluate("(() => { const e = document.getElementById('hist-chips'); return [e.scrollWidth, e.clientWidth]; })()")
         check(f"{width}px/{fs}: chip row scrolls sideways {sw}", sw[0] >= sw[1])
         # 選んだボタン（ゴミ箱）が、見える位置に動く

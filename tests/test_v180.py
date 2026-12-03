@@ -69,7 +69,7 @@ def test_vendor_files_are_served_with_the_right_types(env):
 def test_tailwind_css_is_real_and_not_stale():
     css = _read("static", "vendor", "tailwind.css")
     assert len(css) > 15000 and css.startswith("/* Tailwind CSS v3")
-    for needle in (".bg-slate-900", ".hover\\:bg-slate-700", ".space-y-3", ".max-w-xl", ".text-\\[11px\\]", ".rounded-3xl", ".from-indigo-600", ".md\\:p-7"):
+    for needle in (".bg-slate-900", ".hover\\:bg-slate-700", ".space-y-3", ".max-w-xl", ".rounded-3xl", ".from-indigo-600", ".md\\:p-7"):
         assert needle in css, needle
     import build_css                                # tools/build_css.py
     assert not build_css.stale(), "クラス名が変わりました。python tools/build_css.py を実行して、static/vendor/ の CSS を作り直してください。"

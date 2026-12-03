@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.evaluate("switchTab('text')"); pg.wait_for_timeout(200)
     check("layout comes from the bundled Tailwind (card is max-w-xl = 576px)", pg.evaluate("Math.round(document.querySelector('.max-w-xl').getBoundingClientRect().width)") == 576)
     check("card is rounded-3xl and bg-slate-900 mapped to the theme card", pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl')).borderTopLeftRadius") == "24px"
-          and pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl')).backgroundColor") == "rgb(18, 26, 46)")
+          and pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl')).backgroundColor") == "rgb(13, 20, 36)")
     check("Font Awesome solid + regular fonts are loaded", pg.evaluate("document.fonts.load('900 16px \"Font Awesome 7 Free\"').then(a => a.length)") >= 1
           and pg.evaluate("document.fonts.check('900 16px \"Font Awesome 7 Free\"')"))
     glyph = pg.evaluate("getComputedStyle(document.querySelector('#nav-camera i'), '::before').content")

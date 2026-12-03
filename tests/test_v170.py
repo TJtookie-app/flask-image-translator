@@ -19,7 +19,7 @@ def test_theme_css_is_linked_after_style_css(env):
 
 def test_palette_variables_for_dark_light_and_high_contrast():
     css = _read("static", "theme.css")
-    for needle in ("--bg: #0B1020", "--card: #121A2E", "--text: #D7DCEA", "--accent: #7C83F0",     # ダーク（ナイト・インク）
+    for needle in ("--bg: #070B16", "--card: #0D1424", "--text: #D7DCEA", "--accent: #7C83F0",     # ダーク（ナイト・インク）
                    "--bg: #F4F0E8", "--text: #34302A", "--accent: #2D6A72",                           # ライト（クリア・ミント）
                    "html[data-contrast=high]", "html[data-theme=light][data-contrast=high]"):
         assert needle in css, needle
@@ -38,7 +38,7 @@ def _ratio(a, b):
 
 def test_text_colors_are_readable():
     # ダーク: カード上の文字
-    assert _ratio("#D7DCEA", "#121A2E") >= 10 and _ratio("#8D98B4", "#121A2E") >= 5.5 and _ratio("#6F7A96", "#121A2E") >= 3.5
+    assert _ratio("#D7DCEA", "#0D1424") >= 10 and _ratio("#8D98B4", "#0D1424") >= 5.5 and _ratio("#6F7A96", "#0D1424") >= 3.5
     # ダーク: ボタン（白い文字）
     assert _ratio("#FFFFFF", "#5D64E0") >= 4.5
     # ライト「ウォーム・サンド」: 屋外でも読める濃さ（本文 12:1 以上、補助の文字も 6.5:1 以上）、ボタンの白い文字
@@ -101,10 +101,10 @@ def test_settings_offer_auto_theme_and_high_contrast(env):
     assert re.findall(r'data-v="(\w+)"', box) == ["dark", "light", "auto"]
     assert 'id="set-contrast"' in html and "高コントラスト" in html
     js = _read("static", "js", "settings.js")
-    for needle in ("'auto'", "effectiveTheme", "prefers-color-scheme", "contrast", "data-contrast", "set-contrast", "#0B1020", "#F4F0E8"):
+    for needle in ("'auto'", "effectiveTheme", "prefers-color-scheme", "contrast", "data-contrast", "set-contrast", "#070B16", "#F4F0E8"):
         assert needle in js, needle
     head = _read("templates", "components", "pwa_head.html")
-    assert "prefers-color-scheme" in head and "data-contrast" in head and "#0B1020" in head   # 描画前に反映（ちらつき防止）
+    assert "prefers-color-scheme" in head and "data-contrast" in head and "#070B16" in head   # 描画前に反映（ちらつき防止）
 
 
 def test_old_theme_values_still_valid():
@@ -116,7 +116,7 @@ def test_manifest_colors_follow_the_dark_palette(env):
     app, *_ = env
     c = app.test_client()
     m = c.get("/manifest.webmanifest").get_json()
-    assert m["theme_color"] == "#0B1020" and m["background_color"] == "#0B1020"
+    assert m["theme_color"] == "#070B16" and m["background_color"] == "#070B16"
 
 
 def test_new_label_in_ja_and_en():

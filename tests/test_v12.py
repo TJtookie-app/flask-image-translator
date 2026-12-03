@@ -181,7 +181,7 @@ def test_tiny_text_is_gone_and_font_size_setting_still_applies():
     for f in all_front_files():
         assert "text-[10px]" not in open(f, encoding="utf-8").read(), f
     assert "text-\\[10px\\]" not in css
-    assert "html[data-fs] .text-\\[11px\\]" in css and "html[data-fs=xl] .text-\\[11px\\]" in css
+    assert "text-\\[11px\\]" not in css          # v1.17.6: 11px の文字は、12px（text-xs）にした
 
 
 def test_header_buttons_are_big_enough_to_tap():

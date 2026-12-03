@@ -44,7 +44,7 @@ with sync_playwright() as p:
     BTN = lambda pg: css(pg, "#tab-text button[type=submit]", "backgroundColor")
 
     # ---- v1.7.4: 背景・アクセント色の選択は取りやめ。v1.7.3 で保存された設定が残っていても、見た目は元（v1.7.2）のまま ----
-    for theme, card, btn in (("dark", "rgb(18, 26, 46)", "rgb(93, 100, 224)"), ("light", "rgb(251, 249, 244)", "rgb(45, 106, 114)")):
+    for theme, card, btn in (("dark", "rgb(13, 20, 36)", "rgb(93, 100, 224)"), ("light", "rgb(251, 249, 244)", "rgb(45, 106, 114)")):
         c, pg = page(settings={"theme": theme, "bg": "deep", "accent": "rose"})
         check(f"{theme}: old saved bg/accent are ignored (no attributes, solid card, original button)",
               attr(pg, "data-bg") is None and attr(pg, "data-accent") is None and GRAD(pg) == "none" and CARD(pg) == card and BTN(pg) == btn)

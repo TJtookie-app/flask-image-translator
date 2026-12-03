@@ -41,9 +41,9 @@ with sync_playwright() as p:
     # ---- ダーク（既定）----
     c, pg = page()
     check("dark by default (no data-theme)", attr(pg, "data-theme") is None and attr(pg, "data-contrast") is None)
-    check("dark body is the night-ink color", css(pg, "body", "backgroundColor") == "rgb(11, 16, 32)")
-    check("dark card color", css(pg, ".max-w-xl", "backgroundColor") == "rgb(18, 26, 46)")
-    check("theme-color meta is dark", pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#0B1020")
+    check("dark body is the night-ink color", css(pg, "body", "backgroundColor") == "rgb(7, 11, 22)")
+    check("dark card color", css(pg, ".max-w-xl", "backgroundColor") == "rgb(13, 20, 36)")
+    check("theme-color meta is dark", pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#070B16")
     # ガラス: 下のナビはぼかし、本文のカードはぼかさない
     check("bottom nav is glass", "blur" in css(pg, ".bottom-nav-in", "backdropFilter"))
     check("main card is NOT glass", css(pg, ".max-w-xl", "backdropFilter") == "none")

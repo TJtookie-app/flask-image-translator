@@ -3,14 +3,14 @@
 
 /* ---- 色の土台（既定＝ダーク） ---- */
 :root {
-    --bg: #0B1020; --bg-rgb: 11, 16, 32;
-    --card: #121A2E; --card-rgb: 18, 26, 46;
+    --bg: #070B16; --bg-rgb: 7, 11, 22;
+    --card: #0D1424; --card-rgb: 13, 20, 36;
     --card2: #1A2440; --card2-hover: #243052;
     --line: rgba(148, 163, 184, .17); --line2: rgba(148, 163, 184, .26);
     --text: #D7DCEA; --text2: #B4BDD3; --text3: #8D98B4; --text4: #6F7A96;
     --accent: #7C83F0; --accent-text: #9AA0F5; --accent-soft: rgba(124, 131, 240, .15); --accent-line: rgba(124, 131, 240, .3);
     --btn: #5D64E0; --btn-hover: #6E75EA;
-    --glass: rgba(18, 26, 46, .66); --glass-line: rgba(255, 255, 255, .11); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .07);
+    --glass: rgba(13, 20, 36, .66); --glass-line: rgba(255, 255, 255, .11); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .07);
     --glass-blur: blur(16px) saturate(1.35);
     --shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
