@@ -8,6 +8,15 @@
         <input type="hidden" name="formality" value="auto"><input type="hidden" name="pron" value="0">
         <input type="hidden" name="glossary" value="[]">
         <textarea name="direct_text" dir="auto" rows="5" required maxlength="5000" class="w-full p-4 rounded-2xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400 resize-none shadow-inner" placeholder="{{ ui.text_placeholder }}">{{ input_text if active_mode == 'text' else '' }}</textarea>
+        <!-- 入力欄の補助（v1.17.2）: 貼り付け・全消去・文字数。static/js/input_aids.js -->
+        <div class="ia-row" id="ia-text">
+            <span class="ia-count" id="ia-count" aria-live="off">0 / 5000</span>
+            <span class="ia-btns">
+                <button type="button" class="ia-btn hidden" id="ia-paste" title="{{ ui.ia_paste }}"><i class="fa-solid fa-paste"></i><span>{{ ui.ia_paste }}</span></button>
+                <button type="button" class="ia-btn hidden" id="ia-clear" title="{{ ui.ia_clear }}"><i class="fa-solid fa-xmark"></i><span>{{ ui.ia_clear }}</span></button>
+            </span>
+        </div>
+        <p id="ia-msg" class="ia-msg hidden" role="status"></p>
         <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
             <i class="fa-solid fa-paper-plane"></i> <span class="btn-label">{{ ui.btn_text_translate }}</span>
         </button>

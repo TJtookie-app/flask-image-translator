@@ -353,3 +353,18 @@ html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); 
 html[data-theme=light] .net-pill { background: var(--card2); border-color: var(--line); color: var(--text2); }
 html[data-theme=light] .net-dot { border-color: var(--card2); }
 html[data-theme=light] .net-toast { background: var(--card); border-color: #0f766e; color: var(--text); }
+
+/* 入力欄の補助（v1.17.2）: 文字数・貼り付け・消去 */
+.ia-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: -.25rem; }
+.ia-count { font-size: .75rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+.ia-count.warn { color: #fbbf24; }
+.ia-count.full { color: #f87171; font-weight: 700; }
+.ia-btns { display: inline-flex; gap: .4rem; }
+.ia-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.5rem; padding: 0 .8rem; border-radius: .75rem; border: 1px solid #334155; background: transparent; color: #cbd5e1; font-size: .8rem; cursor: pointer; }
+.ia-btn.hidden { display: none; }
+.ia-msg { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; color: #cbd5e1; margin: 0; }
+.ia-msg.hidden { display: none; }
+.ia-undo { min-height: 2.5rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid #4f46e5; background: transparent; color: #c7d2fe; font-size: .8rem; cursor: pointer; }
+html[data-theme=light] .ia-count { color: var(--text2); }
+html[data-theme=light] .ia-btn { border-color: var(--line); color: var(--text); }
+html[data-theme=light] .ia-msg { color: var(--text); }

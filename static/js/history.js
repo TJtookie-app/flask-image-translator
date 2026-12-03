@@ -60,7 +60,7 @@ function historyItem(e) {
         }),
         ...(OFFLINE_PAGE || e.mode === 'pdf' ? [] : [iconBtn('fa-solid fa-rotate-left', UI.reuse, () => {
             const ta = document.querySelector('textarea[name=direct_text]');
-            if (ta) ta.value = e.src || '';
+            if (ta) { ta.value = e.src || ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }   // 文字数の表示も更新（v1.17.2）
             switchTab('text');
         })]),
         iconBtn('fa-solid fa-trash', UI.delete, () => {
