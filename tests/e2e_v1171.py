@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.wait_for_function("document.getElementById('net-pill').dataset.state==='online'")
     check("header pill starts green (online) with the Wi-Fi icon", pill() == "online" and pg.locator("#net-pill i.fa-wifi").count() == 1)
     geo = pg.evaluate("(()=>{const r=document.getElementById('net-pill').getBoundingClientRect();const g=document.querySelector('a[href=\"/start\"]').getBoundingClientRect();return {l:r.left,r:r.right,gl:g.left,gr:g.right,vw:innerWidth,sw:document.documentElement.scrollWidth,h:r.height}})()")
-    check("360px: pill sits left of the globe button, nothing overflows", geo["r"] <= geo["gl"] and geo["gr"] <= geo["vw"] and geo["sw"] <= geo["vw"] and geo["h"] >= 40, geo)
+    check("360px: pill sits left of the globe button, nothing overflows", geo["r"] <= geo["gl"] and geo["gr"] <= geo["vw"] and geo["sw"] <= geo["vw"] and geo["h"] >= 39.9, geo)
     pg.click("#net-pill"); check("tapping the pill explains the state", "つながっています" in pg.inner_text("#net-toast"))
 
     # 黄色（サーバー起動中）

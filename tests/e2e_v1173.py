@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.wait_for_selector(".wl-overlay", timeout=5000)
     txt = pg.inner_text(".wl-box")
     check("first visit: the guide opens by itself", "はじめに" in txt)
-    check("iPhone: the Safari share-button instruction is shown", "共有ボタン" in txt and "別に履歴" in txt, txt[:200])
+    check("iPhone: the Safari share-button instruction is shown", "共有ボタン" in txt and "ブラウザと別" in txt, txt[:200])
     check("offline preparation, connection indicator and tips are there", all(k in txt for k in ("オフラインの準備", "つながりの表示", "使い方のコツ")))
     g = pg.evaluate("(()=>{const b=document.querySelector('.wl-box').getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,b:b.bottom,vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,ok:document.querySelector('.wl-ok').getBoundingClientRect().height}})()")
     check("360x740: fits the screen, big OK button", g["l"] >= 0 and g["r"] <= g["vw"] and g["b"] <= g["vh"] + 1 and g["sw"] <= g["vw"] and g["ok"] >= 44, g)
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     # 3) iPhone 以外
     ctx, pg = page()
     pg.goto(B + "/", wait_until="domcontentloaded"); pg.wait_for_selector(".wl-overlay", timeout=5000)
-    check("other browsers: the generic install sentence", "インストール" in pg.inner_text(".wl-box") and "共有ボタン" not in pg.inner_text(".wl-box"))
+    check("other browsers: the generic install sentence", "メニューから" in pg.inner_text(".wl-box") and "共有ボタン" not in pg.inner_text(".wl-box"))
     ctx.close()
 
     # 4) 自動テスト用ブラウザでは、自動では出ない

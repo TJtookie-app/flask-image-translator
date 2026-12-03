@@ -371,22 +371,25 @@ html[data-theme=light] .ia-msg { color: var(--text); }
 
 /* はじめの案内（v1.17.3） */
 .wl-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); background: rgba(2, 6, 23, .8); }
-.wl-box { width: min(100%, 28rem); max-height: 100%; overflow-y: auto; border-radius: 1.5rem; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; padding: 1.25rem; display: flex; flex-direction: column; gap: .9rem; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-.wl-title { font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; }
-.wl-step { display: flex; gap: .75rem; align-items: flex-start; }
-.wl-ic { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; border-radius: 9999px; background: #1e1b4b; color: #a5b4fc; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; }
-.wl-tx { min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
-.wl-h { margin: 0; font-size: .9rem; font-weight: 700; color: #e0e7ff; }
-.wl-p { margin: 0; font-size: .8rem; line-height: 1.6; color: #cbd5e1; }
-.wl-link { align-self: flex-start; margin-top: .25rem; min-height: 2.5rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid #4f46e5; background: transparent; color: #c7d2fe; font-size: .8rem; cursor: pointer; }
-.wl-ok { min-height: 3rem; border: 0; border-radius: 1rem; background: #4f46e5; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.wl-box { width: min(100%, 28rem); max-height: 100%; overflow-y: auto; border-radius: 1.5rem; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: 0 20px 60px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+.wl-title { font-size: 1.05rem; font-weight: 800; color: #fff; margin: 0; }
+.wl-step { display: flex; gap: .6rem; align-items: flex-start; }
+.wl-ic { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 9999px; background: #1e1b4b; color: #a5b4fc; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.wl-tx { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.wl-h { margin: 0; font-size: .85rem; font-weight: 700; color: #e0e7ff; }
+.wl-p { margin: 0; font-size: .78rem; line-height: 1.45; color: #cbd5e1; }
+.wl-link { align-self: flex-start; margin-top: .2rem; min-height: 2.25rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid #4f46e5; background: transparent; color: #c7d2fe; font-size: .8rem; cursor: pointer; }
+.wl-ok { min-height: 2.75rem; border: 0; border-radius: 1rem; background: #4f46e5; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
 html[data-theme=light] .wl-box { background: var(--card); border-color: var(--line); color: var(--text); }
 html[data-theme=light] .wl-title, html[data-theme=light] .wl-h { color: var(--text); }
 html[data-theme=light] .wl-p { color: var(--text2); }
 html[data-theme=light] .wl-ic { background: var(--card2); color: #0f766e; }
 html[data-theme=light] .wl-link { border-color: #0f766e; color: #0f766e; }
 html[data-theme=light] .wl-ok { background: #0f766e; }
-.wl-check { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-size: .85rem; color: #cbd5e1; cursor: pointer; }
+.wl-check { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .8rem; color: #cbd5e1; cursor: pointer; }
 .wl-check input { width: 1.25rem; height: 1.25rem; accent-color: #6366f1; }
 html[data-theme=light] .wl-check { color: var(--text2); }
 html[data-theme=light] .wl-check input { accent-color: #0f766e; }
+
+/* 画面が低いときは、案内の余白と丸をさらに詰めて、スクロールが出にくくする（文字は .75rem=12px より小さくしない） */
+@media (max-height: 700px) { .wl-box { gap: .45rem; padding: .8rem 1rem; } .wl-ic { width: 1.75rem; height: 1.75rem; font-size: .7rem; } .wl-p { font-size: .75rem; line-height: 1.4; } .wl-link, .wl-check { min-height: 2rem; } .wl-ok { min-height: 2.5rem; } }
