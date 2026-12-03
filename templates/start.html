@@ -73,6 +73,8 @@
 
     <script src="{{ url_for('static', filename='js/pwa.js', v=asset_v) }}"></script>
     <script>
+        // 言語を選んだあとの画面で、「はじめの案内」を出すための印（static/js/welcome.js が読む）
+        document.getElementById('start-form').addEventListener('submit', () => { try { sessionStorage.setItem('tl_after_start', '1'); } catch (e) {} });
         const input = document.getElementById('start-search');
         input.addEventListener('input', () => {
             const q = input.value.trim().toLowerCase();

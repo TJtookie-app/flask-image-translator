@@ -29,7 +29,8 @@ def test_quota_endpoint_shows_remaining_for_small_limits(env):
     mp.setenv("SITE_DAILY_LIMIT", "16")
     c = app.test_client(); start(c)
     q = c.get("/api/quota").get_json()
-    assert q == {"limit": 16, "used": 0, "remaining": 16, "show": True}
+    assert (q["limit"], q["used"], q["remaining"], q["show"]) == (16, 0, 16, True)   # v1.17.4: you_* と scope も付く
+    assert q["you_limit"] == 300 and q["you_remaining"] == 300 and q["scope"] == "site"
     body = {"text": "hi", "source": "English", "target": "Japanese"}
     for _ in range(2):
         assert c.post("/api/translate-text", json=body).status_code == 200

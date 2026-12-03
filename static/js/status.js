@@ -44,9 +44,11 @@ async function refreshQuota() {
         if (!r.ok) return;
         const q = await r.json();
         if (!q.show) { el.classList.add('hidden'); return; }
-        el.textContent = q.remaining > 0 ? fmt(UI.quota_left_n, { n: q.remaining }) : UI.quota_none;
-        el.classList.toggle('low', q.remaining > 0 && q.remaining <= 3);
-        el.classList.toggle('none', q.remaining === 0);
+        const you = q.scope === 'you';
+        const left = you ? q.you_remaining : q.remaining;
+        el.textContent = left > 0 ? fmt(you ? UI.quota_you_n : UI.quota_left_n, { n: left }) : (you ? UI.quota_you_none : UI.quota_none);
+        el.classList.toggle('low', left > 0 && (left <= 3 || (!you && q.remaining <= 10) || (you && left <= 10)));
+        el.classList.toggle('none', left === 0);
         el.classList.remove('hidden');
     } catch (e) { /* 通信できないとき（オフラインなど）は何も出さない */ }
 }

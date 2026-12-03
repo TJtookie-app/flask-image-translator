@@ -46,7 +46,7 @@ def register(app):
     @app.route("/api/quota")
     def quota():
         """サイト全体の「今日の残り回数」（画面の小さな表示用）。利用回数には数えない"""
-        resp = jsonify(limiter.quota())
+        resp = jsonify(limiter.quota(client_ip()))
         resp.headers["Cache-Control"] = "no-store"
         return resp
 

@@ -386,3 +386,7 @@ html[data-theme=light] .wl-p { color: var(--text2); }
 html[data-theme=light] .wl-ic { background: var(--card2); color: #0f766e; }
 html[data-theme=light] .wl-link { border-color: #0f766e; color: #0f766e; }
 html[data-theme=light] .wl-ok { background: #0f766e; }
+.wl-check { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-size: .85rem; color: #cbd5e1; cursor: pointer; }
+.wl-check input { width: 1.25rem; height: 1.25rem; accent-color: #6366f1; }
+html[data-theme=light] .wl-check { color: var(--text2); }
+html[data-theme=light] .wl-check input { accent-color: #0f766e; }

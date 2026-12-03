@@ -95,15 +95,25 @@ class Limiter:
             self.hits = defaultdict(deque)
             self.site_hits = deque()
 
-    def quota(self):
-        """画面に出す「今日の残り回数」。サイト全体の1日上限に対する残り"""
+    def quota(self, ip=None):
+        """画面に出す「今日の残り回数」。サイト全体（みんなで共有）と、この端末（IP）ごとの2つ。
+        remaining/limit/used は、サイト全体のもの（これまでと同じ）。you_* は、この端末のもの。
+        show: サイトの上限が小さい（QUOTA_SHOW_BELOW 以下）か、どちらかの残りが少なくなったとき（上限の2割、最低10回）true。
+        scope: 画面に出すほう（'site' か 'you'。残りが少ないほう）"""
         st = settings()
-        limit = st["site_day"]
+        limit, you_limit = st["site_day"], st["per_ip"]
         with self.lock:
             self._roll()
             used = self.site_day
-        return {"limit": limit, "used": used, "remaining": max(0, limit - used),
-                "show": limit <= st["quota_show_below"]}
+            you_used = self.per_ip_day.get(ip, 0) if ip else 0
+        remaining, you_remaining = max(0, limit - used), max(0, you_limit - you_used)
+        site_small = limit <= st["quota_show_below"]
+        low_site = remaining <= max(10, limit * 0.2)
+        low_you = bool(ip) and you_remaining <= max(10, you_limit * 0.2)
+        scope = "you" if low_you and (not (site_small or low_site) or you_remaining < remaining) else "site"
+        return {"limit": limit, "used": used, "remaining": remaining,
+                "you_limit": you_limit, "you_used": you_used, "you_remaining": you_remaining,
+                "scope": scope, "show": site_small or low_site or low_you}
 
     def check(self, ip):
         """OKなら None。制限に当たったらエラーラベル名（err_rate / err_daily）を返し、OKなら1回分を消費する"""

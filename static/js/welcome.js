@@ -1,13 +1,18 @@
-// はじめの案内（v1.17.3）: 初めて開いたとき1回だけ出す。設定の「はじめの案内を見る」から、いつでも出せる
+// はじめの案内（v1.17.3、v1.17.4 で変更）: 最初に開いたときと、言語を選んだ（スタート画面から来た）あとの画面に出す。
+//  「次回から表示しない」にチェックすると、自動では出なくなる。設定の「はじめの案内を見る」からは、いつでも出せる
 //  ① ホーム画面に追加（すでにホーム画面のアプリなら出さない） ② オフラインの準備 ③ つながりの表示 ④ 使い方のコツ
 const Welcome = (function () {
-    const KEY = 'tl_welcome_v1';
+    const KEY = 'tl_welcome_v1', OFF = 'tl_welcome_off_v1', AFTER = 'tl_after_start';
     let el = null, prevFocus = null;
 
     const standalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     const isIos = () => { const ua = navigator.userAgent || ''; return /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); };
     const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } };   // 保存できない環境では出さない（毎回出てしまうため）
     const mark = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+    const off = () => { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
+    const setOff = (v) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (e) {} };
+    // スタート画面で言語を選んで来たか（スタート画面が sessionStorage に印を付ける。1回使ったら消す）
+    const afterStart = (() => { try { const v = sessionStorage.getItem(AFTER) === '1'; sessionStorage.removeItem(AFTER); return v; } catch (e) { return false; } })();
 
     function step(icon, title, body, action) {
         const d = document.createElement('div');
@@ -24,6 +29,8 @@ const Welcome = (function () {
 
     function close() {
         mark();
+        const c = document.getElementById('wl-off');
+        if (c) setOff(c.checked);
         if (el) { el.remove(); el = null; }
         document.removeEventListener('keydown', onKey);
         if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
@@ -48,6 +55,10 @@ const Welcome = (function () {
         box.appendChild(step('fa-wifi', UI.wl_net_t, UI.wl_net_p));
         box.appendChild(step('fa-lightbulb', UI.wl_tips_t, UI.wl_tips_p));
 
+        const chk = document.createElement('label'); chk.className = 'wl-check';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'wl-off'; cb.checked = off();
+        chk.append(cb, document.createTextNode(' ' + UI.wl_off));
+        box.appendChild(chk);
         const ok = document.createElement('button');
         ok.type = 'button'; ok.className = 'wl-ok'; ok.textContent = UI.wl_ok;
         ok.addEventListener('click', close);
@@ -61,7 +72,7 @@ const Welcome = (function () {
     const btn = document.getElementById('welcome-open');
     if (btn) btn.addEventListener('click', open);
     // 自動テスト用のブラウザ（navigator.webdriver）では、自動では出さない（画面テストの邪魔になるため）。設定のボタンからは出せる
-    if (!seen() && !window.IS_OFFLINE_PAGE && !navigator.webdriver) setTimeout(() => { if (!seen()) open(); }, 900);
+    if ((afterStart || !seen()) && !off() && !window.IS_OFFLINE_PAGE && !navigator.webdriver) setTimeout(open, 900);
 
     return { open, close, get isOpen() { return !!el; } };
 })();
