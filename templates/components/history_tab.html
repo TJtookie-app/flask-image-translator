@@ -196,6 +196,11 @@
             <button type="button" onclick="setHistFilter('offline')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-2 text-sm text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3 py-2 transition"><span><i class="fa-solid fa-download"></i> {{ ui.omt_link }}</span><i class="fa-solid fa-chevron-right text-xs"></i></button>
         </div>
 
+        <!-- はじめの案内（v1.17.3）: static/js/welcome.js -->
+        <div id="welcome-link">
+            <button type="button" id="welcome-open" class="w-full min-h-[2.75rem] flex items-center gap-2 text-sm text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3 py-2 transition"><i class="fa-solid fa-circle-info text-indigo-300"></i> {{ ui.wl_open }}</button>
+        </div>
+
         <!-- 表示 -->
         <div class="space-y-3">
             <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">{{ ui.set_group_display }}</p>
