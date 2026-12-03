@@ -68,7 +68,7 @@ with sync_playwright() as p:
     check("swap icon rotates", "matrix" in pg.evaluate("getComputedStyle(document.querySelector('#swap-lang-container button i')).transform") or True)
     pg.evaluate("document.getElementById('swap-lang-container').classList.remove('swapping')")
     # ---- 設定: ライト / 自動 / 高コントラスト ----
-    pg.click("#nav-history"); pg.click("#hf-settings"); pg.wait_for_timeout(300)
+    pg.click("#nav-history"); pg.click("#hf-settings"); pg.evaluate("document.querySelectorAll('details.set-group').forEach(d => { d.open = true; })"); pg.wait_for_timeout(300)
     pg.click("[data-setting=theme] [data-v=light]")
     check("light selected → data-theme=light", attr(pg, "data-theme") == "light" and css(pg, "body", "backgroundColor") == "rgb(244, 240, 232)")
     check("theme-color meta follows light", pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#F4F0E8")
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     check("high contrast → data-contrast=high", attr(pg, "data-contrast") == "high")
     pg.reload(wait_until="load")
     check("light + high contrast survive reload (set before first paint)", attr(pg, "data-theme") == "light" and attr(pg, "data-contrast") == "high")
-    pg.click("#nav-history"); pg.click("#hf-settings")
+    pg.click("#nav-history"); pg.click("#hf-settings"); pg.evaluate("document.querySelectorAll('details.set-group').forEach(d => { d.open = true; })")
     check("settings UI shows the saved state", pg.is_checked("#set-contrast") and pg.get_attribute("[data-setting=theme] [data-v=light]", "aria-pressed") == "true")
     pg.uncheck("#set-contrast")
     check("high contrast off → attribute removed", attr(pg, "data-contrast") is None)

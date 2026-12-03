@@ -99,7 +99,7 @@ with sync_playwright() as p:
     check("offline: RTL text rendered with dir=auto", pg.get_attribute("#phrase-list div.space-y-2 > div div[dir=auto]", "dir") == "auto")
     check("offline: language choice remembered", pg.evaluate("localStorage.getItem('tl_phrase_lang_v1')") == "Arabic")
     # バックアップ書き出しもオフラインで
-    pg.click("#hf-settings")
+    pg.click("#hf-settings"); pg.evaluate("document.querySelectorAll('details.set-group').forEach(d => { d.open = true; })")
     with pg.expect_download() as dl:
         pg.click("text=バックアップを書き出す")
     path = os.path.join(tempfile.mkdtemp(), "b.json"); dl.value.save_as(path)

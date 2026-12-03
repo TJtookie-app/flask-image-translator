@@ -24,7 +24,7 @@ def test_settings_tab_chips_are_one_scrolling_row(env):
     assert html.index('id="history-clear-btn"') < html.index('id="hf-trash"')   # v1.7.2: 「履歴を消去」は、上のタイトル行へ移った
     css = _read("static", "style.css")
     rule = css.split(".hist-chips {", 1)[1].split("}", 1)[0]
-    assert "flex-wrap: wrap" in rule and "overflow-x: visible" in rule
+    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
 
 
 def test_active_chip_keeps_its_class_and_scrolls_into_view():

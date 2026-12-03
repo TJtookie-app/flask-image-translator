@@ -37,7 +37,7 @@ with sync_playwright() as p:
       return {n:bs.length, over:c.scrollWidth-c.clientWidth, minH:Math.min(...bs.map(b=>b.getBoundingClientRect().height)),
               out:bs.filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>innerWidth+0.5}).length,
               rows:new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top))).size}})()""")
-    check("settings chips: all visible, wrapped, nothing cut off at 390px", geo["n"] >= 6 and geo["out"] == 0 and geo["over"] <= 1 and geo["rows"] >= 2, geo)
+    check("settings chips: one swipeable row (v1.17.7 restored it)", geo["n"] >= 6 and geo["rows"] == 1 and geo["over"] >= 0, geo)
     check("settings chips are at least 44px tall", geo["minH"] >= 43.9, geo)
     # ほかの押すボタンも44px
     small = pg.evaluate("""[...document.querySelectorAll('button,a[role=button],.as-btn,.unit-cat')].filter(b=>b.offsetParent&&!b.closest('.hidden')).map(b=>[b,b.getBoundingClientRect()]).filter(([b,r])=>r.height>0&&r.height<39.9&&r.width>20&&!b.closest('.bottom-nav')).map(([b,r])=>(b.id||b.className).toString().slice(0,40)+':'+r.height.toFixed(0)).map(x=>x.split(":")[0]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,12)""")

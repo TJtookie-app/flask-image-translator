@@ -37,7 +37,7 @@ with sync_playwright() as p:
     check("no gear in header", not pg.is_visible("#open-settings") and pg.locator("#open-settings").count() == 0)
     pg.click("#nav-history")
     check("settings tab opens on settings", pg.is_visible("#settings-section") and not pg.is_visible("#tab-text"))
-    pg.click("#hf-all"); pg.click("#hf-settings")
+    pg.click("#hf-all"); pg.click("#hf-settings"); pg.evaluate("document.querySelectorAll('details.set-group').forEach(d => { d.open = true; })")
     check("settings section visible", pg.is_visible("#settings-section") and not pg.is_visible("#history-list"))
     pg.click("#settings-section [data-setting=formality] [data-v=formal]")
     pg.click("#settings-section [data-setting=fs] [data-v=xl]")

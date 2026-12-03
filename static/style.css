@@ -102,7 +102,7 @@ html[data-theme=light] .rc-item i { color: var(--text4); }
 }
 .undo-toast button {
     min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: .75rem; background: transparent;
-    color: #a5b4fc; font-weight: 700; cursor: pointer;
+    color: var(--accent-text); font-weight: 700; cursor: pointer;
 }
 .undo-toast button:hover { background: #1A2440; }
 body.has-bottom-nav .undo-toast { bottom: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px) + .75rem); }
@@ -233,7 +233,7 @@ body.kb-open.has-bottom-nav { padding-bottom: max(1rem, env(safe-area-inset-bott
 /* ---- v1.3: 設定タブの上のボタン列は、折り返さず1行で横にスクロール。「履歴を消去」は、その下の行 ---- */
 .hist-bar { display: flex; flex-direction: column; gap: .4rem; }
 .hist-scroll { position: relative; }
-.hist-chips { scroll-padding-inline: 2.2rem; display: flex; flex-wrap: wrap; gap: .35rem; overflow-x: visible; padding-bottom: .25rem; }
+.hist-chips { scroll-padding-inline: 2.2rem; display: flex; flex-wrap: nowrap; gap: .25rem; overflow-x: auto; padding-bottom: .25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .hist-chips::-webkit-scrollbar { display: none; }
 .hist-chip { flex: 0 0 auto; white-space: nowrap; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
 .hist-clear { align-self: flex-end; padding: .25rem .25rem; }
@@ -296,7 +296,7 @@ html[data-theme=light] .unit-cat.on { background: #0284c7; color: #fff; border-c
 .rc-item.hidden { display: none; }
 .rc-menu { max-height: 70vh; overflow-y: auto; }
 .as-card { padding: .6rem .75rem; border-radius: .75rem; background: rgba(13, 20, 36, .75); border: 1px solid #26324F; text-align: left; display: flex; flex-direction: column; gap: .2rem; }
-.as-tag { align-self: flex-start; font-size: .75rem; font-weight: 700; color: #a5b4fc; background: rgba(79, 70, 229, .22); border-radius: 9999px; padding: .05rem .5rem; }
+.as-tag { align-self: flex-start; font-size: .75rem; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); border-radius: 9999px; padding: .05rem .5rem; }
 .as-main { font-size: .95rem; font-weight: 600; color: #f1f5f9; white-space: pre-wrap; overflow-wrap: anywhere; }
 .as-sub { font-size: .8rem; color: #B4BDD3; white-space: pre-wrap; overflow-wrap: anywhere; }
 .as-ex { font-size: .8rem; color: #8D98B4; font-style: italic; overflow-wrap: anywhere; }
@@ -309,7 +309,6 @@ html[data-theme=light] .as-card { background: var(--bg); border-color: var(--lin
 html[data-theme=light] .as-main { color: var(--text); }
 html[data-theme=light] .as-sub { color: var(--text2); }
 html[data-theme=light] .as-ex, html[data-theme=light] .as-origin { color: var(--text3); }
-html[data-theme=light] .as-tag { color: #3730a3; background: var(--accent-soft); }
 html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); border-color: var(--line); }
 
 /* v1.6.1: カメラタブの撮影プレビュー */
@@ -345,12 +344,11 @@ html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); 
 .net-pill[data-state=waking] .net-dot { background: #fbbf24; animation: net-blink 1.2s ease-in-out infinite; }
 @keyframes net-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .net-pill[data-state=waking] .net-dot { animation: none; } }
-.net-toast { position: fixed; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60; width: min(92vw, 28rem); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; background: #0f172a; border: 1px solid #4f46e5; color: #e2e8f0; font-size: .85rem; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.net-toast { position: fixed; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60; width: min(92vw, 28rem); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; background: var(--card); border: 1px solid var(--accent); color: var(--text); font-size: .85rem; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .net-toast.hidden { display: none; }
-.net-toast-btn { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .9rem; border-radius: .75rem; border: 0; background: #4f46e5; color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.net-toast-btn { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .9rem; border-radius: .75rem; border: 0; background: var(--btn); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; }
 html[data-theme=light] .net-pill { background: var(--card2); border-color: var(--line); color: var(--text2); }
 html[data-theme=light] .net-dot { border-color: var(--card2); }
-html[data-theme=light] .net-toast { background: var(--card); border-color: #0f766e; color: var(--text); }
 
 /* 入力欄の補助（v1.17.2）: 文字数・貼り付け・消去 */
 .ia-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: -.25rem; }
@@ -362,35 +360,36 @@ html[data-theme=light] .net-toast { background: var(--card); border-color: #0f76
 .ia-btn.hidden { display: none; }
 .ia-msg { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; color: #cbd5e1; margin: 0; }
 .ia-msg.hidden { display: none; }
-.ia-undo { min-height: 2.75rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid #4f46e5; background: transparent; color: #c7d2fe; font-size: .8rem; cursor: pointer; }
+.ia-undo { min-height: 2.75rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid var(--accent); background: transparent; color: var(--accent-text); font-size: .8rem; cursor: pointer; }
 html[data-theme=light] .ia-count { color: var(--text2); }
 html[data-theme=light] .ia-btn { border-color: var(--line); color: var(--text); }
 html[data-theme=light] .ia-msg { color: var(--text); }
 
 /* はじめの案内（v1.17.3） */
 .wl-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); background: rgba(2, 6, 23, .8); }
-.wl-box { width: min(100%, 28rem); max-height: 100%; overflow-y: auto; border-radius: 1.5rem; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: 0 20px 60px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #475569 transparent; }
-.wl-title { font-size: 1.05rem; font-weight: 800; color: #fff; margin: 0; }
+.wl-box { width: min(100%, 28rem); max-height: 100%; overflow-y: auto; border-radius: 1.5rem; border: 1px solid var(--line2); background: var(--card); color: var(--text); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: 0 20px 60px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+.wl-title { font-size: 1.05rem; font-weight: 800; color: var(--text); margin: 0; }
 .wl-step { display: flex; gap: .6rem; align-items: flex-start; }
-.wl-ic { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 9999px; background: #1e1b4b; color: #a5b4fc; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.wl-ic { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 9999px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
 .wl-tx { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
-.wl-h { margin: 0; font-size: .85rem; font-weight: 700; color: #e0e7ff; }
-.wl-p { margin: 0; font-size: .78rem; line-height: 1.45; color: #cbd5e1; }
-.wl-link { align-self: flex-start; margin-top: .2rem; min-height: 2.25rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid #4f46e5; background: transparent; color: #c7d2fe; font-size: .8rem; cursor: pointer; }
-.wl-ok { min-height: 2.75rem; border: 0; border-radius: 1rem; background: #4f46e5; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
-html[data-theme=light] .wl-box { background: var(--card); border-color: var(--line); color: var(--text); }
-html[data-theme=light] .wl-title, html[data-theme=light] .wl-h { color: var(--text); }
-html[data-theme=light] .wl-p { color: var(--text2); }
-html[data-theme=light] .wl-ic { background: var(--card2); color: #0f766e; }
-html[data-theme=light] .wl-link { border-color: #0f766e; color: #0f766e; }
-html[data-theme=light] .wl-ok { background: #0f766e; }
-.wl-check { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .8rem; color: #cbd5e1; cursor: pointer; }
-.wl-check input { width: 1.25rem; height: 1.25rem; accent-color: #6366f1; }
-html[data-theme=light] .wl-check { color: var(--text2); }
-html[data-theme=light] .wl-check input { accent-color: #0f766e; }
+.wl-h { margin: 0; font-size: .85rem; font-weight: 700; color: var(--text); }
+.wl-p { margin: 0; font-size: .78rem; line-height: 1.45; color: var(--text2); }
+.wl-link { align-self: flex-start; margin-top: .2rem; min-height: 2.25rem; padding: 0 .9rem; border-radius: .75rem; border: 1px solid var(--accent); background: transparent; color: var(--accent-text); font-size: .8rem; cursor: pointer; }
+.wl-ok { min-height: 2.75rem; border: 0; border-radius: 1rem; background: var(--btn); color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.wl-check { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .8rem; color: var(--text2); cursor: pointer; }
+.wl-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
 
 /* 画面が低いときは、案内の余白と丸をさらに詰めて、スクロールが出にくくする（文字は .75rem=12px より小さくしない） */
 @media (max-height: 700px) { .wl-box { gap: .45rem; padding: .8rem 1rem; } .wl-ic { width: 1.75rem; height: 1.75rem; font-size: .7rem; } .wl-p { font-size: .75rem; line-height: 1.4; } .wl-link, .wl-check { min-height: 2rem; } .wl-ok { min-height: 2.75rem; } }
 .set-opt { min-height: 2.75rem; }
 @media (max-width: 380px) { .bottom-nav { padding: 0 .4rem; } .bottom-nav-in { padding: .3rem .2rem; gap: 1px; } }
 @media (max-width: 340px) { .bottom-nav .nav-btn span, html[data-fs] .bottom-nav .nav-btn span, html[data-fs=xl] .bottom-nav .nav-btn span { font-size: clamp(9px, 2.8vw, 10.5px) !important; } }   /* 320px級の極小画面だけ、下のタブの文字を縮める（7つ並ぶため） */
+
+/* ---- 設定の折りたたみ（v1.17.7） ---- */
+.set-group > summary { list-style: none; }
+.set-group > summary::-webkit-details-marker { display: none; }
+.set-sum { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0 .25rem; cursor: pointer; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-text); border-bottom: 1px solid var(--line); -webkit-tap-highlight-color: transparent; }
+.set-chev { font-size: .7rem; transition: transform .15s; }
+.set-group[open] > .set-sum .set-chev { transform: rotate(90deg); }
+.set-group > :not(summary) { margin-top: .75rem; }
+@media (prefers-reduced-motion: reduce) { .set-chev { transition: none; } }
