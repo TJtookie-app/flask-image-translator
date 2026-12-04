@@ -6,6 +6,8 @@ import os
 import urllib.error
 import urllib.request
 
+import gemini_client
+
 TIMEOUT = 6
 IP_URLS = ("https://ipinfo.io/json", "https://api.country.is")
 PROBE_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
@@ -37,7 +39,7 @@ def _json(text):
 def egress_info(key=None):
     """{ip, country, region, org, gemini_http, gemini_status, gemini_message} を返す（わからない項目は空）"""
     key = os.environ.get("GEMINI_API_KEY", "") if key is None else key
-    out = {"ip": "", "country": "", "region": "", "org": "", "gemini_http": None, "gemini_status": "", "gemini_message": ""}
+    out = {"ip": "", "country": "", "region": "", "org": "", "via": "direct", "gemini_http": None, "gemini_status": "", "gemini_message": ""}
     for url in IP_URLS:
         status, body = _get(url)
         d = _json(body) if status == 200 else {}
@@ -47,7 +49,9 @@ def egress_info(key=None):
     if not key:
         out["gemini_status"] = "NO_KEY"
         return out
-    status, body = _get(PROBE_URL, {"x-goog-api-key": key.strip(), "User-Agent": "tookie-egress/1"})
+    out["via"] = "relay" if gemini_client.relay_enabled() else "direct"
+    url = PROBE_URL if out["via"] == "direct" else gemini_client.base_url() + "/v1beta/models?pageSize=1"
+    status, body = _get(url, {"x-goog-api-key": key.strip(), "User-Agent": "tookie-egress/1", **gemini_client.relay_headers()})
     out["gemini_http"] = status
     if status == 200:
         out["gemini_status"] = "OK"
@@ -66,4 +70,4 @@ def summary_line(info):
         g += f" (HTTP {info['gemini_http']})"
     msg = f" {info['gemini_message']}" if info.get("gemini_message") else ""
     return (f"[startup] egress: ip={info.get('ip') or '?'} country={info.get('country') or '?'} region={info.get('region') or '?'} "
-            f"org={info.get('org') or '?'} | gemini models.list: {g}{msg}")
+            f"org={info.get('org') or '?'} | gemini via={info.get('via') or 'direct'} models.list: {g}{msg}")

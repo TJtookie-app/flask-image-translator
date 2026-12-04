@@ -1,0 +1,6 @@
+{
+  "name": "tookie-gemini-relay",
+  "private": true,
+  "version": "1.17.10",
+  "engines": { "node": ">=18" }
+}

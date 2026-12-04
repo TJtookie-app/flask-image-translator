@@ -196,6 +196,16 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.10 の変更
+
+Render からの翻訳が、Google に「User location is not supported for the API use.（この場所からは使えません）」と断られる問題への対応です（v1.17.9 の診断で確認する）。Render の通信元の IP が、Google に非対応と見られているため、キーやモデルを変えても直りません。**別の場所（米国）で動く小さな中継を間に挟み**、Render → 中継 → Google とつなぎます。サイトの URL・履歴・オフライン機能は、何も変わりません。AI 翻訳をほかのものに置き換えることはしていません。
+
+- **`relay/`（新規）**: Vercel に置く中継（`api/relay.js`、`vercel.json` で米国東部 iad1 に固定、最長60秒）。合言葉（`RELAY_SECRET`）が合うときだけ、`/v1` `/v1beta` `/v1alpha` の下を Google へ転送する。**Gemini の API キーは中継には置かない**（Render が送るものをそのまま渡し、ログにも出さない）。Google の状態コードとエラー本文はそのまま返すので、アプリ側のエラー判定は今までどおり。`node relay/test_relay.js` で、偽の Google を立てて動作確認できる
+- **`gemini_client.py`（新規）**: 環境変数 `GEMINI_BASE_URL`（中継の URL）と `GEMINI_RELAY_SECRET`（合言葉）を**両方**入れたときだけ、宛先を中継にする。どちらかが空なら、今までどおり Google へ直接。http の URL は使わない（合言葉が平文で流れるため。手元の試験用 localhost だけ可）
+- **起動ログ**: `[startup] egress:` の行に `gemini via=relay|direct` が付く。中継を通した問い合わせ（モデル一覧。翻訳の枠は使わない）の結果が `OK` なら、成功
+- 制限: Vercel の関数は、受け取れるサイズが約4.5MB（画像は1600pxに縮小して送るので問題なし。3MBを超える大きな PDF だけは、中継では送れない）
+- 追加: `tests/test_v11710.py`（12件のうち、中継の部分は `node` があるときだけ実行）
+
 ## v1.17.9 の変更
 
 - **サーバーの通信元の確認**（`egress.py`）: Gemini が「User location is not supported for the API use」（`FAILED_PRECONDITION`）と断ってきたとき、サーバーがどこと見られているかを調べる。

@@ -6,6 +6,7 @@ import re
 import threading
 import time
 
+import gemini_client
 from gemini_errors import TranslationError, _block_reason, classify_exception
 from json_reply import MAX_BLOCKS, _loads_object, _parse, clean_blocks
 from languages import AUTO
@@ -66,7 +67,7 @@ def _get_client(timeout=None):
         from google.genai import types
         client = _clients[timeout] = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=int(timeout * 1000)),  # ミリ秒
+            http_options=types.HttpOptions(**gemini_client.http_options_kwargs(timeout)),  # 待ち時間(ミリ秒)と、中継を使うときはその宛先
         )
     return client
 

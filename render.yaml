@@ -13,6 +13,9 @@ services:
         value: gemini-4-hydrogen
       - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.8-flash
+      # Google が「User location is not supported」で断るときだけ、中継（relay/ を Vercel に置いたもの）を経由する（v1.17.10）。
+      # 両方を入れたときだけ有効。空なら Google へ直接つなぐ:
+      # - GEMINI_BASE_URL=https://<中継のURL>  /  GEMINI_RELAY_SECRET=<Vercel の RELAY_SECRET と同じ値>
       # 以下は任意（既定値のままでOK）
       # - GEMINI_TEXT_TIMEOUT=25 / GEMINI_TIMEOUT=40 / GEMINI_ATTEMPTS=2 / GEMINI_THINKING_LEVEL=low
       # - RATES_TTL_SEC=21600（通貨タブの為替レートの保存時間。既定のままでOK）
