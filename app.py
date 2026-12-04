@@ -39,7 +39,7 @@ def _asset_version():
 
 
 ASSET_V = _asset_version()
-APP_VERSION = "1.17.8"   # 画面（設定の下）と X-App-Version ヘッダーに出る。どの版が動いているかの目印
+APP_VERSION = "1.17.9"   # 画面（設定の下）と X-App-Version ヘッダーに出る。どの版が動いているかの目印
 
 
 @app.context_processor
@@ -87,6 +87,25 @@ def _startup_note():
 
 
 _startup_note()
+
+
+def _startup_egress():
+    """起動のたびに、サーバーの通信元（IP・国）と Gemini の受け入れ状況を、別のスレッドで1回調べてログに出す（v1.17.9）。
+    STARTUP_PROBE=0 で止められる。翻訳の枠は使わない（モデル一覧の取得だけ）"""
+    if os.environ.get("STARTUP_PROBE", "1") == "0":
+        return
+    import threading
+
+    def run():
+        try:
+            import egress
+            print(egress.summary_line(egress.egress_info()), flush=True)
+        except Exception as e:   # 調べものが失敗しても、サイトの起動には影響させない
+            print(f"[startup] egress check failed: {type(e).__name__}", flush=True)
+    threading.Thread(target=run, daemon=True).start()
+
+
+_startup_egress()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

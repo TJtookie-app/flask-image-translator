@@ -7,6 +7,7 @@ sys.path.insert(0, ROOT)
 os.environ.setdefault("SECRET_KEY", "test")
 os.environ.setdefault("SITE_RATE_PER_MIN", "0")   # ブラウザ確認でも、サイト全体の1分上限で止まらないように
 os.environ.setdefault("TRANSLATE_CACHE_MAX", "0")   # 翻訳結果の一時保管（v1.16.4）は、確かめるテストだけが有効にする。ほかのテストは同じ文を何度も送るため
+os.environ.setdefault("STARTUP_PROBE", "0")   # 起動時の通信元の確認（v1.17.9）は、テストでは外へ通信しない
 os.environ["UI_LABELS_DIR"] = os.path.join(ROOT, "tests", "_labels")
 
 # google-genai が無い環境でもテストできるよう、最小のダミーを用意（本物があればそれを使う）

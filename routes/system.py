@@ -38,6 +38,9 @@ def register(app):
         if request.args.get("cache"):    # 翻訳結果の一時保管の状態（件数・当たり・外れ）。中身は出さない（v1.16.4）
             import tcache
             return jsonify(tcache.cache.info())
+        if request.args.get("egress"):   # サーバーの通信元（IP・国）と、Gemini が受け入れるか（v1.17.9。キーは出さない）
+            import egress
+            return jsonify(egress.egress_info())
         if request.args.get("ip"):   # 利用制限が見ているIPの確認用（TRUSTED_PROXY_HOPS を決めるときに使う）
             return jsonify(seen_ip=client_ip(), x_forwarded_for=request.headers.get("X-Forwarded-For", ""),
                            remote_addr=request.remote_addr)

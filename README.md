@@ -196,6 +196,13 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.9 の変更
+
+- **サーバーの通信元の確認**（`egress.py`）: Gemini が「User location is not supported for the API use」（`FAILED_PRECONDITION`）と断ってきたとき、サーバーがどこと見られているかを調べる。
+  - 起動のたびに、別スレッドで1回調べて、Render のログに1行出す: `[startup] egress: ip=… country=… region=… org=… | gemini models.list: OK / FAILED_PRECONDITION (HTTP 400) …`。翻訳の枠は使わない（モデル一覧の取得だけ）。キーはログにも結果にも出さない。`STARTUP_PROBE=0` で止められる。
+  - いつでも調べたいとき: `ADMIN_TOKEN` を設定して `/api/stats?token=…&egress=1`。
+- テスト: `tests/test_v1179.py`。`tests/conftest.py` は既定で `STARTUP_PROBE=0`。
+
 ## v1.17.8 の変更
 
 - **設定のチップの詰まりを直した**: v1.17.6 でチップを `inline-flex` にしたため、アイコンと文字の間の空白が消えていた。アイコンと文字のすき間 .4rem、チップの左右の余白 .95rem、チップどうしのすき間 .45rem。
