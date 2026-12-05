@@ -17,7 +17,7 @@ def test_version_is_1_7_2():
 def test_no_color_gradients_left_in_theme_css():
     css = _read("static", "theme.css")
     assert "--grad-btn" not in css and "--grad-ring" not in css
-    assert re.search(r'from-indigo-600"\]\s*\{\s*background-image: none; background-color: var\(--btn\)', css)
+    assert re.search(r'from-indigo-600"\]\s*\{\s*background-color: var\(--btn\); background-image: var\(--btn-grad\)', css)   # v1.17.11: ダークは紫のグラデーション、ライトは none
     assert re.search(r"\.pbar:not\(\.pbar-done\):not\(\.pbar-error\):not\(\.pbar-stopped\) \.pbar-fill \{ background: var\(--accent\)", css)
 
 

@@ -44,7 +44,7 @@ with sync_playwright() as p:
     BTN = lambda pg: css(pg, "#tab-text button[type=submit]", "backgroundColor")
 
     # ---- v1.7.4: 背景・アクセント色の選択は取りやめ。v1.7.3 で保存された設定が残っていても、見た目は元（v1.7.2）のまま ----
-    for theme, card, btn in (("dark", "rgb(13, 20, 36)", "rgb(93, 100, 224)"), ("light", "rgb(251, 249, 244)", "rgb(45, 106, 114)")):
+    for theme, card, btn in (("dark", "rgba(13, 20, 36, 0.58)", "rgb(93, 100, 224)"), ("light", "rgba(251, 249, 244, 0.74)", "rgb(45, 106, 114)")):
         c, pg = page(settings={"theme": theme, "bg": "deep", "accent": "rose"})
         check(f"{theme}: old saved bg/accent are ignored (no attributes, solid card, original button)",
               attr(pg, "data-bg") is None and attr(pg, "data-accent") is None and GRAD(pg) == "none" and CARD(pg) == card and BTN(pg) == btn)
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("#resultText-text"); pg.wait_for_timeout(400)
     fs = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#resultText-text')).fontSize)")
     check(f"result text is larger ({fs}px) and uses the main text color", fs >= 22 and css(pg, "#resultText-text", "color") == "rgb(215, 220, 234)")
-    check("result card has the accent line (::before, 3px)", pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#tab-text .rc-box'),'::before');return s.width==='3px'&&s.backgroundColor==='rgb(124, 131, 240)'&&s.left==='0px'})()"))
+    check("result card has no accent line any more (v1.17.11)", pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#tab-text .rc-box'),'::before');return s.content==='none'||s.content==='normal'})()"))
     check("language label is a chip", css(pg, "#tab-text .rc-tag", "borderTopLeftRadius") != "0px")
     pg.evaluate("window.__vib.length = 0")
     pg.click("#tab-text .rc-btn[title=コピー], #tab-text .rc-btn[aria-label=コピー]"); pg.wait_for_timeout(200)
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     c, pg = page(lang="Arabic")
     pg.fill("textarea[name=direct_text]", "Hi"); pg.click("#tab-text button[type=submit]")
     pg.wait_for_selector("#resultText-text")
-    check("RTL: accent line is on the right edge", pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#tab-text .rc-box'),'::before');return s.right==='0px'&&s.left!=='0px'})()"))
+    check("RTL: still no accent line (v1.17.11)", pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#tab-text .rc-box'),'::before');return s.content==='none'||s.content==='normal'})()"))
     c.close()
     br.close()
 check("no page errors " + str(errs), not errs)

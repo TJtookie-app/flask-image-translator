@@ -56,7 +56,7 @@ def test_result_card_has_accent_line_and_chip():
     html = _read("templates", "components", "result.html")
     assert 'class="rc-box ' in html and 'class="rc-tag ' in html
     css = _read("static", "look.css")
-    assert "inset-inline-start: 0" in css and "var(--accent)" in css                 # 右から左の言語では、線も右へ
+    assert ".rc-box::before" not in css and "inset-inline-start: 0" not in css      # v1.17.11: 左の線はなくした
 
 
 def test_feel_js_and_camera_frame():

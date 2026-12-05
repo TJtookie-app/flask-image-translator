@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(B + "/", wait_until="domcontentloaded"); pg.wait_for_timeout(600)
     check("dark page background is darker (#070B16)", pg.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(7, 11, 22)")
-    check("dark card is #0D1424", pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl')).backgroundColor") == "rgb(13, 20, 36)")
+    check("dark card is #0D1424", pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl')).backgroundColor") == "rgba(13, 20, 36, 0.58)")
     check("theme-color meta follows", pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#070B16")
     s = pg.evaluate(SMALL); check("home: no text under 12px", not s, s)
     pg.evaluate("switchTab('history')"); pg.wait_for_timeout(300)

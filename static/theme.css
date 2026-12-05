@@ -10,7 +10,8 @@
     --text: #D7DCEA; --text2: #B4BDD3; --text3: #8D98B4; --text4: #6F7A96;
     --accent: #7C83F0; --accent-text: #9AA0F5; --accent-soft: rgba(124, 131, 240, .15); --accent-line: rgba(124, 131, 240, .3);
     --btn: #5D64E0; --btn-hover: #6E75EA;
-    --glass: rgba(13, 20, 36, .66); --glass-line: rgba(255, 255, 255, .11); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .07);
+    --glass: rgba(22, 18, 60, .6); --glass-line: rgba(255, 255, 255, .16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .12);
+    --btn-grad: linear-gradient(90deg, #5A55E0, #7B3FE0); --btn-grad-hover: linear-gradient(90deg, #6A63EC, #8D52EC);   /* v1.17.11 主役のボタンの紫のグラデーション（ライトは緑の単色のまま） */
     --glass-blur: blur(16px) saturate(1.35);
     --shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
@@ -21,7 +22,7 @@ html[data-theme=light] {
     --line: #DAD1C2; --line2: #C5B9A5;
     --text: #34302A; --text2: #463F36; --text3: #5B5348; --text4: #6B6256;
     --accent: #2D6A72; --accent-text: #1F5961; --accent-soft: #E2EDEC; --accent-line: #B5CFCF;
-    --btn: #2D6A72; --btn-hover: #245A61;
+    --btn: #2D6A72; --btn-hover: #245A61; --btn-grad: none; --btn-grad-hover: none;
     --glass: rgba(251, 249, 244, .9); --glass-line: rgba(110, 95, 75, .26); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .9);
     --glass-blur: blur(12px) saturate(1.2);
     --shadow: 0 10px 28px rgba(52, 48, 42, .14);
@@ -63,10 +64,10 @@ html:not([data-theme=light]) [class~="placeholder-slate-400"]::placeholder { col
 html:not([data-theme=light]) ::selection { background: rgba(124, 131, 240, .45); color: #fff; }
 
 /* ---- 主役のボタン（ダーク・ライト共通。色は変数で切り替わる） ---- */
-html [class~="bg-indigo-600"]:not([class*="from-"]) { background-color: var(--btn); }
-html [class~="hover:bg-indigo-500"]:hover:not([class*="from-"]) { background-color: var(--btn-hover); }
-html [class~="from-indigo-600"] { background-image: none; background-color: var(--btn); }   /* v1.7.2: 「翻訳する」も単色（グラデーションは、アプリ全体でなし） */
-html [class~="hover:from-indigo-500"]:hover { background-image: none; background-color: var(--btn-hover); }
+html [class~="bg-indigo-600"]:not([class*="from-"]) { background-color: var(--btn); background-image: var(--btn-grad); }
+html [class~="hover:bg-indigo-500"]:hover:not([class*="from-"]) { background-color: var(--btn-hover); background-image: var(--btn-grad-hover); }
+html [class~="from-indigo-600"] { background-color: var(--btn); background-image: var(--btn-grad); }   /* v1.17.11: ダークは紫のグラデーション、ライトは none（緑の単色） */
+html [class~="hover:from-indigo-500"]:hover { background-color: var(--btn-hover); background-image: var(--btn-grad-hover); }
 html[data-theme=light] .set-opt[aria-pressed=true] { background-color: var(--btn) !important; }
 html[data-theme=light] [class~="focus:border-indigo-500"]:focus { border-color: var(--accent); }
 
@@ -102,6 +103,13 @@ html[data-theme=light] [class*="border-indigo-"] { border-color: var(--accent-li
 }
 html[data-theme=light] .rc-item { color: var(--text); }
 html[data-theme=light] .rc-item i { color: var(--text3); }
+
+/* ---- v1.17.11 背景: ダークは青紫の光、ライトは、ごく薄い緑と砂色の光（画面に固定。高コントラストのときは出さない） ---- */
+body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; }
+html:not([data-theme=light]):not([data-contrast=high]) body::before {
+    background: radial-gradient(circle at 12% 6%, rgba(91, 79, 224, .40), transparent 55%), radial-gradient(circle at 94% 96%, rgba(123, 63, 224, .30), transparent 50%), linear-gradient(160deg, #120E3A, #070B16 65%); }
+html[data-theme=light]:not([data-contrast=high]) body::before {
+    background: radial-gradient(circle at 12% 6%, rgba(45, 106, 114, .13), transparent 55%), radial-gradient(circle at 94% 96%, rgba(214, 170, 110, .16), transparent 50%); }
 
 /* ---- 進捗バー（単色。完了・失敗・停止の色は style.css のまま） ---- */
 .pbar:not(.pbar-done):not(.pbar-error):not(.pbar-stopped) .pbar-fill { background: var(--accent) !important; }
