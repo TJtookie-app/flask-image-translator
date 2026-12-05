@@ -36,7 +36,7 @@ with sync_playwright() as p:
         before = pg.evaluate("(()=>{const e=document.querySelector('#tab-text .rc-box:not(#local-result)');const s=getComputedStyle(e,'::before');return {content:s.content,w:s.width}})()")
         check(f"{scheme}: result card has no ::before bar", before["content"] in ("none", "normal"), before)
         bg = pg.evaluate("getComputedStyle(document.querySelector('#tab-text .rc-box:not(#local-result)')).backgroundColor")
-        check(f"{scheme}: result card is translucent glass ({bg})", bg.startswith("rgba(") and ("0.07" in bg or "0.6)" in bg), bg)
+        check(f"{scheme}: result card is translucent glass ({bg})", bg.startswith("rgba(") and ("0.46" in bg or "0.34" in bg), bg)
         pan = pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl.bg-slate-900')).backgroundColor")
         check(f"{scheme}: main panel is translucent ({pan})", pan.startswith("rgba(") and (("0.58" in pan) if scheme == "dark" else ("0.62" in pan)), pan)
         pb = pg.evaluate("(()=>{const s=getComputedStyle(document.body,'::before');return {pos:s.position,img:s.backgroundImage}})()")

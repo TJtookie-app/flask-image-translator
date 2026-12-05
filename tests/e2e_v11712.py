@@ -40,7 +40,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f"/tmp/v11712_{scheme}.png")
         if scheme == "light":
             grad = pg.evaluate("getComputedStyle(document.querySelector('#tab-text button[type=submit]')).backgroundImage")
-            check("light: green gradient button", "linear-gradient" in grad and "45, 106, 114" in grad, grad)
+            check("light: green gradient button", "linear-gradient" in grad and "31, 90, 122" in grad and "46, 131, 104" in grad, grad)
             pan = pg.evaluate("getComputedStyle(document.querySelector('.max-w-xl.bg-slate-900')).backgroundColor")
             check(f"light: panel is more see-through ({pan})", "0.62" in pan, pan)
         ctx.close()

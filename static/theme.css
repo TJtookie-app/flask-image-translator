@@ -22,7 +22,7 @@ html[data-theme=light] {
     --line: #DAD1C2; --line2: #C5B9A5;
     --text: #34302A; --text2: #463F36; --text3: #5B5348; --text4: #6B6256;
     --accent: #2D6A72; --accent-text: #1F5961; --accent-soft: #E2EDEC; --accent-line: #B5CFCF;
-    --btn: #2D6A72; --btn-hover: #245A61; --btn-grad: linear-gradient(90deg, #2D6A72, #368079); --btn-grad-hover: linear-gradient(90deg, #245A61, #2D6F69);   /* v1.17.12: ライトは緑のグラデーション（白い文字が4.5:1を保つ濃さ） */
+    --btn: #2D6A72; --btn-hover: #245A61; --btn-grad: linear-gradient(100deg, #1F5A7A, #2D6A72 50%, #2E8368); --btn-grad-hover: linear-gradient(100deg, #184B66, #245A61 50%, #256F59);   /* v1.17.13: ライトは青緑→緑のグラデーション（右端でも白い文字が4.5:1を保つ濃さ） */
     --glass: rgba(251, 249, 244, .9); --glass-line: rgba(110, 95, 75, .26); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .9);
     --glass-blur: blur(12px) saturate(1.2);
     --shadow: 0 10px 28px rgba(52, 48, 42, .14);
