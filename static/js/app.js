@@ -148,8 +148,10 @@ function toggleResultMenu(btn) {
     if (!willOpen) return;
     menu.classList.remove('hidden', 'rc-down');
     btn.setAttribute('aria-expanded', 'true');
-    // 上に出すと画面の外に出るときは下に出す
-    if (menu.getBoundingClientRect().top < 8) menu.classList.add('rc-down');
+    // v1.17.12: 上に出すと画面の外に出るときは、まず画面を上へ送って（内容を下へ動かして）上に出す。それでも足りないときだけ下に出す
+    let top = menu.getBoundingClientRect().top;
+    if (top < 8) { window.scrollBy({ top: top - 12, left: 0, behavior: 'instant' }); top = menu.getBoundingClientRect().top; }
+    if (top < 8) menu.classList.add('rc-down');
     const first = menu.querySelector('.rc-item');
     if (first) first.focus({ preventScroll: true });
 }

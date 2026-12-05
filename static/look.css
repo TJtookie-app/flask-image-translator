@@ -9,7 +9,7 @@ html .rc-box .rc-out { color: var(--text) !important; font-size: 1.42rem; line-h
 html[data-theme=light] .rc-box { --shadow-card: 0 6px 18px rgba(52, 48, 42, .1); }
 html:not([data-theme=light]) body .rc-box { background-color: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .17);
     box-shadow: var(--shadow-card, 0 6px 18px rgba(0, 0, 0, .16)), inset 0 1px 0 rgba(255, 255, 255, .12); }
-html[data-theme=light] body .rc-box { background-color: rgba(255, 255, 255, .62) !important; border-color: rgba(110, 95, 75, .2) !important;
+html[data-theme=light] body .rc-box { background-color: rgba(255, 255, 255, .6) !important; border-color: rgba(110, 95, 75, .2) !important;
     box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, .95); }
 
 /* ---- 操作の手ごたえ（動きを減らす設定のときは、すべて止まる） ---- */
@@ -33,5 +33,5 @@ html[data-theme=light] body .rc-box { background-color: rgba(255, 255, 255, .62)
 /* ---- v1.17.11 ガラス風: 画面の大きな枠を半透明にして、背景の青紫の光がうっすら透けるように（高コントラストのときは、そのまま不透明） ---- */
 html:not([data-theme=light]):not([data-contrast=high]) body .max-w-xl.bg-slate-900 { background-color: rgba(13, 20, 36, .58); border-color: rgba(255, 255, 255, .13);
     box-shadow: 0 18px 50px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .09); }
-html[data-theme=light]:not([data-contrast=high]) body .max-w-xl.bg-slate-900 { background-color: rgba(251, 249, 244, .74) !important; border-color: rgba(255, 255, 255, .9) !important;
+html[data-theme=light]:not([data-contrast=high]) body .max-w-xl.bg-slate-900 { background-color: rgba(251, 249, 244, .62) !important; border-color: rgba(255, 255, 255, .9) !important;
     box-shadow: 0 18px 44px rgba(52, 48, 42, .13), inset 0 1px 0 rgba(255, 255, 255, .95); }

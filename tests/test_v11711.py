@@ -20,13 +20,13 @@ def test_dark_background_is_a_deeper_purple_gradient_and_fixed():
 def test_button_gradient_dark_only():
     css = _read("static", "theme.css")
     assert "--btn-grad: linear-gradient(90deg, #5A55E0, #7B3FE0)" in css
-    assert re.search(r"--btn: #2D6A72;[^\n]*--btn-grad: none", css)     # ライトは緑の単色
+    assert re.search(r"--btn: #2D6A72;[^\n]*--btn-grad: linear-gradient\(90deg, #2D6A72, #368079\)", css)     # v1.17.12: ライトは緑のグラデーション
     assert "--btn: #5D64E0" in css                                      # ボタンの土台色は、そのまま
 
 def test_glass_tokens_and_cards():
     css = _read("static", "theme.css"); look = _read("static", "look.css")
     assert "--glass: rgba(22, 18, 60, .6)" in css and "--glass-line: rgba(255, 255, 255, .16)" in css
-    assert "rgba(255, 255, 255, .07)" in look and "rgba(255, 255, 255, .62)" in look
+    assert "rgba(255, 255, 255, .07)" in look and "rgba(255, 255, 255, .6) !important" in look
     assert "backdrop-filter" not in look      # カードの入れ子のぼかしは使わない（メニューの背景が取れなくなるため）
 
 def test_text_stays_readable_on_the_card_and_buttons():
@@ -41,5 +41,5 @@ def test_text_stays_readable_on_the_card_and_buttons():
 def test_main_panel_is_translucent_so_the_glow_shows():
     look = _read("static", "look.css")
     assert "body .max-w-xl.bg-slate-900 { background-color: rgba(13, 20, 36, .58)" in look
-    assert "rgba(251, 249, 244, .74) !important" in look
+    assert "rgba(251, 249, 244, .62) !important" in look
     assert ":not([data-contrast=high]) body .max-w-xl" in look      # 高コントラストでは不透明のまま

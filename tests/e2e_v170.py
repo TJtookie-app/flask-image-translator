@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg.click("[data-setting=theme] [data-v=light]")
     check("light selected → data-theme=light", attr(pg, "data-theme") == "light" and css(pg, "body", "backgroundColor") == "rgb(244, 240, 232)")
     check("theme-color meta follows light", pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#F4F0E8")
-    check("light card is warm off-white", css(pg, ".max-w-xl", "backgroundColor") == "rgba(251, 249, 244, 0.74)")
+    check("light card is warm off-white", css(pg, ".max-w-xl", "backgroundColor") == "rgba(251, 249, 244, 0.62)")
     check("light nav is a near-opaque glass", css(pg, ".bottom-nav-in", "backgroundColor") == "rgba(251, 249, 244, 0.9)")
     pg.check("#set-contrast")
     check("high contrast → data-contrast=high", attr(pg, "data-contrast") == "high")

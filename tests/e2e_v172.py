@@ -50,7 +50,7 @@ with sync_playwright() as p:
         c, pg = page(settings=st)
         btn = css(pg, "#tab-text button[type=submit]", "backgroundColor")
         grad = css(pg, "#tab-text button[type=submit]", "backgroundImage")
-        check(f"{scheme}: translate button gradient (dark: purple gradient, light: none)", ("linear-gradient" in grad) if scheme == "dark" else grad == "none")
+        check(f"{scheme}: translate button gradient (dark: purple, light: green)", ("linear-gradient" in grad))   # v1.17.12: ライトも緑のグラデーション
         check(f"{scheme}: translate button color is the single button color {btn}", btn == ("rgb(93, 100, 224)" if scheme == "dark" else "rgb(45, 106, 114)"))
         pg.evaluate("document.body.insertAdjacentHTML('beforeend','<div class=\"pbar\" id=\"pb1\"><div class=\"pbar-fill\"></div></div><div class=\"pbar pbar-done\" id=\"pb2\"><div class=\"pbar-fill\"></div></div>')")
         check(f"{scheme}: progress bar is a single color", css(pg, "#pb1 .pbar-fill", "backgroundImage") == "none" and css(pg, "#pb1 .pbar-fill", "backgroundColor") in ("rgb(124, 131, 240)", "rgb(45, 106, 114)"))
