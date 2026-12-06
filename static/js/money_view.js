@@ -95,22 +95,38 @@ function mUseForConvert(code) {
 
 function mTogglePin(code) {
     const st = moneyState, i = st.pins.indexOf(code);
-    if (i >= 0) st.pins.splice(i, 1); else st.pins.push(code);
+    if (i >= 0) st.pins.splice(i, 1); else { st.pins.push(code); moneyListAll = true; }   // 足した通貨が、折りたたまれて見えなくならないよう、すべて見せる
     mSaveState();
     renderMoneyList();
     moneySearch();
 }
+
+// v1.17.14: 一覧は初め8個だけ。「もっと見る」で全部（通貨を足したときも全部）
+const MONEY_LIST_MAX = 8;
+let moneyListAll = false;
+function moneyToggleMore() { moneyListAll = !moneyListAll; renderMoneyList(); }
 
 function renderMoneyList() {
     const st = moneyState, local = mLocalCurs();
     const list = $('money-list');
     list.replaceChildren();
     const codes = [...new Set([...local, ...st.pins])].filter(c => c !== st.home);
-    codes.forEach(c => list.appendChild(mRow(c, {
-        local: local.includes(c), pinned: st.pins.includes(c),
-        onTap: () => mUseForConvert(c),
-        onPin: st.pins.includes(c) ? () => mTogglePin(c) : null,
-    })));
+    codes.forEach((c, i) => {
+        const row = mRow(c, {
+            local: local.includes(c), pinned: st.pins.includes(c),
+            onTap: () => mUseForConvert(c),
+            onPin: st.pins.includes(c) ? () => mTogglePin(c) : null,
+        });
+        if (!moneyListAll && i >= MONEY_LIST_MAX) row.classList.add('hidden');
+        list.appendChild(row);
+    });
+    const more = $('money-more');
+    if (more) {
+        const extra = codes.length - MONEY_LIST_MAX;
+        more.classList.toggle('hidden', extra <= 0);
+        more.textContent = moneyListAll ? UI.money_less : String(UI.money_more || '').replace('{n}', extra);
+        more.setAttribute('aria-expanded', moneyListAll ? 'true' : 'false');
+    }
 }
 
 function moneySearch() {

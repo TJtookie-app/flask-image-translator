@@ -158,6 +158,11 @@ html[data-theme=light] .ov-tool:hover, html[data-theme=light] .ov-tool:active { 
 html[data-theme=light] .pbar { background: var(--line); }
 
 /* ---- V12.7: 通貨タブ ---- */
+.money-fold > summary { list-style: none; }
+.money-fold > summary::-webkit-details-marker { display: none; }
+.money-sum { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.5rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.money-fold[open] > .money-sum .set-chev { transform: rotate(90deg); }
+.money-fold-body { margin-top: .75rem; }
 .money-card { padding: .85rem; border-radius: 1rem; background: rgba(13, 20, 36, .6); border: 1px solid #1A2440; }
 .money-btn {
     min-height: 2.75rem; padding: .5rem .9rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;

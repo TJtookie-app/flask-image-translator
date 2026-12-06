@@ -199,6 +199,7 @@ LABELS = {
     'money_to': '換算先',
     'money_swap': '入れ替え',
     'money_list': '主な通貨（1つ分が、あなたの通貨でいくらか）',
+    'money_more': 'もっと見る（残り{n}件）', 'money_less': '少なくする',
     'money_search': '通貨を探す（名前・コード）',
     'money_add': 'リストに追加',
     'money_remove': 'リストから外す',

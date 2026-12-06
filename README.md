@@ -196,6 +196,15 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.14 の変更
+
+通貨タブが縦に長かったので、使う場面が限られる部分を折りたたみにした（消してはいない）。
+
+- **「単位変換」と「主な通貨の一覧」を折りたたみ**（`<details class="money-fold" data-mfold>`）。初めは両方閉じて、見出しだけ。押すと開き、開き方は端末に覚える（`static/js/money_fold.js`、localStorage `tl_money_fold_v1`）。通貨タブの高さは、閉じていると約半分（390px幅で 1576px → 735px）
+- **一覧は初め8個だけ**。9個以上あるときは「もっと見る（残り○件）」で全部、「少なくする」で戻る。検索から通貨を足したときは、足した通貨が隠れないよう、全部見せる（`money_view.js`）
+- 新しい文言: `money_more`・`money_less`（日本語・英語。ほかの言語は、`python tools/generate_ui_labels.py` で作るまで、英語で出る）
+- 追加: `tests/test_v11714.py`、`tests/e2e_v11714.py`。更新: e2e_v127・e2e_v150（閉じた状態だと中が見えないので、開いてから操作）
+
 ## v1.17.13 の変更
 
 見た目だけの変更です。

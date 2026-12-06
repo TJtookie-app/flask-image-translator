@@ -199,6 +199,7 @@ LABELS = {
     'money_to': 'Convert to',
     'money_swap': 'Swap',
     'money_list': 'Popular currencies (what 1 unit is worth in your currency)',
+    'money_more': 'Show more ({n} more)', 'money_less': 'Show less',
     'money_search': 'Find a currency (name or code)',
     'money_add': 'Add to list',
     'money_remove': 'Remove from list',

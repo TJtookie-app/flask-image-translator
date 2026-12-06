@@ -106,7 +106,7 @@ with sync_playwright() as p:
     check("album picture translated after 「翻訳する」", cnt(pg, "#ovc-layer .ov-pick") == 2 and len(calls) == n1 + 2)
 
     # ================= 単位変換 =================
-    pg.goto(B + "/", wait_until="domcontentloaded"); pg.click("#nav-money")
+    pg.goto(B + "/", wait_until="domcontentloaded"); pg.click("#nav-money"); pg.evaluate("document.querySelectorAll('details.money-fold').forEach(d=>d.open=true)")
     pg.wait_for_selector("#unit-cats button")
     num = lambda: float(re.sub(r"[^\d.\-]", "", pg.inner_text("#unit-result").split(" ")[0].replace(",", "")))
     check("five categories", cnt(pg, "#unit-cats button") == 5 and [t.strip() for t in pg.locator("#unit-cats button").all_inner_texts()] == ["長さ", "重さ", "温度", "体積", "面積"])
