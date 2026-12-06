@@ -33,8 +33,12 @@ function mFlag(cc) {
 function mNum(x, maxDigits) {
     try { return new Intl.NumberFormat(mLocale(), { maximumFractionDigits: maxDigits }).format(x); } catch (e) { return String(x); }
 }
-// レートのような数字: 大きいほど桁を減らし、小さい数は細かく見せる
-function mSmart(x) { return mNum(x, x >= 1000 ? 0 : x >= 100 ? 1 : x >= 1 ? 2 : x >= 0.01 ? 4 : 6); }
+// レートのような数字: 有効数字6桁（v1.17.15。160.576 / 4.73218 / 0.00622755）。整数の桁は削らない。末尾の 0 は付けない
+function mSmart(x) {
+    if (!(x > 0) || !Number.isFinite(x)) return mNum(x, 2);
+    const mag = Math.floor(Math.log10(x));   // 160.576 → 2、4.7 → 0、0.0062 → -3
+    return mNum(x, Math.min(12, Math.max(0, 5 - mag)));
+}
 function mMoney(x, cur) {
     try {
         return new Intl.NumberFormat(mLocale(), { style: 'currency', currency: cur, maximumFractionDigits: x > 0 && x < 1 ? 4 : undefined }).format(x);
