@@ -13,7 +13,7 @@ def test_result_card_left_bar_is_gone():
 def test_dark_background_is_a_deeper_purple_gradient_and_fixed():
     css = _read("static", "theme.css")
     assert "body::before" in css and "position: fixed" in css
-    assert "#120E3A" in css and "rgba(91, 79, 224, .40)" in css and "rgba(123, 63, 224, .30)" in css
+    assert "#0E0828" in css and "rgba(112, 62, 205, .26)" in css and "rgba(85, 40, 165, .18)" in css
     assert ":not([data-contrast=high]) body::before" in css          # 高コントラストでは出さない
     assert "--bg: #070B16" in css                                    # 文字の読みやすさの土台は、そのまま
 
@@ -36,7 +36,7 @@ def test_text_stays_readable_on_the_card_and_buttons():
         return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
     ratio = lambda a, b: (max(lum(a), lum(b)) + 0.05) / (min(lum(a), lum(b)) + 0.05)
     assert ratio("#FFFFFF", "#5A55E0") >= 4.5 and ratio("#FFFFFF", "#7B3FE0") >= 4.5     # ボタンの白い文字
-    assert ratio("#D7DCEA", "#120E3A") >= 10                                             # 背景の最も明るい紫の上の本文
+    assert ratio("#D7DCEA", "#0E0828") >= 10                                             # 背景の最も明るい紫の上の本文
 
 def test_main_panel_is_translucent_so_the_glow_shows():
     look = _read("static", "look.css")

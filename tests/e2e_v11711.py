@@ -45,7 +45,7 @@ with sync_playwright() as p:
         tl, br_, mid = px(shot, 6, 6), px(shot, 383, 837), px(shot, 195, 8)
         if scheme == "dark":
             check(f"dark: top-left corner is purple-ish, not the flat navy {tl}", tl[2] > tl[1] + 25 and tl[0] > 15, tl)
-            check(f"dark: bottom-right also tinted {br_}", br_[2] > 40, br_)
+            check(f"dark: bottom-right still has a faint purple tint {br_}", br_[2] > br_[1] + 10 and br_[2] < 60, br_)   # v1.17.17: 暗くした
         else:
             check(f"light: page stays light (teal glow allowed in v1.17.12) {tl}", min(tl) > 190 and tl[0] > 190, tl)
         grad = pg.evaluate("getComputedStyle(document.querySelector('#tab-text button[type=submit]')).backgroundImage")

@@ -107,7 +107,7 @@ html[data-theme=light] .rc-item i { color: var(--text3); }
 /* ---- v1.17.11 背景: ダークは青紫の光、ライトは緑と桃色の光（v1.17.12）（画面に固定。高コントラストのときは出さない） ---- */
 body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; }
 html:not([data-theme=light]):not([data-contrast=high]) body::before {
-    background: radial-gradient(circle at 12% 6%, rgba(91, 79, 224, .40), transparent 55%), radial-gradient(circle at 94% 96%, rgba(123, 63, 224, .30), transparent 50%), linear-gradient(160deg, #120E3A, #070B16 65%); }
+    background: radial-gradient(circle at 12% 6%, rgba(112, 62, 205, .26), transparent 55%), radial-gradient(circle at 94% 96%, rgba(85, 40, 165, .18), transparent 50%), linear-gradient(160deg, #0E0828, #05060C 60%); }   /* v1.17.17: 青を減らして暗い紫寄りに */
 html[data-theme=light]:not([data-contrast=high]) body::before {
     background: radial-gradient(circle at 12% 6%, rgba(45, 106, 114, .24), transparent 55%), radial-gradient(circle at 94% 96%, rgba(240, 150, 120, .32), transparent 52%); }   /* v1.17.12 ライト: ティールとピーチ */
 
