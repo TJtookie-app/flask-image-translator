@@ -68,7 +68,7 @@ function mRow(code, { local, pinned, onTap, onPin }) {
     l.append(c, n);
     const v = document.createElement('div');
     v.dir = 'auto';
-    v.className = 'text-sm font-semibold text-amber-200 text-right';
+    v.className = 'money-rate text-sm font-semibold text-amber-200 text-right';
     v.textContent = mPairText(code, moneyState.home);
     tap.append(l, v);
     row.appendChild(tap);
@@ -124,7 +124,15 @@ function renderMoneyList() {
     if (more) {
         const extra = codes.length - MONEY_LIST_MAX;
         more.classList.toggle('hidden', extra <= 0);
-        more.textContent = moneyListAll ? UI.money_less : String(UI.money_more || '').replace('{n}', extra);
+        if (!more.firstElementChild) {   // 文字ではなく矢印だけ（下向き＝もっと見る、上向き＝閉じる）
+            const ic = document.createElement('i');
+            ic.className = 'fa-solid fa-chevron-right';
+            ic.setAttribute('aria-hidden', 'true');
+            more.appendChild(ic);
+        }
+        const lab = moneyListAll ? UI.money_less : String(UI.money_more || '').replace('{n}', extra);
+        more.setAttribute('aria-label', lab);
+        more.title = lab;
         more.setAttribute('aria-expanded', moneyListAll ? 'true' : 'false');
     }
 }

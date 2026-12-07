@@ -45,9 +45,9 @@ with sync_playwright() as p:
     total = pg.locator("#money-list .money-row").count()
     shown = pg.locator("#money-list .money-row:visible").count()
     check(f"list shows only 8 of {total} rows at first", total > 8 and shown == 8)
-    check("'show more' button is visible with the remaining count", pg.is_visible("#money-more") and str(total - 8) in pg.inner_text("#money-more"))
+    check("'show more' button is visible with the remaining count", pg.is_visible("#money-more") and str(total - 8) in (pg.get_attribute("#money-more", "aria-label") or ""))   # v1.17.16: 矢印だけ。残り件数は読み上げ名に入る
     pg.click("#money-more"); pg.wait_for_timeout(150)
-    check("show more -> all rows visible", pg.locator("#money-list .money-row:visible").count() == total and "少なく" in pg.inner_text("#money-more"))
+    check("show more -> all rows visible", pg.locator("#money-list .money-row:visible").count() == total and pg.get_attribute("#money-more", "aria-expanded") == "true")
     pg.click("#money-more"); pg.wait_for_timeout(150)
     check("show less -> back to 8", pg.locator("#money-list .money-row:visible").count() == 8)
     pg.fill("#money-search", "XAB"); pg.wait_for_timeout(200)

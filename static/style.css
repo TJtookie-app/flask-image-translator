@@ -191,6 +191,11 @@ html[data-theme=light] .money-swap { background: var(--card2); color: var(--text
     padding: .45rem .7rem; border-radius: .75rem; background: #0D1424; border: 1px solid #1A2440;
 }
 .money-row-main:hover, .money-row-main:active { background: #1A2440; }
+.money-rate { flex: 0 0 auto; white-space: nowrap; }   /* v1.17.16: レートは折り返さない（通貨名の側を … で省略） */
+@media (max-width: 420px) { .money-row-main { gap: .5rem; padding: .45rem .55rem; } .money-rate { font-size: .78rem; } }
+.money-more { width: 100%; }   /* v1.17.16: 文字なしの矢印ボタン */
+.money-more i { font-size: .85rem; transform: rotate(90deg); transition: transform .15s; }
+.money-more[aria-expanded=true] i { transform: rotate(-90deg); }
 .money-pin { flex: 0 0 auto; width: 2.75rem; border-radius: .75rem; background: #1A2440; color: #B4BDD3; border: 1px solid #26324F; font-size: .9rem; }
 .money-pin:hover, .money-pin:active { background: #26324F; }
 html[data-theme=light] .money-card { background: var(--bg); border-color: var(--line); }
