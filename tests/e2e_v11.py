@@ -39,6 +39,7 @@ with sync_playwright() as p:
     pg.click("#tab-text button[type=submit]")
     pg.wait_for_selector(".rc-actions")
     pg.wait_for_function("JSON.parse(localStorage.getItem('tl_history_v1')||'[]').length>0")
+    pg.wait_for_timeout(1000)   # v1.17.18: 結果カードの登場アニメ（約0.9秒）が終わってから、大きさを測る
 
     # ---- 結果カードのレイアウト ----
     r = pg.evaluate("""(() => { const q = s => document.querySelector(s).getBoundingClientRect();

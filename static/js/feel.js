@@ -22,3 +22,19 @@ function haptic(ms) {
         toggleVoiceRecording = function () { haptic(20); return orig.apply(this, arguments); };
     }
 })();
+
+// v1.17.18: ボタンを押した場所から、光の波紋が広がる（動きを減らす設定のときは出さない）
+document.addEventListener('pointerdown', function (e) {
+    try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const b = e.target.closest && e.target.closest('.tx-form button[type=submit], .rc-btn');
+        if (!b || b.disabled) return;
+        const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+        const s = document.createElement('span');
+        s.className = 'tl-rip';
+        s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+        b.appendChild(s);
+        s.addEventListener('animationend', function () { s.remove(); });
+        setTimeout(function () { s.remove(); }, 900);
+    } catch (err) {}
+}, { passive: true });

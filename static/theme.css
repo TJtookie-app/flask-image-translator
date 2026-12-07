@@ -150,6 +150,21 @@ html[data-theme=light]:not([data-contrast=high]) body::before {
     background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .3) 50%, transparent 70%);
     animation: tl-sheen 1.4s ease-in-out infinite;
 }
+/* ---- v1.17.18 動きを足す ---- */
+/* 結果カード: 下からふわっと出て、訳文は上から下へ現れ、続けて読み・ボタンが出る（backwards＝終わったあとに重ね順を残さない。「…」メニューが隠れない） */
+@keyframes tl-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes tl-reveal { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(-8px); } }
+.rc-box:not(.hidden) { animation: tl-rise .42s cubic-bezier(.2, .8, .2, 1) backwards; }
+.rc-box:not(.hidden) .rc-out { animation: tl-reveal .55s ease-out .12s backwards; }
+.rc-box:not(.hidden) .rc-pron { animation: tl-fade .4s ease-out .35s backwards; }
+.rc-box:not(.hidden) > .rc-actions { animation: tl-fade .4s ease-out .45s backwards; }
+/* 主役のボタン: 色がなめらかに変わる（ダークは明るく、ライトは濃く）。押した場所から光の波紋 */
+html [class~="from-indigo-600"], html [class~="bg-indigo-600"] { transition: filter .22s ease, transform .1s ease; }
+html [class~="hover:from-indigo-500"]:hover, html [class~="hover:bg-indigo-500"]:hover:not([class*="from-"]) { background-image: var(--btn-grad); filter: brightness(1.14) saturate(1.05); }
+html[data-theme=light] [class~="hover:from-indigo-500"]:hover, html[data-theme=light] [class~="hover:bg-indigo-500"]:hover:not([class*="from-"]) { filter: brightness(.88); }
+.tx-form button[type=submit], .rc-btn { position: relative; overflow: hidden; }
+.tl-rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: tl-rip .55s ease-out forwards; }
+@keyframes tl-rip { to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
