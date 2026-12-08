@@ -6,7 +6,7 @@ import pytest
 
 from conftest import ROOT, start
 
-STYLES = ["auto", "natural", "literal", "formal", "business"]
+STYLES = ["auto", "natural", "literal", "formal", "business", "slang"]
 
 
 def _read(*p):
@@ -27,7 +27,7 @@ def test_styles_also_reach_alternatives_images_and_pdf(env):
     _, translator, _, _ = env
     for fn in ("alternative_translations", "translate_image_blocks", "translate_pdf_pages"):
         assert "FORMALITY_HINTS" in _read("translator.py")
-    assert set(translator.FORMALITY_HINTS) == {"formal", "natural", "literal", "business"}
+    assert set(translator.FORMALITY_HINTS) == {"formal", "natural", "literal", "business", "slang"}
 
 
 def test_clean_formality_accepts_only_known_styles(env):
@@ -43,8 +43,10 @@ def test_style_is_sent_from_the_form_to_the_prompt(env):
     c = app.test_client(); start(c, "Japanese")
     c.post("/", data={"mode": "text", "direct_text": "hello", "formality": "literal", "pron": "0"})
     assert "as literally and faithfully" in calls[-1][0][0]
-    c.post("/", data={"mode": "text", "direct_text": "hello", "formality": "slang", "pron": "0"})   # 削った設定が来ても、自動として扱う
+    c.post("/", data={"mode": "text", "direct_text": "hello", "formality": "casual", "pron": "0"})   # 削った設定が来ても、自動として扱う
     assert "register" not in calls[-1][0][0] and "slang" not in calls[-1][0][0]
+    c.post("/", data={"mode": "text", "direct_text": "hello", "formality": "slang", "pron": "0"})   # スラングは v1.17.22 で追加
+    assert "social media" in calls[-1][0][0]
     r = c.post("/api/translate-text", json={"text": "hi", "source": "English", "target": "Japanese", "formality": "business"})
     assert r.status_code == 200 and "business register" in calls[-1][0][0]
 
@@ -55,7 +57,7 @@ def test_settings_page_offers_five_styles_and_js_accepts_them(env):
     html = c.get("/").get_data(as_text=True)
     box = html[html.index('data-setting="formality"'):]
     box = box[:box.index("</div>")]
-    assert re.findall(r'data-v="(\w+)"', box) == ["auto", "natural", "literal", "formal", "business"]
+    assert re.findall(r'data-v="(\w+)"', box) == ["auto", "natural", "literal", "formal", "business", "slang"]
     for lab in ("自然な会話", "直訳", "ビジネス", "翻訳スタイル"):
         assert lab in html
     js = _read("static", "js", "settings.js")

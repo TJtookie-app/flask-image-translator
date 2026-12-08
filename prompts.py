@@ -20,6 +20,7 @@ FORMALITY_HINTS = {
     "natural": "Make it sound like natural everyday spoken conversation of a native speaker, not a word-for-word rendering.",
     "literal": "Translate as literally and faithfully as possible, keeping the source wording and sentence structure where the target language allows. Do not paraphrase, smooth over or omit anything.",
     "business": "Use a professional business register suited to workplace emails and meetings: courteous, precise and clear, with no slang.",
+    "slang": "Write it the way young native speakers actually write in casual social media posts and chats: natural slang, abbreviations and trendy expressions where they keep the meaning. Mild only: no insults, profanity, slurs or sexual wording. If the language has no suitable slang, use a very casual, relaxed tone.",
 }
 VALID_FORMALITY = ("auto",) + tuple(FORMALITY_HINTS)
 

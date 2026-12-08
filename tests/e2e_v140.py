@@ -43,7 +43,7 @@ with sync_playwright() as p:
         btns = pg.evaluate("""[...document.querySelectorAll('[data-setting=formality] .set-opt')].map(b => {
             const r = b.getBoundingClientRect(); return [b.dataset.v, Math.round(r.left), Math.round(r.right), b.scrollWidth > b.clientWidth + 1, b.textContent.trim()]; })""")
         tag = f"{width}px {ui[:2]}"
-        check(f"{tag}: 5 style buttons {[b[0] for b in btns]}", [b[0] for b in btns] == ["auto", "natural", "literal", "formal", "business"])
+        check(f"{tag}: 6 style buttons {[b[0] for b in btns]}", [b[0] for b in btns] == ["auto", "natural", "literal", "formal", "business", "slang"])
         check(f"{tag}: buttons inside the screen and text not cut", all(b[1] >= 0 and b[2] <= width and not b[3] for b in btns) and all(b[4] for b in btns))
         rows = len({round(pg.evaluate("(i)=>document.querySelectorAll('[data-setting=formality] .set-opt')[i].getBoundingClientRect().top", i)) for i in range(5)})
         check(f"{tag}: laid out in 2 rows ({rows})", rows == 2)
