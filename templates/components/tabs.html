@@ -136,6 +136,13 @@
         {% endfor %}
     </div>
 
+    <!-- 自動判定・連続会話のスイッチ（v1.17.25）: static/js/chat_auto.js、chat_voice.js -->
+    <div class="conv-modes">
+        <button type="button" id="conv-detect" role="switch" aria-checked="false" class="conv-sw"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span class="conv-sw-t">{{ ui.conv_detect }}</span><b class="conv-sw-state">{{ ui.conv_off }}</b></button>
+        <button type="button" id="conv-cont" role="switch" aria-checked="false" class="conv-sw"><i class="fa-solid fa-repeat" aria-hidden="true"></i><span class="conv-sw-t">{{ ui.conv_cont }}</span><b class="conv-sw-state">{{ ui.conv_off }}</b></button>
+    </div>
+    <p id="conv-mode-note" class="hidden text-xs text-slate-400 leading-relaxed whitespace-pre-line"></p>
+
     <div class="flex justify-end">
         <button type="button" id="conv-reset" onclick="clearConversation()" disabled
                 class="min-h-[2.25rem] px-3 rounded-xl border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent transition">

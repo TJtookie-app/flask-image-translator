@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('conv-auto-switch').checked = !!chatPrefs.autoSwitch;
     $('conv-auto-reset').checked = !!chatPrefs.reset;
     ['conv-auto-speak', 'conv-auto-switch', 'conv-auto-reset'].forEach(id => $(id).addEventListener('change', () => {
-        chatPrefs = { speak: $('conv-auto-speak').checked, autoSwitch: $('conv-auto-switch').checked, reset: $('conv-auto-reset').checked };
+        chatPrefs = Object.assign(chatPrefs, { speak: $('conv-auto-speak').checked, autoSwitch: $('conv-auto-switch').checked, reset: $('conv-auto-reset').checked });
         try { localStorage.setItem(PREFKEY, JSON.stringify(chatPrefs)); } catch (e) {}
     }));
 

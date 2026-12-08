@@ -6,7 +6,7 @@ try {
 if (!langByName(convLangs.A)) convLangs.A = UI_LANG;
 if (!langByName(convLangs.B)) convLangs.B = 'English';
 
-let chatPrefs = { speak: true, autoSwitch: true };
+let chatPrefs = { speak: true, autoSwitch: true, detect: false, cont: false };
 try { Object.assign(chatPrefs, JSON.parse(localStorage.getItem(PREFKEY) || '{}')); } catch (e) {}
 
 let speaker = 'A';
@@ -52,6 +52,7 @@ function buildBubble(msg) {
     const delIcon = document.createElement('i'); delIcon.className = 'fa-solid fa-trash-can'; delBtn.appendChild(delIcon);
     delBtn.addEventListener('click', () => convDeleteOne(msg, wrap));
     const tools = document.createElement('span'); tools.className = 'flex items-center'; tools.append(editSrc, delBtn);
+    if (msg.auto && typeof convFlipBtn === 'function') tools.prepend(convFlipBtn(msg, wrap));   // 自動判定した吹き出しだけ、話者を入れ替えて直せる（chat_auto.js）
     head.append(who, tools);
 
     const orig = document.createElement('div');
@@ -141,10 +142,12 @@ async function converse(side, text) {
         saveChat(list);
         refreshConvButtons();
         addHistory({ mode: 'conversation', src: text, out: msg.out, srcLang: src, tgt, tcode: msg.tcode });
-        if ($('conv-auto-speak').checked) speak(msg.out, msg.tcode);
+        if ($('conv-auto-speak').checked) { if (convSession) await speakAndWait(msg.out, msg.tcode); else speak(msg.out, msg.tcode); }
+        return true;
     } catch (e) {
         bubble.fail(e instanceof TypeError ? UI.err_network : (e.message || UI.err_failed));
         if (!$('conv-input').value) $('conv-input').value = text;
+        return false;
     } finally {
         if (typeof refreshQuota === 'function') refreshQuota();   // 今日の残り回数を更新
     }
@@ -165,6 +168,7 @@ function convSend(ev) {
     if (!text) return false;
     const side = speaker;
     input.value = '';
+    if (convUseAuto()) { converseAuto(side, text); return false; }   // 自動判定 ON: 言語から話者を決める（chat_auto.js）
     converse(side, text);
     afterSend(side);
     return false;

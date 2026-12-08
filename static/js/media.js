@@ -33,7 +33,21 @@ function speak(text, lang, rateKey) {   // rateKey: 設定の保存より先に�
         if (v) u.voice = v;
         try { u.rate = TTS_RATES[rateKey || loadSettings().rate] || 1; } catch (e) {}
         speechSynthesis.speak(u);
+        return u;
     } catch (e) {}
+}
+
+// 読み上げが終わるまで待つ（連続会話で、訳の読み上げを自分で聞き取らないように）。終わりの通知が来ない端末のため、長さに応じた時間で切り上げる
+function speakAndWait(text, lang) {
+    return new Promise((resolve) => {
+        if (!hasTTS || !text) { resolve(); return; }
+        let done = false, t = null;
+        const fin = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+        t = setTimeout(fin, Math.min(60000, 4000 + String(text).length * 250));
+        const u = speak(text, lang);
+        if (!u) { fin(); return; }
+        u.addEventListener('end', fin); u.addEventListener('error', fin);
+    });
 }
 
 function speakResult(elementId) {

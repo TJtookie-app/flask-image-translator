@@ -12,6 +12,26 @@ from translator import TranslationError
 
 
 def register(app):
+    def pair_reply(data, text, fail):
+        """会話の自動判定（v1.17.25）: 2つの言語（話者A・B）のどちらで話されたかを判定して、もう一方へ訳す。side は 'A' か 'B'（判定できなければ prefer 側）"""
+        pair = data.get("pair")
+        if not (isinstance(pair, list) and len(pair) == 2 and all(is_supported(p) for p in pair) and pair[0] != pair[1]):
+            return fail("err_failed", 400)
+        prefer = data.get("prefer") if data.get("prefer") in pair else pair[0]
+        try:
+            guard()
+            result = translator.translate_text(
+                text, AUTO, pair[1], context=clean_context(data.get("context")), glossary=clean_glossary(data.get("glossary")),
+                formality=translator.clean_formality(data.get("formality")), pronunciation=bool(data.get("pron")),
+                pair=(pair[0], pair[1], prefer))
+        except TranslationError as e:
+            return fail(e.key)
+        track("api")
+        det = normalize_language_name(result["detected_language"]) or result["detected_language"]
+        side = "A" if det == pair[0] else "B" if det == pair[1] else ("A" if prefer == pair[0] else "B")
+        return jsonify(translation=result["translation"] or result["source_text"], detected=det, side=side,
+                       pronunciation=result.get("pronunciation") or "")
+
     @app.route("/api/translate-text", methods=["POST"])
     def api_translate_text():
         ui = get_ui()
@@ -27,6 +47,8 @@ def register(app):
             return fail("err_empty", 400)
         if len(text) > MAX_TEXT_LEN:
             return fail("err_too_long", 400)
+        if data.get("pair") is not None:
+            return pair_reply(data, text, fail)
         if not is_supported(target) or not is_supported(source, allow_auto=True):
             return fail("err_failed", 400)
         try:

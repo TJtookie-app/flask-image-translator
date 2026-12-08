@@ -468,3 +468,13 @@ html[data-theme=light] .ck-err { color: #b91c1c; }
 .tts-test { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .85rem; display: inline-flex; align-items: center; gap: .4rem; }
 .tts-test:disabled { opacity: .6; }
 .tts-test.hidden, .tts-select.hidden { display: none; }
+
+/* v1.17.25: 会話の自動判定・連続会話のスイッチ */
+.conv-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.conv-sw { min-height: 2.75rem; display: flex; align-items: center; gap: .45rem; padding: 0 .7rem; border-radius: .9rem; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-size: .85rem; font-weight: 700; text-align: start; }
+.conv-sw i { color: var(--accent-text, var(--accent)); flex: 0 0 auto; }
+.conv-sw-t { min-width: 0; line-height: 1.2; }
+.conv-sw-state { margin-inline-start: auto; flex: 0 0 auto; font-size: .75rem; font-weight: 800; padding: .1rem .5rem; border-radius: 9999px; background: var(--line2); color: var(--text2); }
+.conv-sw[aria-checked=true] { border-color: transparent; background: var(--btn-grad, var(--btn)); color: #fff; }
+.conv-sw[aria-checked=true] i { color: #fff; }
+.conv-sw[aria-checked=true] .conv-sw-state { background: rgba(255, 255, 255, .25); color: #fff; }

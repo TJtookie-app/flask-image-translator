@@ -173,10 +173,18 @@ def _fmt_context(context):
     return "\n".join(lines)
 
 
-def translate_text(text, source_lang, target_lang, context=None, glossary=None, formality=None, pronunciation=False):
+def translate_text(text, source_lang, target_lang, context=None, glossary=None, formality=None, pronunciation=False, pair=None):
     """context: [{"speaker": "A", "text": "..."}]（会話の流れ。翻訳対象ではない）
-    glossary: [{"term", "meaning", "kind": "term"|"example"}]（ユーザーの用語集・修正例）"""
-    if source_lang == AUTO:
+    glossary: [{"term", "meaning", "kind": "term"|"example"}]（ユーザーの用語集・修正例）
+    pair: (A, B, prefer) を渡すと、source_lang・target_lang は使わず、2つの言語のどちらで書かれているかを判定して、もう一方へ訳す"""
+    if pair:   # 会話の自動判定（v1.17.25）: pair=(A の言語, B の言語, 判断できないときに仮定する言語)
+        a, b, prefer = pair
+        task = (
+            f"The text between <text> tags is written in either {a} or {b}. Decide which one it is written in and translate it into the other one "
+            f"(into {b} if it is written in {a}, into {a} if it is written in {b}). Set detected_language to exactly \"{a}\" or \"{b}\", the language the text is written in. "
+            f"If you cannot tell (for example it is garbled or too short), assume it is {prefer}."
+        )
+    elif source_lang == AUTO:
         task = f"Detect the language of the text between <text> tags and translate it into {target_lang}."
     else:
         task = f"Translate the text between <text> tags from {source_lang} to {target_lang}."
