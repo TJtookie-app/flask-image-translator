@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.evaluate("switchTab('voice')"); pg.wait_for_timeout(100)
     check("mic: no ripple while idle", css(pg, "#start-record-btn", "animationName") in ("none",))
     pg.evaluate("document.getElementById('mic-icon').className = 'fa-solid fa-square text-red-400 animate-pulse'")
-    check("mic: ripple while recording", css(pg, "#start-record-btn", "animationName") == "lk-ring")
+    check("mic: ripple (and breathing) while recording", "lk-ring" in css(pg, "#start-record-btn", "animationName"))   # v1.17.20: 呼吸も足した
     # カメラ: 四隅の枠
     pg.evaluate("document.getElementById('cam-full').classList.remove('hidden')"); pg.wait_for_timeout(100)
     fr = pg.evaluate("(()=>{const f=document.querySelector('.cam-frame').getBoundingClientRect();const s=document.querySelector('#camera-capture-btn').getBoundingClientRect();const h=document.querySelector('#cam-hint').getBoundingClientRect();return [f.left,f.top,f.right,f.bottom,s.top,h.top,innerWidth]})()")

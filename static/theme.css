@@ -165,6 +165,18 @@ html[data-theme=light] [class~="hover:from-indigo-500"]:hover, html[data-theme=l
 .tx-form button[type=submit], .rc-btn { position: relative; overflow: hidden; }
 .tl-rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: tl-rip .55s ease-out forwards; }
 @keyframes tl-rip { to { transform: scale(1); opacity: 0; } }
+/* ---- v1.17.20 録音中・読み上げ中・一覧の動き ---- */
+@keyframes tl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes tl-wave { 0%, 100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.28); opacity: 1; } }
+.is-speaking > .fa-volume-high { display: inline-block; color: var(--accent-text, var(--accent)); animation: tl-wave .9s ease-in-out infinite; }
+@keyframes tl-item { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tl-fold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+[data-stg] > * { animation: tl-item .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+[data-stg] > :nth-child(2) { animation-delay: .03s; } [data-stg] > :nth-child(3) { animation-delay: .06s; }
+[data-stg] > :nth-child(4) { animation-delay: .09s; } [data-stg] > :nth-child(5) { animation-delay: .12s; }
+[data-stg] > :nth-child(6) { animation-delay: .15s; } [data-stg] > :nth-child(7) { animation-delay: .18s; }
+[data-stg] > :nth-child(8) { animation-delay: .21s; } [data-stg] > :nth-child(n+9) { animation-delay: .24s; }
+.money-fold[open] > .money-fold-body, .set-group[open] > :not(summary) { animation: tl-fold .28s ease-out; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

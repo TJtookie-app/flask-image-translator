@@ -21,7 +21,7 @@ html[data-theme=light] body .rc-box .rc-tag { background: rgba(255, 255, 255, .5
 @keyframes lk-ring { 0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, .55); } 100% { box-shadow: 0 0 0 22px rgba(248, 113, 113, 0); } }
 .rc-btn .fa-check { display: inline-block; animation: lk-pop .32s ease-out; }
 .fav-btn .fa-solid.fa-star { display: inline-block; animation: lk-star .4s ease-out; }
-#start-record-btn:has(#mic-icon.animate-pulse) { animation: lk-ring 1.4s ease-out infinite; }
+#start-record-btn:has(#mic-icon.animate-pulse), #conv-mic:has(.animate-pulse) { animation: lk-ring 1.4s ease-out infinite, tl-breathe 2.2s ease-in-out infinite; }   /* v1.17.20: 録音中は、波紋＋ゆっくり呼吸 */
 /* カメラ: 撮る範囲の目安（四隅の枠。画面の操作は邪魔しない） */
 .cam-frame { position: absolute; top: 5.2rem; bottom: 11rem; left: 1.4rem; right: 1.4rem; pointer-events: none; }
 .cam-frame i { position: absolute; width: 1.8rem; height: 1.8rem; border: 0 solid rgba(255, 255, 255, .85); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
@@ -30,7 +30,7 @@ html[data-theme=light] body .rc-box .rc-tag { background: rgba(255, 255, 255, .5
 .cam-frame i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: .9rem; }
 .cam-frame i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: .9rem; }
 @media (prefers-reduced-motion: reduce) {
-    .rc-btn .fa-check, .fav-btn .fa-solid.fa-star, #start-record-btn:has(#mic-icon.animate-pulse) { animation: none !important; }
+    .rc-btn .fa-check, .fav-btn .fa-solid.fa-star, #start-record-btn:has(#mic-icon.animate-pulse), #conv-mic:has(.animate-pulse) { animation: none !important; }
 }
 
 /* ---- v1.17.11 ガラス風: 画面の大きな枠を半透明にして、背景の青紫の光がうっすら透けるように（高コントラストのときは、そのまま不透明） ---- */
