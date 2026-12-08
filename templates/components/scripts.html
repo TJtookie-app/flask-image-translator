@@ -7,6 +7,9 @@
     const SOURCE_CODE = {{ source_code|tojson }};
     const INITIAL_TAB = {{ active_mode|tojson }};
     const RESULT = {{ result_entry|tojson }};
+    const SWAPPED = {{ swapped|tojson }};
+    const SOURCE_LANG = {{ source_lang_name|tojson }};
+    const AUTO_NAME = {{ auto_name|tojson }};
     const OVERLAY_BLOCKS = {{ overlay_blocks|tojson }};
     const LANGS = {{ lang_list|tojson }};
     const UI_LANG = {{ ui_lang|tojson }};
@@ -66,6 +69,8 @@
 <script src="{{ url_for('static', filename='js/offline_first.js', v=asset_v) }}"></script>
 <script src="{{ url_for('static', filename='js/net_status.js', v=asset_v) }}"></script>
 <script src="{{ url_for('static', filename='js/input_aids.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='js/suggest.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='js/swap_result.js', v=asset_v) }}"></script>
 <script src="{{ url_for('static', filename='js/welcome.js', v=asset_v) }}"></script>
 <script src="{{ url_for('static', filename='js/settings_fold.js', v=asset_v) }}"></script>
 <script src="{{ url_for('static', filename='js/pwa.js', v=asset_v) }}"></script>

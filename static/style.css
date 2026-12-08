@@ -404,3 +404,19 @@ html[data-theme=light] .ia-msg { color: var(--text); }
 .set-group[open] > .set-sum .set-chev { transform: rotate(90deg); }
 .set-group > :not(summary) { margin-top: .75rem; }
 @media (prefers-reduced-motion: reduce) { .set-chev { transition: none; } }
+
+/* v1.17.19: 入力中の候補・入れ替えの動き */
+.sg-box { margin: .35rem 0 0; display: grid; gap: .25rem; }
+.sg-row { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 2.75rem; padding: .45rem .7rem; text-align: start; border-radius: .85rem;
+    background: var(--card2); border: 1px solid var(--line); color: var(--text); animation: tl-pop .14s ease-out; }
+.sg-row:active, .sg-row:hover { background: var(--line); }
+.sg-ic { flex: 0 0 auto; color: var(--accent-text, var(--accent)); font-size: .8rem; opacity: .85; }
+.sg-body { flex: 1 1 auto; min-width: 0; display: grid; }
+.sg-text { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-sub { font-size: .8rem; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-arrow { flex: 0 0 auto; color: var(--text2); font-size: 1.1rem; line-height: 1; }
+@keyframes tl-swap-up { from { opacity: .25; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes tl-swap-down { from { opacity: .25; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+textarea.swap-in-up { animation: tl-swap-up .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+.rc-box.swap-in-down:not(.hidden) { animation: tl-swap-down .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .sg-row, textarea.swap-in-up, .rc-box.swap-in-down { animation: none !important; } }

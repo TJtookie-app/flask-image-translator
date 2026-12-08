@@ -153,6 +153,24 @@ def register(app):
             remember_recent(selected)
         return redirect(url_for("index"))
 
+    @app.route("/swap-result", methods=["POST"])
+    def swap_result():
+        """結果が出ているとき、入力と結果を通信なしで入れ替える（v1.17.19）。言語も入れ替わる。
+        合わないとき（結果のあとに言語を変えた、など）は、従来の言語の入れ替えだけにする"""
+        source, target = get_langs()
+        src = (request.form.get("src") or "").strip()
+        out = (request.form.get("out") or "").strip()
+        src_lang = normalize_language_name(request.form.get("src_lang")) or ""
+        ok = (src and out and len(src) <= MAX_TEXT_LEN and len(out) <= MAX_TEXT_LEN
+              and is_supported(src_lang) and src_lang != target
+              and request.form.get("tgt") == target and source in (AUTO, src_lang))
+        if not ok:
+            return swap_language()
+        session["source_lang"], session["target_lang"] = target, src_lang
+        entry = {"mode": "text", "src": out, "out": src, "srcLang": target, "tgt": src_lang,
+                 "tcode": get_lang_code(src_lang), "pron": "", "swapped": True}
+        return render_main(active_mode="text", input_text=out, translated_text=src, result_entry=entry, swapped=True)
+
     @app.route("/swap-language", methods=["POST"])
     def swap_language():
         source, target = get_langs()

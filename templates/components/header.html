@@ -30,7 +30,7 @@
             <a href="{{ url_for('select_language', type='source') }}" class="block w-full bg-slate-800/80 hover:bg-slate-700 text-white px-3 py-2.5 rounded-xl border border-slate-700 transition text-center font-medium shadow-sm text-sm truncate">{{ source_display }}</a>
         </div>
 
-        <form id="swap-lang-container" action="{{ url_for('swap_language') }}" method="POST" class="flex-shrink-0">
+        <form id="swap-lang-container" action="{{ url_for('swap_language') }}" data-instant="{{ url_for('swap_result') }}" method="POST" class="flex-shrink-0">
             <button type="submit" aria-label="swap" class="w-11 h-11 flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 rounded-full border border-slate-700 transition shadow-sm">
                 <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
             </button>
