@@ -5,7 +5,7 @@ from gemini_errors import TranslationError
 from json_reply import _loads_object
 from languages import AUTO
 from prompts import (
-    DICT_SYSTEM, EXPLAIN_SYSTEM, REPLY_SYSTEM, SUMMARY_SYSTEM, TONE_SYSTEM,
+    CHECK_SYSTEM, DICT_SYSTEM, EXPLAIN_SYSTEM, REPLY_SYSTEM, SUMMARY_SYSTEM, TONE_SYSTEM,
     dict_prompt, explain_prompt, reply_prompt,
 )
 
@@ -95,6 +95,29 @@ def tone_translations(text, translation, source_lang, target_lang):
         if v:
             out[k] = v
     return out
+
+
+def check_text(text, notes_lang):
+    """入力した文の誤字・文法・不自然な言い回しを、同じ言語のまま最小限に直す。{"corrected": 直した文, "notes": [直した点（notes_lang で短く）]}
+    翻訳はしない。直すところが無ければ corrected は原文と同じ、notes は空。意味や情報は変えず、改行はそのまま"""
+    prompt = (
+        "Proofread the text between <text> tags. Keep it in its own language (do not translate it). "
+        "Fix only spelling mistakes, typos, grammar errors, wrong or missing particles/articles, missing punctuation and clearly unnatural phrasing, "
+        "with the smallest possible edits. Keep the meaning, tone, names, numbers and line breaks exactly; do not add or remove information, "
+        "and do not rewrite text that is already fine. If nothing needs fixing, return the text unchanged with an empty notes list. "
+        f"In notes, list up to 5 short items (each under 80 characters) saying what was fixed, written in {notes_lang}.\n"
+        "<text>\n" + text + "\n</text>"
+    )
+    data = _loads_object(T._call([prompt], system=CHECK_SYSTEM))
+    if not isinstance(data, dict):
+        raise TranslationError("err_failed")
+    corrected = str(data.get("corrected") or "").strip()
+    if not corrected or len(corrected) > len(text) * 2 + 80:   # 空・大きく増えた（書き直された）ときは使わない
+        raise TranslationError("err_failed")
+    notes = [str(n).strip() for n in (data.get("notes") or []) if str(n).strip()][:5] if isinstance(data.get("notes"), list) else []
+    if corrected == text.strip():
+        notes = []
+    return {"corrected": corrected, "notes": notes}
 
 
 def summarize_text(text, summary_lang):

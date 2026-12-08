@@ -391,5 +391,5 @@ def translate_pdf_pages(data, target_lang, start, end, formality=None):
 
 # 補助の呼び出し（解説・口調・要約・返信・辞書）は assist.py。ここから再公開する（循環を避けるため、最後に読み込む）
 from assist import (  # noqa: E402,F401
-    REPLY_COUNT, TONES, dictionary_notes, explain_text, reply_suggestions, summarize_text, tone_translations,
+    REPLY_COUNT, TONES, check_text, dictionary_notes, explain_text, reply_suggestions, summarize_text, tone_translations,
 )

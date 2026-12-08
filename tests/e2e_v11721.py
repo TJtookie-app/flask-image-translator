@@ -65,7 +65,8 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
     pg.fill("textarea[name=direct_text]", "こんにちは")
     pg.click("#tab-text button[type=submit]"); pg.wait_for_selector("#tab-text .rc-box:not(#local-result)", state="attached", timeout=10000); pg.wait_for_timeout(900)
-    pg.click("#tab-text .rc-more", force=True); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('#tab-text .rc-more').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)   # 下のタブバーの裏に隠れないよう、中央に出してから押す
+    pg.click("#tab-text .rc-more"); pg.wait_for_timeout(200)
     pg.click("text=口調を変える"); pg.wait_for_selector("#tones-text .tone-chip", timeout=8000)
     labels = pg.evaluate("[...document.querySelectorAll('#tones-text .tone-chip')].map(b => b.innerText.split('\\n')[0])")
     check(f"four tone chips incl. slang {labels}", len(labels) == 4 and "スラング" in labels, labels)

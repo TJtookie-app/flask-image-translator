@@ -35,6 +35,29 @@ def register(app):
         track("tone")
         return jsonify(tones=tones)
 
+    @app.route("/api/check-text", methods=["POST"])
+    def api_check_text():
+        """「文章チェック」: 入力した文の誤字・不自然な言い回しを、同じ言語のまま直した案を返す（翻訳はしない。押したときだけ呼ばれる）"""
+        ui = get_ui()
+        data = request.get_json(silent=True) or {}
+        text = str(data.get("text") or "").strip()
+
+        def fail(key, status=None):
+            track("check", key) if key not in ("err_empty", "err_too_long") else None
+            return api_error(ui, key, status)
+
+        if len(text) < 2:
+            return fail("err_empty", 400)
+        if len(text) > MAX_TEXT_LEN:
+            return fail("err_too_long", 400)
+        try:
+            guard()
+            result = translator.check_text(text, get_ui_lang() or "English")
+        except TranslationError as e:
+            return fail(e.key)
+        track("check")
+        return jsonify(corrected=result["corrected"], notes=result["notes"], changed=result["corrected"] != text)
+
     @app.route("/api/summarize", methods=["POST"])
     def api_summarize():
         """長文の「要約」: 原文を、いまの画面の言語で要約する（ボタンを押したときだけ呼ばれる）"""

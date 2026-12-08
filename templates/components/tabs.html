@@ -16,6 +16,9 @@
                 <button type="button" class="ia-btn hidden" id="ia-clear" title="{{ ui.ia_clear }}"><i class="fa-solid fa-xmark"></i><span>{{ ui.ia_clear }}</span></button>
             </span>
         </div>
+        <!-- 文章チェック（v1.17.23）: 誤字・不自然な言い回しを同じ言語のまま直す案を出す。static/js/text_check.js -->
+        <button type="button" id="ck-open" class="ck-open hidden"><i class="fa-solid fa-spell-check"></i><span>{{ ui.ck_btn }}</span></button>
+        <div id="ck-box" class="ck-box hidden" role="region" aria-label="{{ ui.ck_title }}" aria-live="polite"></div>
         <div id="sg-box" class="sg-box hidden" role="listbox" aria-label="{{ ui.sg_label }}"></div>
         <p id="ia-msg" class="ia-msg hidden" role="status"></p>
         <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
