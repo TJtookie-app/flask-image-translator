@@ -21,6 +21,8 @@
         <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
             <i class="fa-solid fa-paper-plane"></i> <span class="btn-label">{{ ui.btn_text_translate }}</span>
         </button>
+        <!-- クイック翻訳（v1.17.21）: 貼り付け → 翻訳 → コピーが1つの画面で済む。static/js/quick.js -->
+        <button type="button" id="qt-open" class="qt-open"><i class="fa-solid fa-bolt"></i><span>{{ ui.qt_btn }}</span><small>{{ ui.qt_btn_sub }}</small></button>
     </form>
     {{ result_box('text') }}
     <!-- 圏外のときの翻訳（v1.10.0）: 翻訳メモリー、なければ端末内の AI。static/js/offline_text.js が出す -->

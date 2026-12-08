@@ -159,7 +159,7 @@ async function showTones(mode, btn) {
         label.className = 'text-xs font-semibold text-slate-400';
         label.textContent = UI.tone_label;
         box.replaceChildren(label);
-        [['formal', UI.formality_formal], ['neutral', UI.tone_neutral], ['casual', UI.formality_casual]].forEach(([k, name]) => {
+        [['formal', UI.formality_formal], ['neutral', UI.tone_neutral], ['casual', UI.formality_casual], ['slang', UI.tone_slang]].forEach(([k, name]) => {
             const text = data.tones[k];
             if (!text) return;
             const b = document.createElement('button');

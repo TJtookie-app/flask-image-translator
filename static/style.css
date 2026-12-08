@@ -420,3 +420,26 @@ html[data-theme=light] .ia-msg { color: var(--text); }
 textarea.swap-in-up { animation: tl-swap-up .45s cubic-bezier(.2, .8, .2, 1) backwards; }
 .rc-box.swap-in-down:not(.hidden) { animation: tl-swap-down .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 @media (prefers-reduced-motion: reduce) { .sg-row, textarea.swap-in-up, .rc-box.swap-in-down { animation: none !important; } }
+
+/* v1.17.21: 言語名の前の国旗（絵文字。国旗のない言語は出さない） */
+.fl { flex: 0 0 auto; font-size: 1.3rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+
+/* v1.17.21: クイック翻訳 */
+.qt-open { width: 100%; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; padding: .5rem .8rem; border-radius: 1rem; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-size: .9rem; font-weight: 700; }
+.qt-open i { color: var(--accent-text, var(--accent)); }
+.qt-open small { font-size: .78rem; font-weight: 500; color: var(--text2); }
+.qt-box { gap: .7rem; }
+.qt-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.qt-x { width: 2.75rem; height: 2.75rem; border-radius: 9999px; color: var(--text2); font-size: 1.1rem; }
+.qt-langs { margin: 0; text-align: center; font-size: .8rem; color: var(--text2); }
+.qt-paste, .qt-run { min-height: 3rem; border-radius: 1rem; font-weight: 800; font-size: .95rem; color: #fff; background: var(--btn-grad, var(--btn)); }
+.qt-in { width: 100%; padding: .7rem .8rem; border-radius: 1rem; background: var(--card2); color: var(--text); border: 1px solid var(--line2); font-size: .95rem; resize: vertical; }
+.qt-msg { margin: 0; min-height: 1.1rem; font-size: .8rem; color: var(--text2); }
+.qt-msg.qt-bad { color: #fca5a5; }
+html[data-theme=light] .qt-msg.qt-bad { color: #b91c1c; }
+.qt-outbox { display: flex; flex-direction: column; gap: .6rem; padding: .8rem; border-radius: 1rem; background: var(--accent-soft); border: 1px solid var(--line2); animation: tl-pop .18s ease-out; }
+.qt-out { font-size: 1.15rem; font-weight: 600; line-height: 1.5; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.qt-copy { min-height: 2.75rem; border-radius: .9rem; font-weight: 700; background: var(--card2); color: var(--text); border: 1px solid var(--line2); }
+.qt-sc { font-size: .8rem; color: var(--text2); }
+.qt-sc summary { min-height: 2.5rem; display: flex; align-items: center; cursor: pointer; }
+.qt-steps { margin: .2rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .35rem; line-height: 1.45; list-style: decimal; }

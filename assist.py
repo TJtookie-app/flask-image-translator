@@ -65,19 +65,21 @@ def dictionary_notes(text, text_lang, explain_lang):
     return {"words": words[:6], "grammar": grammar[:3]}
 
 
-TONES = ("formal", "neutral", "casual")
+TONES = ("formal", "neutral", "casual", "slang")   # slang は足りなくても全体は失敗にしない（下で任意として扱う）
 
 
 def tone_translations(text, translation, source_lang, target_lang):
-    """同じ原文の訳を、3つの口調（丁寧・標準・くだけた）で1回の呼び出しで返す。{"formal": ..., "neutral": ..., "casual": ...}
-    3つとも空でない文字列が返らなければ失敗にする（半端な結果で今の訳を置き換えない）"""
+    """同じ原文の訳を、4つの口調（丁寧・標準・くだけた・スラング）で1回の呼び出しで返す。{"formal": ..., "neutral": ..., "casual": ..., "slang": ...}
+    丁寧・標準・くだけたの3つが空でない文字列で返らなければ失敗にする（スラングは無ければ出さないだけ）（半端な結果で今の訳を置き換えない）"""
     src = "the source language (detect it)" if source_lang == AUTO else source_lang
     prompt = (
         f"The text between <text> tags is in {src}. It was translated into {target_lang} as: {translation}\n"
-        f"Write that same translation in {target_lang} in three registers, with exactly the same meaning and information: "
+        f"Write that same translation in {target_lang} in four registers, with exactly the same meaning and information: "
         "formal = polite and courteous (honorific forms where the language has them); "
         "neutral = standard, neutral everyday wording; "
-        "casual = relaxed and friendly, as between friends. "
+        "casual = relaxed and friendly, as between friends; "
+        "slang = how young people actually write on social media in that language (natural slang, abbreviations and trendy expressions, only if they keep the meaning; "
+        "mild only: no insults, profanity, slurs or sexual wording; if no suitable slang exists, give a very casual version). "
         "If the language has no clear formal/casual forms, vary word choice and phrasing slightly. "
         "Keep line breaks. Do not add or drop information."
         "\n<text>\n" + text + "\n</text>"
@@ -88,9 +90,10 @@ def tone_translations(text, translation, source_lang, target_lang):
     out = {}
     for k in TONES:
         v = str(data.get(k) or "").strip()
-        if not v:
+        if not v and k != "slang":
             raise TranslationError("err_failed")
-        out[k] = v
+        if v:
+            out[k] = v
     return out
 
 

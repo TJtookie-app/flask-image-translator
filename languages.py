@@ -48,7 +48,17 @@ _RAW = [
     ("Catalan", "ca-ES", "Català", False),
     ("Swahili", "sw-KE", "Kiswahili", False),
 ]
-LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl} for n, c, nat, rtl in _RAW]
+# 国旗（絵文字）。国旗のない言語（カタルーニャ語など）は入れない。言語と国は 1 対 1 ではないので、使う人が多い国を選んでいる
+FLAGS = {
+    "Japanese": "🇯🇵", "English": "🇺🇸", "Chinese (Simplified)": "🇨🇳", "Chinese (Traditional)": "🇹🇼", "Korean": "🇰🇷",
+    "Spanish": "🇪🇸", "French": "🇫🇷", "German": "🇩🇪", "Italian": "🇮🇹", "Portuguese": "🇧🇷", "Russian": "🇷🇺",
+    "Arabic": "🇸🇦", "Hindi": "🇮🇳", "Bengali": "🇧🇩", "Tamil": "🇮🇳", "Urdu": "🇵🇰", "Persian": "🇮🇷", "Hebrew": "🇮🇱",
+    "Turkish": "🇹🇷", "Indonesian": "🇮🇩", "Malay": "🇲🇾", "Filipino": "🇵🇭", "Thai": "🇹🇭", "Vietnamese": "🇻🇳",
+    "Dutch": "🇳🇱", "Polish": "🇵🇱", "Ukrainian": "🇺🇦", "Czech": "🇨🇿", "Slovak": "🇸🇰", "Hungarian": "🇭🇺",
+    "Romanian": "🇷🇴", "Bulgarian": "🇧🇬", "Greek": "🇬🇷", "Croatian": "🇭🇷", "Serbian": "🇷🇸", "Swedish": "🇸🇪",
+    "Norwegian": "🇳🇴", "Danish": "🇩🇰", "Finnish": "🇫🇮", "Swahili": "🇰🇪",
+}
+LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl, "flag": FLAGS.get(n, "")} for n, c, nat, rtl in _RAW]
 
 SUPPORTED_LANGUAGES = [l["name"] for l in LANGUAGES]
 _BY_NAME = {l["name"]: l for l in LANGUAGES}
