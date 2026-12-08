@@ -461,3 +461,10 @@ html[data-theme=light] .ck-err { color: #b91c1c; }
 .ck-row { display: flex; flex-wrap: wrap; gap: .45rem; }
 .ck-btn { min-height: 2.75rem; padding: 0 .9rem; border-radius: .85rem; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-size: .88rem; font-weight: 700; }
 .ck-btn.ck-main { flex: 1 1 100%; color: #fff; border-color: transparent; background: var(--btn-grad, var(--btn)); }
+
+/* v1.17.24: 読み上げの声 */
+.tts-row { display: flex; gap: .4rem; align-items: stretch; }
+.tts-select { flex: 1 1 auto; font-size: .85rem; }
+.tts-test { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .85rem; display: inline-flex; align-items: center; gap: .4rem; }
+.tts-test:disabled { opacity: .6; }
+.tts-test.hidden, .tts-select.hidden { display: none; }

@@ -189,6 +189,23 @@
                 </div>
             </div>
             <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-200"><input type="checkbox" id="set-pron" class="accent-indigo-500"> {{ ui.set_pron }}</label>
+            <!-- 読み上げの速さ・声（v1.17.24）: 端末の読み上げ機能を使う（通信なし）。static/js/tts_settings.js -->
+            <div id="tts-settings" class="space-y-1.5">
+                <p class="text-xs font-semibold text-slate-300">{{ ui.set_tts_rate }}</p>
+                <div class="grid grid-cols-3 gap-1.5" data-setting="rate">
+                    <button type="button" data-v="slow" class="set-opt">{{ ui.tts_slow }}</button>
+                    <button type="button" data-v="normal" class="set-opt">{{ ui.tts_normal }}</button>
+                    <button type="button" data-v="fast" class="set-opt">{{ ui.tts_fast }}</button>
+                </div>
+                <div id="tts-voice-box" class="space-y-1.5">
+                    <p class="text-xs font-semibold text-slate-300" id="tts-voice-label">{{ ui.set_tts_voice }}</p>
+                    <div class="tts-row">
+                        <select id="set-voice" class="money-select tts-select" aria-labelledby="tts-voice-label"></select>
+                        <button type="button" id="tts-test" class="set-opt tts-test"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> <span>{{ ui.tts_test }}</span></button>
+                    </div>
+                    <p id="tts-note" class="text-xs text-slate-400 hidden">{{ ui.tts_none }}</p>
+                </div>
+            </div>
         </details>
 
         <!-- オフライン翻訳は、専用の「オフライン」タブへ（v1.16.1） -->

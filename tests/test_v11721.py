@@ -46,7 +46,7 @@ def test_tones_include_slang_and_tolerate_missing(env):
 
 def test_quick_translate_wiring():
     assert "quick.js" in _read("templates", "components", "scripts.html")
-    assert 'id="qt-open"' in _read("templates", "components", "tabs.html")
+    assert 'id="qt-open"' not in _read("templates", "components", "tabs.html")      # v1.17.24: テキストタブのボタンは消した（入口は /?quick=1 とショートカット）
     js = _read("static", "js", "quick.js")
     assert "quick" in js and "/api/translate-text" in js and len(js.splitlines()) <= 200
     import labels_ja, labels_en

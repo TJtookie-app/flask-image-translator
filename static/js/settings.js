@@ -1,14 +1,17 @@
 // 表示・翻訳の設定（丁寧さ・読み方・文字サイズ・配色）。この端末の localStorage に保存する
 const SKEY = 'tl_settings_v1';
-const SETTING_DEFAULTS = { formality: 'auto', pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
-const SETTING_CHOICES = { formality: ['auto', 'natural', 'literal', 'formal', 'business', 'slang'], fs: ['m', 'l', 'xl'], theme: ['dark', 'light', 'auto'] };
+const SETTING_DEFAULTS = { formality: 'auto', rate: 'normal', voices: {}, pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
+const SETTING_CHOICES = { formality: ['auto', 'natural', 'literal', 'formal', 'business', 'slang'], rate: ['slow', 'normal', 'fast'], fs: ['m', 'l', 'xl'], theme: ['dark', 'light', 'auto'] };
 
 function loadSettings() {
-    const st = Object.assign({}, SETTING_DEFAULTS);
+    const st = Object.assign({}, SETTING_DEFAULTS, { voices: {} });
     try {
         const saved = JSON.parse(localStorage.getItem(SKEY) || '{}') || {};
         Object.keys(SETTING_CHOICES).forEach(k => { if (SETTING_CHOICES[k].indexOf(saved[k]) >= 0) st[k] = saved[k]; });
         if (typeof saved.pron === 'boolean') st.pron = saved.pron;
+        if (saved.voices && typeof saved.voices === 'object') {   // 読み上げの声（言語ごと。v1.17.24）
+            Object.keys(saved.voices).slice(0, 60).forEach(k => { if (typeof saved.voices[k] === 'string' && saved.voices[k].length < 200) st.voices[k] = saved.voices[k]; });
+        }
         if (typeof saved.contrast === 'boolean') st.contrast = saved.contrast;
         if (typeof saved.tm === 'boolean') st.tm = saved.tm;                      // 翻訳メモリーを使う（既定: 使う）
         if (typeof saved.autoModel === 'boolean') st.autoModel = saved.autoModel;   // オフライン翻訳のモデルを、自動でダウンロード（既定: しない）

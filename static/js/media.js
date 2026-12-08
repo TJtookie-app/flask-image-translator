@@ -6,18 +6,32 @@ function unlockTTS() {
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
 }
 
-function speak(text, lang) {
+// 読み上げの速さ（設定の「読み上げ」）。ふつう=1
+const TTS_RATES = { slow: 0.75, normal: 1, fast: 1.3 };
+const ttsNorm = (c) => String(c || '').toLowerCase().replace('_', '-');
+
+// 言語 lang の声を選ぶ: 設定で選んだ声があればそれ、なければその言語の最初の声
+function pickVoice(lang) {
+    const want = ttsNorm(lang), pre = want.split('-')[0];
+    const voices = speechSynthesis.getVoices();
+    try {
+        const saved = (loadSettings().voices || {})[pre];
+        const mine = saved && voices.find(v => v.voiceURI === saved && ttsNorm(v.lang).split('-')[0] === pre);
+        if (mine) return mine;
+    } catch (e) {}
+    return voices.find(v => ttsNorm(v.lang) === want) || voices.find(v => ttsNorm(v.lang).split('-')[0] === pre) || null;
+}
+
+function speak(text, lang, rateKey) {   // rateKey: 設定の保存より先に試し聞きするときの、速さ（'slow' など）
     if (!hasTTS) { alert(UI.err_tts); return; }
     if (!text) return;
     try {  // 読み上げの失敗で翻訳結果の表示が壊れないようにする
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang || 'en-US';
-        const want = u.lang.toLowerCase().replace('_', '-');
-        const voices = speechSynthesis.getVoices();
-        const v = voices.find(v => (v.lang || '').toLowerCase().replace('_', '-') === want)
-               || voices.find(v => (v.lang || '').toLowerCase().split('-')[0] === want.split('-')[0]);
+        const v = pickVoice(u.lang);
         if (v) u.voice = v;
+        try { u.rate = TTS_RATES[rateKey || loadSettings().rate] || 1; } catch (e) {}
         speechSynthesis.speak(u);
     } catch (e) {}
 }

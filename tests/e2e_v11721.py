@@ -46,8 +46,8 @@ with sync_playwright() as p:
     check("flags in the language picker", pg.evaluate("document.querySelectorAll('.fl').length") >= 30)
     # ---- クイック翻訳 ----
     pg.goto(B + "/", wait_until="networkidle"); pg.wait_for_timeout(900)
-    check("quick translate button is in the Text tab", pg.is_visible("#qt-open"))
-    pg.click("#qt-open"); pg.wait_for_timeout(200)
+    check("quick translate button is no longer in the Text tab", pg.query_selector("#qt-open") is None)
+    pg.evaluate("QuickTranslate.open()"); pg.wait_for_timeout(200)
     check("sheet opens", pg.is_visible(".qt-box"))
     pg.click(".qt-paste"); pg.wait_for_selector(".qt-out", state="visible", timeout=8000)
     check("pasted text is translated", pg.inner_text(".qt-out").strip() == "Hello there", pg.inner_text(".qt-out"))
