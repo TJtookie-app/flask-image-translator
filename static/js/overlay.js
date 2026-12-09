@@ -65,6 +65,13 @@ function fitBlock(el) {
     el.style.fontSize = fs + 'px';
     while (fs > 7 && (el.scrollHeight > h + 1 || el.scrollWidth > w + 1)) { fs -= 1; el.style.fontSize = fs + 'px'; }
 }
+// 結果の写真の枠: 横幅いっぱいまで広げ、高さが画面の半分を超えるときは高さで止める（枠は写真にぴったりなので、重ねた訳文の位置は合う）
+function ovSizeStage(mode) {
+    const el = ovEls(mode), img = el.img, avail = el.box ? el.box.clientWidth : 0;
+    if (!img || !img.naturalWidth || !img.naturalHeight || !avail) return;
+    const w = Math.min(avail, window.innerHeight * 0.5 * img.naturalWidth / img.naturalHeight + 2);   // +2 は枠線の分
+    el.stage.style.width = Math.round(w) + 'px';
+}
 function fitLayer(layer) { if (layer) layer.querySelectorAll('.ov-block').forEach(fitBlock); }
 
 // 訳文のブロックを置く（結果の枠と拡大表示で共通）。タップで原文 ⇄ 訳文
@@ -122,12 +129,14 @@ function renderOverlay(blocks, imgUrl, mode) {
     el.box.classList.remove('hidden');
     if (st.imgUrl) {
         el.img.src = st.imgUrl;
-        if (!st.observed) {   // タブが開いたとき・回転したときに合わせ直す
-            st.observed = true;
-            if (window.ResizeObserver) new ResizeObserver(() => fitLayer(el.layer)).observe(el.stage);
-            else window.addEventListener('resize', () => fitLayer(el.layer));
-            el.img.addEventListener('load', () => fitLayer(el.layer));
+        if (!el.stage._ovWatch) {   // タブが開いたとき・回転したとき・写真が読み込めたときに、大きさを合わせ直す（要素ごとに1回だけ）
+            el.stage._ovWatch = true;
+            const refit = () => { ovSizeStage(mode); fitLayer(el.layer); };
+            if (window.ResizeObserver) { const ro = new ResizeObserver(refit); ro.observe(el.box); ro.observe(el.stage); }
+            else window.addEventListener('resize', refit);
+            el.img.addEventListener('load', refit);
         }
+        if (el.img.complete) ovSizeStage(mode);
     }
     ovApply(mode);
     if (st.imgUrl) {   // 写真の色を測れたら、元の文字の色・背景に合わせて描き直す
