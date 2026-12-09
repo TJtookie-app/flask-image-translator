@@ -281,7 +281,8 @@ def translate_image_blocks(image_bytes, mime_type, target_lang, formality=None):
     prompt = (
         f"Find every separate piece of text in this image (signs, menu items, labels, paragraphs). "
         f"For each one give its original text (text), its translation into {target_lang} (translation), "
-        "and its bounding box (box_2d). Group a whole line or paragraph into one block instead of single words. "
+        "and its bounding box (box_2d), plus its look (angle, font, bold, align). "
+        "Group a whole line or paragraph into one block instead of single words. "
         "Skip text that is unreadable. If there is no text, return an empty blocks list."
     )
     if formality in FORMALITY_HINTS:

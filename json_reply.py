@@ -38,6 +38,30 @@ MAX_BLOCKS = 60
 
 
 
+BLOCK_FONTS = ("sans", "serif", "mono", "hand")
+BLOCK_ALIGNS = ("left", "center", "right")
+MAX_ANGLE = 30
+
+
+def _block_style(b):
+    """文字の見た目（傾き・書体・太さ・揃え）。AI の推測なので、変な値は無難な値に戻す"""
+    try:
+        angle = int(round(float(b.get("angle") or 0)))
+    except (TypeError, ValueError):
+        angle = 0
+    if abs(angle) < 3 or abs(angle) > MAX_ANGLE:     # ほぼ水平、または縦書き・極端な傾きは回さない
+        angle = 0
+    font = str(b.get("font") or "").strip().lower()
+    align = str(b.get("align") or "").strip().lower()
+    bold = b.get("bold")
+    return {
+        "angle": angle,
+        "font": font if font in BLOCK_FONTS else "sans",
+        "bold": bold is True or str(bold).strip().lower() == "true",
+        "align": align if align in BLOCK_ALIGNS else "center",
+    }
+
+
 def clean_blocks(raw):
     """Gemini が返した blocks を検査して整える（位置は0-1000の整数、不正なものは捨てる）"""
     out = []
@@ -59,5 +83,5 @@ def clean_blocks(raw):
         x0, x1 = sorted((max(0, min(1000, x0)), max(0, min(1000, x1))))
         if y1 - y0 < 5 or x1 - x0 < 5:
             continue
-        out.append({"text": text, "translation": tr, "box": [y0, x0, y1, x1]})
+        out.append({"text": text, "translation": tr, "box": [y0, x0, y1, x1], **_block_style(b)})
     return out

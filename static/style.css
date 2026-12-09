@@ -58,6 +58,10 @@ html[data-theme=light] .set-opt[aria-pressed=true] { background-color: var(--btn
     background: rgba(13, 20, 36, .84); color: #fff; border-radius: 3px; overflow-wrap: anywhere;
 }
 .ov-block.ov-src { background: rgba(120, 53, 15, .88); }
+/* v1.17.26: 元の文字の色・背景・書体に合わせた訳文（色は写真から測った値） */
+.ov-block.ov-styled { background: var(--ovbg); color: var(--ovfg); border-radius: 2px; line-height: 1.12; }
+.ov-block.ov-styled.ov-src { box-shadow: inset 0 0 0 2px #f59e0b; }
+.ov-block.ov-styled.ov-picked { box-shadow: 0 0 0 2px #8D93F2; }
 .ov-stage { position: relative; }
 .ov-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 

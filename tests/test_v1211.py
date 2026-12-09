@@ -11,7 +11,7 @@ from conftest import ROOT
 
 JS_DIR = os.path.join(ROOT, "static", "js")
 MONEY_PARTS = ["money", "money_start", "money_where", "money_view"]
-OVERLAY_PARTS = ["overlay", "overlay_pick", "overlay_zoom", "overlay_save", "overlay_boot"]
+OVERLAY_PARTS = ["overlay", "overlay_style", "overlay_pick", "overlay_zoom", "overlay_save", "overlay_boot"]
 
 
 def _lines(*parts):

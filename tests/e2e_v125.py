@@ -87,8 +87,9 @@ with sync_playwright() as p:
     check(f"download name {dl.value.suggested_filename}", re.fullmatch(r"tookie-\d{8}-\d{4}\.jpg", dl.value.suggested_filename) is not None)
     out = Image.open(path).convert("RGB")
     check(f"saved image keeps the size {out.size}", out.size == (1200, 800))
-    px = out.getpixel((125, 85))   # 1つ目の訳文ブロック(左上の角)。元画像は白
-    check(f"translation block is painted on the saved image {px}", sum(px) < 200)
+    # 1つ目の訳文ブロック(x 120-720, y 80-200)。元画像は白で、v1.17.26 から背景は元の色（白）に合わせ、文字は元の色に近い濃い色で描く
+    reg = out.crop((120, 80, 720, 200)); darkest = min(sum(c) for c in reg.getdata())
+    check(f"translation text is painted on the saved image (darkest pixel {darkest})", darkest < 300)
     far = out.getpixel((1100, 700))
     check(f"outside the blocks the photo is unchanged {far}", sum(far) > 700)
     # 文字（白）が描かれている

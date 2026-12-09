@@ -1,4 +1,4 @@
-// 画像の重ね翻訳（2/5）: 文字のまとまりをタップで選ぶ。overlay.js の後に読み込む
+// 画像の重ね翻訳（3/6）: 文字のまとまりをタップで選ぶ。overlay.js の後に読み込む
 // 画像の上に、文字のまとまりごとの枠を出す。タップで選ぶ／外す。選んだ部分だけを、下のパネルに出し、「即翻訳」で画像の上でも訳文に置き換える。
 // 選び直しても API は使わない（読み取りのときに、全部の原文と訳文を受け取っている）。
 
@@ -23,7 +23,7 @@ function pickRender(mode) {
             d.setAttribute('role', 'button');
             d.setAttribute('aria-pressed', sel ? 'true' : 'false');
             d.tabIndex = 0;
-            if (replaced) d.textContent = b.translation;
+            if (replaced) { d.textContent = b.translation; ovStyleBlock(d, b); }
             d.title = b.text || '';
             d.addEventListener('click', () => ovToggleSel(mode, i));
             d.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ovToggleSel(mode, i); } });

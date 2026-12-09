@@ -1,4 +1,4 @@
-// 画像の重ね翻訳（4/5）: 画像として保存。overlay.js の後に読み込む
+// 画像の重ね翻訳（5/6）: 画像として保存。overlay.js の後に読み込む
 
 // ---- 画像として保存（元の画像に訳文を重ねて書き出す。スマホは共有シート、PC はダウンロード） ----
 function loadImageEl(url) {
@@ -32,27 +32,38 @@ function wrapLines(ctx, text, maxW) {
 }
 
 function drawBlock(ctx, b, W, H) {
+    const st = b.style;                              // 写真から測った色があれば、元の文字に合わせて描く（なければ今までの暗い帯）
+    const g = st ? ovGeom(b, W, H) : null;
     const [y0, x0, y1, x1] = b.box;
-    const x = x0 / 1000 * W, y = y0 / 1000 * H, w = (x1 - x0) / 1000 * W, h = (y1 - y0) / 1000 * H;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    const w = g ? g.w : (x1 - x0) / 1000 * W, h = g ? g.h : (y1 - y0) / 1000 * H;
+    ctx.save();
+    if (g) { ctx.translate(g.cx, g.cy); ctx.rotate(g.a * Math.PI / 180); } else ctx.translate(x0 / 1000 * W + w / 2, y0 / 1000 * H + h / 2);
+    ctx.fillStyle = st ? st.bg : 'rgba(15, 23, 42, 0.86)';
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 3); else ctx.rect(x, y, w, h);
+    if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, st ? 2 : 3); else ctx.rect(-w / 2, -h / 2, w, h);
     ctx.fill();
     const pad = Math.max(2, Math.min(w, h) * 0.06);
     const maxW = Math.max(4, w - pad * 2), maxH = Math.max(4, h - pad * 2);
-    let fs = Math.min(maxH * 0.9, W * 0.11), lines = [];
+    const family = st ? (OV_FONTS[b.font] || OV_FONTS.sans) : 'system-ui, "Noto Sans CJK JP", "Hiragino Sans", sans-serif';
+    const weight = st && !b.bold ? 400 : 700;
+    const nLines = st ? Math.max(1, String(b.text || '').split('\n').filter(Boolean).length) : 1;
+    let fs = st ? Math.min(maxH / nLines * 0.9, W * 0.2) : Math.min(maxH * 0.9, W * 0.11), lines = [];
     for (; fs >= 8; fs -= 1) {
-        ctx.font = `700 ${fs}px system-ui, "Noto Sans CJK JP", "Hiragino Sans", sans-serif`;
+        ctx.font = `${weight} ${fs}px ${family}`;
         lines = wrapLines(ctx, b.translation, maxW);
         if (lines.length * fs * 1.15 <= maxH) break;
     }
-    ctx.font = `700 ${Math.max(fs, 8)}px system-ui, "Noto Sans CJK JP", "Hiragino Sans", sans-serif`;
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'center';
+    fs = Math.max(fs, 8);
+    ctx.font = `${weight} ${fs}px ${family}`;
+    ctx.fillStyle = st ? st.fg : '#fff';
+    const al = st ? b.align : 'center';
+    ctx.textAlign = al === 'left' || al === 'right' ? al : 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = /[֐-ࣿ]/.test(b.translation) ? 'rtl' : 'ltr';
-    const lh = Math.max(fs, 8) * 1.15, top = y + h / 2 - (lines.length * lh) / 2 + lh / 2;
-    lines.forEach((ln, i) => ctx.fillText(ln, x + w / 2, top + i * lh, maxW));
+    const tx = ctx.textAlign === 'left' ? -w / 2 + pad : ctx.textAlign === 'right' ? w / 2 - pad : 0;
+    const lh = fs * 1.15, top = -(lines.length * lh) / 2 + lh / 2;
+    lines.forEach((ln, i) => ctx.fillText(ln, tx, top + i * lh, maxW));
+    ctx.restore();
 }
 
 async function renderOverlayBlob(blocks, imgUrl) {

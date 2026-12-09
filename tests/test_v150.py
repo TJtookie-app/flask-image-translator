@@ -73,7 +73,7 @@ def test_unit_converter_markup_and_script(env):
         assert needle in js, needle
     assert "fetch(" not in js
     order = re.findall(r"js/([a-z_0-9]+)\.js", _read("templates", "components", "scripts.html"))
-    assert "units" in order and "camera_full" in order and order.index("overlay_pick") == order.index("overlay") + 1
+    assert "units" in order and "camera_full" in order and order.index("overlay_style") == order.index("overlay") + 1 and order.index("overlay_pick") == order.index("overlay_style") + 1
 
 
 def test_new_labels_in_ja_and_en():

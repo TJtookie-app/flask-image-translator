@@ -1,4 +1,4 @@
-// 画像の重ね翻訳（1/5）: 画像の縮小・重ね表示。続きは overlay_pick.js（タップで選ぶ）/ overlay_zoom.js / overlay_save.js / overlay_boot.js
+// 画像の重ね翻訳（1/6）: 画像の縮小・重ね表示。続きは overlay_style.js（色・書体・傾きを元に合わせる）/ overlay_pick.js（タップで選ぶ）/ overlay_zoom.js / overlay_save.js / overlay_boot.js
 // 画像の重ね翻訳（画像・カメラの結果に、訳文を文字の位置へ重ねて表示）
 // 操作: 重ね表示の切り替え / 一覧で見る / 拡大 / 画像として保存。PDF 翻訳は pdf.js
 const IMG_MAX_SIDE = 1600;
@@ -57,9 +57,11 @@ function lastImage(mode) {
 
 // ---- 重ね表示 ----
 function fitBlock(el) {
+    const layer = el.parentElement, b = el._b, styled = !!(b && b.style);
+    if (styled && layer && layer.clientWidth) ovPlace(el, b, layer.clientWidth, layer.clientHeight);   // 傾き・大きさは px で決める
     const h = el.clientHeight, w = el.clientWidth;
     if (!h || !w) return;
-    let fs = Math.min(h * 0.85, 40);
+    let fs = styled ? ovStartSize(el, h) : Math.min(h * 0.85, 40);
     el.style.fontSize = fs + 'px';
     while (fs > 7 && (el.scrollHeight > h + 1 || el.scrollWidth > w + 1)) { fs -= 1; el.style.fontSize = fs + 'px'; }
 }
@@ -76,6 +78,7 @@ function fillLayer(layer, blocks) {
         el.style.cssText = `left:${x0 / 10}%;top:${y0 / 10}%;width:${(x1 - x0) / 10}%;height:${(y1 - y0) / 10}%;`;
         el.textContent = b.translation;
         el.title = b.text || '';
+        ovStyleBlock(el, b);
         let showing = 'tr';
         el.addEventListener('click', () => {
             if (!b.text) return;
@@ -127,6 +130,10 @@ function renderOverlay(blocks, imgUrl, mode) {
         }
     }
     ovApply(mode);
+    if (st.imgUrl) {   // 写真の色を測れたら、元の文字の色・背景に合わせて描き直す
+        const blocks0 = st.blocks;
+        ovAddStyles(st).then(ok => { if (ok && ovState[mode] === st && st.blocks === blocks0) ovApply(mode); });
+    }
 }
 
 function ovAction(p, action) {
