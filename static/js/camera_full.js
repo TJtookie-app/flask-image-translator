@@ -3,6 +3,7 @@ let videoStream = null;
 let camTorchOn = false;
 
 function camStop() {
+    if (typeof Live !== 'undefined') Live.stop();                                   // ライブ表示は、カメラを閉じるとき一緒に止める
     if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
     camTorchOn = false;
     const v = $('camera-video');
@@ -65,6 +66,7 @@ async function camTake(dataUrl) {
         dataUrl = await PhotoOnline.adjustDataUrl(dataUrl);
         if (!dataUrl) return;
     }
+    if (typeof ovClear === 'function') ovClear('camera');                           // 前の写真・結果を残さない
     $('camera_data').value = dataUrl;
     if (typeof storeLastImage === 'function') storeLastImage(dataUrl, 'camera');   // 結果に写真を重ねて見せるため、端末に一時保持
     const pv = $('camera-preview');

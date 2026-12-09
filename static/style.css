@@ -63,6 +63,13 @@ html[data-theme=light] .set-opt[aria-pressed=true] { background-color: var(--btn
 .ov-block.ov-styled.ov-src { box-shadow: inset 0 0 0 2px #f59e0b; }
 .ov-block.ov-styled.ov-picked { box-shadow: 0 0 0 2px #8D93F2; }
 .ov-stage { position: relative; }
+/* v1.17.27: 結果の写真は、画面の半分までの高さに収める（枠は写真にぴったり。重ねた訳文の位置はそのまま合う）。右上の×で片づける */
+.ov-view { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+.ov-view > img { width: auto; max-width: 100%; max-height: 50vh; max-height: 50dvh; }
+.ov-close { position: absolute; top: .4rem; right: .4rem; z-index: 3; width: 2.5rem; height: 2.5rem; border-radius: 9999px; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; background: rgba(0, 0, 0, .62); color: #fff; }
+.ov-close:active { transform: scale(.94); }
+.ov-close.hidden { display: none; }
 .ov-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 
 /* ---- 翻訳結果カード（読み上げ・コピー・「…」メニュー） ---- */
@@ -129,10 +136,10 @@ html[data-theme=light] [class*="placeholder-slate-400"]::placeholder { color: va
 button, a, select, label { touch-action: manipulation; }
 
 /* ---- V12.5: 画像の結果（操作ボタン・拡大表示）とPDFの進捗バー ---- */
-.ov-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ov-tools { display: flex; flex-wrap: nowrap; gap: .35rem; }
 .ov-tool {
-    flex: 1 1 7rem; min-height: 2.75rem; padding: .5rem .75rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-    border-radius: .75rem; font-size: .75rem; font-weight: 600; background: #1A2440; color: #D7DCEA; border: 1px solid #26324F; transition: background .15s;
+    flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: .35rem .2rem; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+    border-radius: .75rem; font-size: .75rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; font-weight: 600; background: #1A2440; color: #D7DCEA; border: 1px solid #26324F; transition: background .15s;
 }
 .ov-tool:hover, .ov-tool:active { background: #26324F; }
 .ov-tool.hidden { display: none; }
@@ -299,6 +306,16 @@ html[data-theme=light] .ov-pick { border-color: var(--btn); }
 .cam-shutter { width: 4.6rem; height: 4.6rem; border-radius: 9999px; border: 4px solid #fff; background: #fff; box-shadow: inset 0 0 0 4px #000; cursor: pointer; padding: 0; }
 .cam-shutter:active { transform: scale(.94); background: #c7d2fe; }
 html.cam-open, html.cam-open body { overflow: hidden; }
+/* v1.17.27: ライブ表示（映像の上に訳文を重ねる。タップは下の映像・ボタンに通す） */
+.live-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.live-inner { position: absolute; transition: transform .12s linear; }
+.live-inner .ov-block { cursor: default; pointer-events: none; }
+.cam-live-btn { font-size: .72rem; font-weight: 800; letter-spacing: .03em; }
+.cam-live .cam-frame, .cam-live #cam-hint { display: none; }
+.cam-live-status { bottom: calc(7.2rem + env(safe-area-inset-bottom, 0px)); font-weight: 600; }
+.cam-live-status.hidden, .cam-live-more.hidden { display: none; }
+.cam-live-more { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(9.6rem + env(safe-area-inset-bottom, 0px)); min-height: 2.75rem; padding: 0 1.4rem;
+    border: 0; border-radius: 9999px; background: var(--btn, #4f46e5); color: #fff; font-weight: 700; cursor: pointer; }
 
 /* ---- v1.5: 単位変換 ---- */
 .unit-cats { display: flex; flex-wrap: wrap; gap: .35rem; }

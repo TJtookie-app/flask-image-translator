@@ -2,13 +2,17 @@
 
 from flask import jsonify, request
 from helpers import (
-    MAX_TEXT_LEN, SUMMARY_MIN_CHARS, api_error, clean_context, clean_glossary,
-    get_ui, get_ui_lang, guard, read_pdf_upload,
+    MAX_TEXT_LEN, SUMMARY_MIN_CHARS, api_error, clean_context, clean_glossary, client_ip,
+    get_langs, get_ui, get_ui_lang, guard, read_camera_data, read_pdf_upload,
     track, translate_cached,
 )
+from limits import limiter
 from languages import AUTO, is_supported, normalize_language_name
 import translator
 from translator import TranslationError
+
+
+LIVE_MAX_BYTES = 600 * 1024   # ライブ表示で送る1コマの大きさの上限（端末側で小さくして送る）
 
 
 def register(app):
@@ -64,6 +68,28 @@ def register(app):
             detected=normalize_language_name(result["detected_language"]) or result["detected_language"],
             pronunciation=result.get("pronunciation") or "",
         )
+
+    @app.route("/api/live-translate", methods=["POST"])
+    def api_live_translate():
+        """ライブ表示（v1.17.27）: カメラの1コマの文字を、位置つきで翻訳して返す（翻訳先は画面で選んでいる言語）。
+        文字が無いときはエラーにせず blocks を空で返す。remaining はこの端末の今日の残り回数"""
+        ui = get_ui()
+        try:
+            data, mime = read_camera_data(request.form.get("camera_data"))
+            if len(data) > LIVE_MAX_BYTES:
+                raise TranslationError("err_image")
+            guard()
+            target = get_langs()[1]
+            result = translator.translate_image_blocks(
+                data, mime, target, formality=translator.clean_formality(request.form.get("formality")))
+            blocks, detected = result["blocks"], result["detected_language"]
+        except TranslationError as e:
+            if e.key != "err_no_text":
+                track("camera", e.key) if e.key != "err_image" else None
+                return api_error(ui, e.key)
+            blocks, detected = [], ""
+        track("camera")
+        return jsonify(blocks=blocks, detected=detected, remaining=limiter.quota(client_ip())["you_remaining"])
 
     @app.route("/api/translate-pdf", methods=["POST"])
     def api_translate_pdf():

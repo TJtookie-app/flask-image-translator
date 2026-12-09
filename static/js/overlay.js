@@ -136,8 +136,40 @@ function renderOverlay(blocks, imgUrl, mode) {
     }
 }
 
+// ---- 片づける: 写真・重ね表示・一覧と、その結果カードを消す（履歴は消えない）。新しい写真を選んだときも同じ ----
+function ovClear(mode) {
+    const el = ovEls(mode);
+    delete ovState[mode];
+    storeLastImage('', mode);
+    if (el.box) el.box.classList.add('hidden');
+    if (el.layer) el.layer.replaceChildren();
+    if (el.list) el.list.replaceChildren();
+    if (el.img) el.img.removeAttribute('src');
+    const card = $('resultText-' + mode), rc = card && card.closest('.rc-box');
+    if (rc) rc.remove();
+}
+
+// ×ボタン: 片づけて、次の写真を選べる状態に戻す
+function ovClose(mode) {
+    ovClear(mode);
+    if (mode === 'image') {
+        const f = document.querySelector('#tab-image input[type=file]');
+        if (f) f.value = '';
+        if ($('img-file-name')) $('img-file-name').textContent = '';
+    } else {
+        $('camera_data').value = '';
+        $('camera-preview').removeAttribute('src');
+        $('camera-preview').classList.add('hidden');
+        $('camera-placeholder').classList.remove('hidden');
+        $('camera-submit-btn').disabled = true;
+        const l = $('camera-open-btn').querySelector('.btn-label');
+        if (l && UI.btn_camera_start) l.textContent = UI.btn_camera_start;
+    }
+}
+
 function ovAction(p, action) {
     const mode = Object.keys(OV_VIEWS).find(m => OV_VIEWS[m].p === p);
+    if (mode && action === 'close') return ovClose(mode);
     const st = mode && ovState[mode];
     if (!st) return;
     if (action === 'toggle') ovToggleOn(mode);

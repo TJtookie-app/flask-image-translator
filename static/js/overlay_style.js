@@ -48,21 +48,26 @@ function ovSampleBlock(px, W, H, box) {
     return { bg: ovRgb(bg), fg: ovRgb(fg) };
 }
 
-// 写真を縮小して全ブロックの色を測る。st.blocks[i].style = { bg, fg }。失敗しても何も起きない（今までの見た目）
+// canvas（縮小した写真・カメラの1コマ）から全ブロックの色を測る。b.style = { bg, fg }。測れたブロックの数を返す
+function ovStylesFromCanvas(blocks, c) {
+    const W = c.width, H = c.height;
+    const px = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    let n = 0;
+    blocks.forEach(b => { const s = ovSampleBlock(px, W, H, b.box); if (s) { b.style = s; n++; } });
+    return n;
+}
+
+// 写真を縮小して全ブロックの色を測る。失敗しても何も起きない（今までの見た目）
 async function ovAddStyles(st) {
     if (!st || !st.imgUrl || !st.blocks || !st.blocks.length) return false;
     try {
         const img = await loadImageEl(st.imgUrl);
         const k = Math.min(1, OV_SAMPLE_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-        const W = Math.max(1, Math.round(img.naturalWidth * k)), H = Math.max(1, Math.round(img.naturalHeight * k));
         const c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        const ctx = c.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, W, H);
-        const px = ctx.getImageData(0, 0, W, H).data;
-        let n = 0;
-        st.blocks.forEach(b => { const s = ovSampleBlock(px, W, H, b.box); if (s) { b.style = s; n++; } });
-        return n > 0;
+        c.width = Math.max(1, Math.round(img.naturalWidth * k));
+        c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
+        return ovStylesFromCanvas(st.blocks, c) > 0;
     } catch (e) { return false; }
 }
 

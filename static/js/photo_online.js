@@ -13,6 +13,7 @@ const PhotoOnline = (function () {
     async function chosen(input) {
         const name = $o('img-file-name'), file = input.files && input.files[0];
         name.textContent = file ? file.name : '';
+        if (file && typeof ovClear === 'function') ovClear('image');   // 前の写真・結果を残さない
         if (!file || !usable() || (typeof isPdf === 'function' && isPdf(file))) return;
         input.value = '';                                         // 選ぶ画面を出している間は、送れない
         let sel = null;
