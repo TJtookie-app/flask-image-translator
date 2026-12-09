@@ -376,7 +376,7 @@ html[data-theme=light] .as-btn { background: var(--card2); color: var(--text2); 
 .net-pill[data-state=waking] .net-dot { background: #fbbf24; animation: net-blink 1.2s ease-in-out infinite; }
 @keyframes net-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .net-pill[data-state=waking] .net-dot { animation: none; } }
-.net-toast { position: fixed; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60; width: min(92vw, 28rem); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; background: var(--card); border: 1px solid var(--accent); color: var(--text); font-size: .85rem; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.net-toast { position: fixed; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; width: min(92vw, 28rem); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; background: var(--card); border: 1px solid var(--accent); color: var(--text); font-size: .85rem; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .net-toast.hidden { display: none; }
 .net-toast-btn { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .9rem; border-radius: .75rem; border: 0; background: var(--btn); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; }
 html[data-theme=light] .net-pill { background: var(--card2); border-color: var(--line); color: var(--text2); }

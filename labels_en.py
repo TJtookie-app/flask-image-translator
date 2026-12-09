@@ -519,6 +519,8 @@ LABELS = {
     'net_desc_offline': 'No internet connection. Use the offline screen for on-device translation and history.',
     'net_desc_waking': 'The server is waking up. This can take about a minute.',
     'net_moving': 'You are offline. Moving to the offline screen in {n}s.',
+    'net_manual': 'You seem to be offline. It will not move on its own while you are working.',
+    'net_go_offline': 'Open offline screen',
     'net_cancel': 'Cancel',
     'net_no_page': 'You are offline, and the offline screen is not saved yet (open it once while online).',
     'net_back_toast': 'You are back online',
