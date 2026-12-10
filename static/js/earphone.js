@@ -117,6 +117,7 @@ const Ear = (function () {
             rec = null;
             if (!on) return;
             if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(failed)) { stop(UI.ear_blocked); return; }
+            if (failed === 'language-not-supported') { stop(UI.voice_lang_unsupported); return; }
             const t = text.trim();
             if (!t) { if (++silent >= EAR_MAX_SILENT) stop(UI.ear_silent); else later(); return; }
             silent = 0;

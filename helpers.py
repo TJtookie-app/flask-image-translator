@@ -177,7 +177,7 @@ def render_main(status=200, **ctx):
         auto_name=AUTO,
         same_lang=(source_lang == target_lang),
         phrase_langs=available_languages(),
-        lang_list=[{"name": l["name"], "code": l["code"], "native": l["native"]} for l in LANGUAGES],
+        lang_list=[{"name": l["name"], "code": l["code"], "native": l["native"], "region": l["region"]} for l in LANGUAGES],
     )
     base.update(ctx)
     return render_template("index.html", **base), status

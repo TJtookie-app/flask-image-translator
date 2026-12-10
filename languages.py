@@ -1,5 +1,4 @@
-# 対応言語リスト（name はフォーム値・Geminiへの指示に使う英語名、code は音声認識用 BCP-47）
-# 言語を増やすときは LANGUAGES に1行足すだけでOK
+# 対応言語リスト。言語を増やすときは _RAW に1行足し、language_meta.py の FLAGS・REGIONS にも足す
 import re
 
 AUTO = "Auto"  # 翻訳元の自動判定（翻訳元にだけ指定できる）
@@ -46,19 +45,38 @@ _RAW = [
     ("Danish", "da-DK", "Dansk", False),
     ("Finnish", "fi-FI", "Suomi", False),
     ("Catalan", "ca-ES", "Català", False),
-    ("Swahili", "sw-KE", "Kiswahili", False),
+    ("Swahili", "sw-KE", "Kiswahili", False),   # ここから下は v1.17.31 の19言語（世界の使用者数の上位60の残り）
+    ("Marathi", "mr-IN", "मराठी", False),
+    ("Telugu", "te-IN", "తెలుగు", False),
+    ("Hausa", "ha-NG", "Hausa", False),
+    ("Punjabi", "pa-IN", "ਪੰਜਾਬੀ", False),
+    ("Javanese", "jv-ID", "Basa Jawa", False),
+    ("Gujarati", "gu-IN", "ગુજરાતી", False),
+    ("Amharic", "am-ET", "አማርኛ", False),
+    ("Kannada", "kn-IN", "ಕನ್ನಡ", False),
+    ("Burmese", "my-MM", "မြန်မာ", False),
+    ("Yoruba", "yo-NG", "Yorùbá", False),
+    ("Odia", "or-IN", "ଓଡ଼ିଆ", False),
+    ("Malayalam", "ml-IN", "മലയാളം", False),
+    ("Sundanese", "su-ID", "Basa Sunda", False),
+    ("Zulu", "zu-ZA", "isiZulu", False),
+    ("Igbo", "ig-NG", "Igbo", False),
+    ("Uzbek", "uz-UZ", "Oʻzbekcha", False),
+    ("Sindhi", "sd-PK", "سنڌي", True),
+    ("Nepali", "ne-NP", "नेपाली", False),
+    ("Pashto", "ps-AF", "پښتو", True),
 ]
-# 国旗（絵文字）。国旗のない言語（カタルーニャ語など）は入れない。言語と国は 1 対 1 ではないので、使う人が多い国を選んでいる
-FLAGS = {
-    "Japanese": "🇯🇵", "English": "🇺🇸", "Chinese (Simplified)": "🇨🇳", "Chinese (Traditional)": "🇹🇼", "Korean": "🇰🇷",
-    "Spanish": "🇪🇸", "French": "🇫🇷", "German": "🇩🇪", "Italian": "🇮🇹", "Portuguese": "🇧🇷", "Russian": "🇷🇺",
-    "Arabic": "🇸🇦", "Hindi": "🇮🇳", "Bengali": "🇧🇩", "Tamil": "🇮🇳", "Urdu": "🇵🇰", "Persian": "🇮🇷", "Hebrew": "🇮🇱",
-    "Turkish": "🇹🇷", "Indonesian": "🇮🇩", "Malay": "🇲🇾", "Filipino": "🇵🇭", "Thai": "🇹🇭", "Vietnamese": "🇻🇳",
-    "Dutch": "🇳🇱", "Polish": "🇵🇱", "Ukrainian": "🇺🇦", "Czech": "🇨🇿", "Slovak": "🇸🇰", "Hungarian": "🇭🇺",
-    "Romanian": "🇷🇴", "Bulgarian": "🇧🇬", "Greek": "🇬🇷", "Croatian": "🇭🇷", "Serbian": "🇷🇸", "Swedish": "🇸🇪",
-    "Norwegian": "🇳🇴", "Danish": "🇩🇰", "Finnish": "🇫🇮", "Swahili": "🇰🇪",
-}
-LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl, "flag": FLAGS.get(n, "")} for n, c, nat, rtl in _RAW]
+# 国旗・地域・3文字コードは language_meta.py（200行以内に保つため）
+from language_meta import FLAGS, REGIONS, REGION_NAMES_EN, REGION_OF as _REGION_OF, EXTRA_CODES   # noqa: F401
+LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl, "flag": FLAGS.get(n, ""), "region": _REGION_OF.get(n, "other")} for n, c, nat, rtl in _RAW]
+
+
+def language_groups(languages=None):
+    """言語選択の地域ごとのグループ: [(地域キー, [言語, …]), …]（LANGUAGES の並びを保つ。空の地域は出さない。区分に無い言語は最後の other）"""
+    languages = LANGUAGES if languages is None else languages
+    keys = [k for k, _ in REGIONS] + ["other"]
+    out = [(k, [l for l in languages if l["region"] == k]) for k in keys]
+    return [(k, ls) for k, ls in out if ls]
 
 SUPPORTED_LANGUAGES = [l["name"] for l in LANGUAGES]
 _BY_NAME = {l["name"]: l for l in LANGUAGES}
@@ -85,6 +103,7 @@ _BY_CODE.update({
     "swe": "Swedish", "nob": "Norwegian", "nor": "Norwegian", "dan": "Danish", "fin": "Finnish", "cat": "Catalan",
     "swa": "Swahili",
 })
+_BY_CODE.update(EXTRA_CODES)
 _BY_NATIVE = {l["native"].lower(): l["name"] for l in LANGUAGES}
 _ZH_TRAD_TAGS = {"tw", "hk", "mo", "hant"}
 

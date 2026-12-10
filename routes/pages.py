@@ -13,6 +13,7 @@ from limits import limiter
 from languages import (
     AUTO, LANGUAGES, get_lang_code, is_rtl,
     is_supported, normalize_language_name, language_badge,
+    language_groups, REGION_NAMES_EN,
 )
 import translator
 from translator import TranslationError
@@ -109,6 +110,7 @@ def register(app):
         return render_template(
             "select_language.html",
             languages=LANGUAGES,
+            groups=language_groups(),
             lang_type=lang_type,
             current=current,
             recent=[n for n in session.get("recent", []) if is_supported(n)],
@@ -121,7 +123,7 @@ def register(app):
     @app.route("/start")
     def start():
         current = get_ui_lang()
-        return render_template("start.html", languages=LANGUAGES, current=current, can_close=bool(current))
+        return render_template("start.html", languages=LANGUAGES, groups=language_groups(), region_names=REGION_NAMES_EN, current=current, can_close=bool(current))
 
     @app.route("/set-display-language", methods=["POST"])
     def set_display_language():

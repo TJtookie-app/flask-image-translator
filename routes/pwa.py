@@ -61,7 +61,7 @@ def register(app):
         resp = make_response(render_template(
             "offline.html", offline_page=True, ui=get_ui(), ui_lang=ui_lang, ui_code=get_lang_code(ui_lang), ui_rtl=is_rtl(ui_lang),
             target_lang=target, phrase_langs=available_languages(),
-            lang_list=[{"name": l["name"], "code": l["code"], "native": l["native"]} for l in LANGUAGES],
+            lang_list=[{"name": l["name"], "code": l["code"], "native": l["native"], "region": l["region"]} for l in LANGUAGES],
         ))
         resp.headers["Cache-Control"] = "no-cache"
         return resp

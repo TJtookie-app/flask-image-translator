@@ -46,14 +46,21 @@
             <input id="start-search" type="search" autocomplete="off" placeholder="Search languages..."
                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400">
 
-            <div id="start-grid" class="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-1">
-                {% for lang in languages %}
-                <button type="submit" name="ui_lang" value="{{ lang.name }}"
-                        data-search="{{ (lang.name ~ ' ' ~ lang.native)|lower }}"
-                        class="start-opt text-left p-3 rounded-xl border {{ 'border-indigo-500 bg-indigo-950/40' if lang.name == current else 'border-slate-800 bg-slate-950/60 hover:bg-indigo-950/40' }} transition min-w-0">
-                    <span class="flex items-center gap-2 min-w-0">{% if lang.flag %}<span class="fl" aria-hidden="true">{{ lang.flag }}</span>{% endif %}<span dir="auto" class="block text-sm font-medium text-slate-100 truncate">{{ lang.native }}</span></span>
-                    <span class="block text-xs text-slate-400 truncate">{{ lang.name }}</span>
-                </button>
+            <div id="start-grid" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                {% for key, group in groups %}
+                <section class="region-group space-y-1">
+                    <h3 class="text-xs font-semibold text-slate-400">{{ region_names[key] }}</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        {% for lang in group %}
+                        <button type="submit" name="ui_lang" value="{{ lang.name }}"
+                                data-search="{{ (lang.name ~ ' ' ~ lang.native)|lower }}"
+                                class="start-opt text-left p-3 rounded-xl border {{ 'border-indigo-500 bg-indigo-950/40' if lang.name == current else 'border-slate-800 bg-slate-950/60 hover:bg-indigo-950/40' }} transition min-w-0">
+                            <span class="flex items-center gap-2 min-w-0">{% if lang.flag %}<span class="fl" aria-hidden="true">{{ lang.flag }}</span>{% endif %}<span dir="auto" class="block text-sm font-medium text-slate-100 truncate">{{ lang.native }}</span></span>
+                            <span class="block text-xs text-slate-400 truncate">{{ lang.name }}</span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                </section>
                 {% endfor %}
             </div>
             <p id="start-empty" class="hidden text-center text-sm text-slate-400 py-3">No results</p>
@@ -84,6 +91,7 @@
                 el.classList.toggle('hidden', !hit);
                 if (hit) shown++;
             });
+            document.querySelectorAll('#start-grid .region-group').forEach(g => g.classList.toggle('hidden', !g.querySelector('.start-opt:not(.hidden)')));   // 1つも出ない地域は、見出しも隠す
             document.getElementById('start-empty').classList.toggle('hidden', shown > 0);
         });
         // 検索欄で Enter を押したとき、先頭の言語（日本語）が勝手に選ばれないよう、絞り込み結果の先頭を選ぶ

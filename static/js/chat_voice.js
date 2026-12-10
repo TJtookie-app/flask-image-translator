@@ -68,6 +68,7 @@ function convListenOnce() {
         const text = transcript.trim();
         if (!convSession) { if (text) { setConvStatus(''); await convSubmit(side, text); } return; }
         if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(failed)) { convEnd(UI.conv_cont_blocked); return; }
+        if (failed === 'language-not-supported') { convEnd(UI.voice_lang_unsupported); return; }
         if (!text) {
             if (++convSilent >= CONV_MAX_SILENT) convEnd(UI.conv_cont_silent); else convStartLater();
             return;

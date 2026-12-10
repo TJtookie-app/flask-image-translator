@@ -539,3 +539,9 @@ html[data-theme=light] .ck-err { color: #b91c1c; }
 .ear-reply button { width: 2.75rem; height: 2.75rem; flex: 0 0 auto; border-radius: 9999px; border: 0; color: #fff; background: var(--btn-grad, var(--btn)); }
 .ear-reply button:disabled { opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .ear-state[data-state=listening]::before { animation: none; } }
+
+/* ---- 言語選択（v1.17.31）: 地域の見出しと「読み上げなし」マーク ---- */
+.region-h { padding: .1rem .25rem; }
+.lang-opt { position: relative; }
+.lang-opt .nv { position: absolute; top: 4px; inset-inline-end: 6px; font-size: .68rem; color: var(--text2, #94a3b8); opacity: .9; line-height: 1; }
+.lang-opt .nv.hidden { display: none; }

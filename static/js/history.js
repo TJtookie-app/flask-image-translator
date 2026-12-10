@@ -137,11 +137,22 @@ function clearHistory() {
 }
 
 function populateLangSelect(sel, selected) {
-    LANGS.forEach(l => {
-        const o = document.createElement('option');
-        o.value = l.name;
-        o.textContent = l.native;
-        sel.appendChild(o);
+    // 地域ごとの <optgroup>（言語が60以上あるので、まとまりで探せるように）。区分のない言語は最後の「その他」
+    const by = {};
+    LANGS.forEach(l => { (by[l.region || 'other'] = by[l.region || 'other'] || []).push(l); });
+    const known = typeof REGION_ORDER !== 'undefined' ? REGION_ORDER : [];   // /offline など、地域の定義がないページでは見出しなしで全部並べる
+    const labels = typeof REGION_LABELS !== 'undefined' ? REGION_LABELS : {};
+    const order = known.concat(Object.keys(by).filter(k => !known.includes(k)));
+    order.filter(k => by[k]).forEach(k => {
+        const g = document.createElement('optgroup');
+        g.label = labels[k] || '';
+        by[k].forEach(l => {
+            const o = document.createElement('option');
+            o.value = l.name;
+            o.textContent = l.native;
+            g.appendChild(o);
+        });
+        sel.appendChild(g);
     });
     sel.value = selected;
 }

@@ -85,6 +85,7 @@ function toggleVoiceRecording() {
     };
     recognition.onerror = (event) => {
         if (event.error === 'network') { status.textContent = UI.voice_offline; return; }
+        if (event.error === 'language-not-supported') { status.textContent = UI.voice_lang_unsupported; return; }   // この端末にその言語の音声入力が無い（新しい言語で起こりうる）
         status.textContent = (event.error === 'no-speech') ? UI.err_no_speech : (UI.err_no_speech + ' (' + event.error + ')');
     };
     recognition.onend = () => {
