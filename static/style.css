@@ -499,3 +499,43 @@ html[data-theme=light] .ck-err { color: #b91c1c; }
 .conv-sw[aria-checked=true] { border-color: transparent; background: var(--btn-grad, var(--btn)); color: #fff; }
 .conv-sw[aria-checked=true] i { color: #fff; }
 .conv-sw[aria-checked=true] .conv-sw-state { background: rgba(255, 255, 255, .25); color: #fff; }
+
+/* ---- イヤホンモード（v1.17.30）: 全画面。大きく表示（60）より下、下のタブ（40）より上 ---- */
+.conv-ear { width: 100%; }
+.conv-ear-go { margin-inline-start: auto; opacity: .6; font-size: .75rem; }
+.ear-panel { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: .6rem; overflow-y: auto; background: var(--bg, #070b16); color: var(--text, #e5e7eb); padding: max(.75rem, env(safe-area-inset-top)) 1rem max(.9rem, env(safe-area-inset-bottom)); }
+.ear-panel.hidden { display: none; }
+.ear-top { display: flex; align-items: center; gap: .6rem; }
+.ear-x { width: 2.75rem; height: 2.75rem; border-radius: 9999px; border: 1px solid var(--line2); background: var(--card2); color: inherit; flex: 0 0 auto; }
+.ear-h { font-size: 1.05rem; font-weight: 800; }
+.ear-h i { color: var(--accent-text, var(--accent)); margin-inline-end: .25rem; }
+.ear-langs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .4rem; align-items: end; }
+.ear-lang { display: flex; flex-direction: column; gap: .2rem; min-width: 0; font-size: .75rem; color: var(--text2); }
+.ear-lang select { width: 100%; min-height: 2.75rem; border-radius: .9rem; padding: 0 .5rem; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-size: .9rem; }
+.ear-swap { width: 2.75rem; height: 2.75rem; border-radius: 9999px; border: 1px solid var(--line2); background: var(--card2); color: inherit; }
+.ear-swap:disabled, .ear-lang select:disabled { opacity: .5; }
+.ear-warn { font-size: .75rem; padding: .5rem; border-radius: .9rem; text-align: center; color: #fde68a; background: rgba(120, 53, 15, .3); border: 1px solid rgba(180, 83, 9, .5); }
+.ear-main { flex: 1 1 auto; min-height: 9rem; display: flex; flex-direction: column; justify-content: center; gap: .5rem; padding: .75rem; border-radius: 1.2rem; border: 1px solid var(--line2); background: var(--card); }
+.ear-state { font-size: .8rem; font-weight: 800; color: var(--text2); }
+.ear-state::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-inline-end: .4rem; border-radius: 9999px; background: var(--text2); }
+.ear-state[data-state=listening]::before { background: #ef4444; animation: tl-breathe 1.6s ease-in-out infinite; }
+.ear-state[data-state=translating]::before { background: #f59e0b; }
+.ear-state[data-state=speaking]::before { background: #22c55e; }
+.ear-src { font-size: .95rem; color: var(--text2); overflow-wrap: anywhere; white-space: pre-wrap; min-height: 1.2rem; }
+.ear-out { font-size: 1.6rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ear-pron { font-size: .9rem; color: var(--text2); white-space: pre-wrap; }
+.ear-log { display: flex; flex-direction: column; gap: .4rem; max-height: 30vh; overflow-y: auto; }
+.ear-row { padding: .45rem .6rem; border-radius: .9rem; background: var(--card2); border: 1px solid var(--line2); }
+.ear-row-s { font-size: .75rem; color: var(--text2); overflow-wrap: anywhere; }
+.ear-row-t { font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+.ear-bottom { display: flex; flex-direction: column; gap: .5rem; }
+.ear-speak { display: flex; align-items: center; gap: .5rem; font-size: .85rem; min-height: 2.25rem; }
+.ear-start { min-height: 3.5rem; border-radius: 1.2rem; font-size: 1.05rem; font-weight: 800; color: #fff; background: var(--btn-grad, var(--btn)); border: 0; }
+.ear-start.is-on { background: #b91c1c; }
+.ear-start:disabled { opacity: .5; }
+.ear-note { font-size: .75rem; line-height: 1.5; color: var(--text2); white-space: pre-line; }
+.ear-reply { display: flex; gap: .4rem; }
+.ear-reply input { min-width: 0; flex: 1 1 auto; min-height: 2.75rem; padding: 0 .8rem; border-radius: 1rem; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-size: 1rem; }
+.ear-reply button { width: 2.75rem; height: 2.75rem; flex: 0 0 auto; border-radius: 9999px; border: 0; color: #fff; background: var(--btn-grad, var(--btn)); }
+.ear-reply button:disabled { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .ear-state[data-state=listening]::before { animation: none; } }

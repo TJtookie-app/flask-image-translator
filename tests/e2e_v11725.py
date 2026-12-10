@@ -115,6 +115,7 @@ with sync_playwright() as p:
     pg.evaluate("clearConversation()"); pg.wait_for_timeout(200)
     pg.evaluate("window.__queue = Array.from({length: 40}, (_, i) => i % 2 ? 'Yes' : 'はい'); window.__starts = 0; window.__delay = 700")
     pg.click("#conv-mic"); pg.wait_for_function("document.querySelectorAll('#conv-log > div').length >= 1", timeout=8000)
+    pg.evaluate("document.getElementById('conv-mic').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)   # 下のタブに重ならない位置で押す（v1.17.30: 入口のボタンが増えて下がった）
     pg.click("#conv-mic", force=True); pg.wait_for_timeout(1500); pg.evaluate("window.__delay = 60")   # 動き続けるマイクは、強制で押す
     n1 = pg.evaluate("document.querySelectorAll('#conv-log > div').length")
     pg.wait_for_timeout(1500)

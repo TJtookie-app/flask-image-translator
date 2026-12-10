@@ -142,6 +142,8 @@
         <button type="button" id="conv-cont" role="switch" aria-checked="false" class="conv-sw"><i class="fa-solid fa-repeat" aria-hidden="true"></i><span class="conv-sw-t">{{ ui.conv_cont }}</span><b class="conv-sw-state">{{ ui.conv_off }}</b></button>
     </div>
     <p id="conv-mode-note" class="hidden text-xs text-slate-400 leading-relaxed whitespace-pre-line"></p>
+    <!-- イヤホンモード（v1.17.30）: static/js/earphone.js、components/earphone_panel.html -->
+    <button type="button" id="ear-open" class="conv-sw conv-ear" onclick="Ear.open()"><i class="fa-solid fa-headphones" aria-hidden="true"></i><span class="conv-sw-t">{{ ui.ear_open }}</span><i class="fa-solid fa-chevron-right conv-ear-go" aria-hidden="true"></i></button>
 
     <div class="flex justify-end">
         <button type="button" id="conv-reset" onclick="clearConversation()" disabled
