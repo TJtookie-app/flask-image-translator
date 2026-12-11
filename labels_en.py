@@ -334,6 +334,7 @@ LABELS = {
     'reg_other': 'Other',
     'lang_no_voice': 'No read-aloud',
     'lang_no_voice_note': 'Languages with this mark (🔇) have no read-aloud voice on this device. Text translation still works.',
+    'lang_voice_count': 'Voices on this device: {n}',
     'voice_lang_unsupported': 'This device does not support voice input for this language. Use the keyboard microphone or type instead.',
     'ear_open': 'Earphone mode',
     'ear_title': 'Earphone mode',

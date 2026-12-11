@@ -22,6 +22,14 @@ function pickVoice(lang) {
     return voices.find(v => ttsNorm(v.lang) === want) || voices.find(v => ttsNorm(v.lang).split('-')[0] === pre) || null;
 }
 
+// 声が無くて読み上げに失敗した言語を端末に覚える（言語選択の 🔇 に使う。iPhone は声の一覧が取れないことがあるため）
+function rememberNoVoice(lang) {
+    try {
+        const k = 'tl_novoice_v1', p = ttsNorm(lang).split('-')[0], a = JSON.parse(localStorage.getItem(k) || '[]');
+        if (p && !a.includes(p)) { a.push(p); localStorage.setItem(k, JSON.stringify(a.slice(-100))); }
+    } catch (e) {}
+}
+
 function speak(text, lang, rateKey) {   // rateKey: 設定の保存より先に試し聞きするときの、速さ（'slow' など）
     if (!hasTTS) { alert(UI.err_tts); return; }
     if (!text) return;
@@ -31,6 +39,7 @@ function speak(text, lang, rateKey) {   // rateKey: 設定の保存より先に�
         u.lang = lang || 'en-US';
         const v = pickVoice(u.lang);
         if (v) u.voice = v;
+        u.addEventListener('error', (e) => { if (e && /language|voice/.test(e.error || '')) rememberNoVoice(u.lang); });
         try { u.rate = TTS_RATES[rateKey || loadSettings().rate] || 1; } catch (e) {}
         speechSynthesis.speak(u);
         return u;

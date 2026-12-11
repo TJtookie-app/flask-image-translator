@@ -56,11 +56,13 @@ def test_picker_page_has_regions_marks_and_script(env):
     assert html.count('type="radio"') >= 60
 
 
-def test_lang_voice_never_marks_without_voices_and_handles_missing_tts():
+def test_lang_voice_never_marks_everything_when_voices_are_missing():
     js = (ROOT / "static/js/lang_voice.js").read_text(encoding="utf-8")
-    assert "!voices.length" in js.replace(" ", "") or "!voices || !voices.length" in js            # 声が1つも取れないときは何もしない
-    assert "window.speechSynthesis" in js and "voiceschanged" in js
-    assert len(js.splitlines()) <= 200
+    assert "found ? !haveVoice" in js and "mem.has(" in js              # 一覧が空なら、失敗を覚えた言語だけ
+    assert "setInterval" in js and "voiceschanged" in js and "pageshow" in js   # 遅れて届く声を待つ
+    assert "window.speechSynthesis" in js and len(js.splitlines()) <= 200
+    media = (ROOT / "static/js/media.js").read_text(encoding="utf-8")
+    assert "rememberNoVoice" in media and "tl_novoice_v1" in media and "language|voice" in media
 
 
 def test_unsupported_mic_language_message_everywhere():

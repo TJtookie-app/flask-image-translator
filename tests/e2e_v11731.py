@@ -66,6 +66,8 @@ with sync_playwright() as p:
     check("mark: languages with a voice have none (ja/en/hi/es/he/nb)", not ({"Japanese", "English", "Hindi", "Spanish", "Hebrew", "Norwegian", "Chinese (Simplified)"} & set(marks)), marks)
     check("mark: Traditional Chinese has none when only zh-CN exists", "Chinese (Traditional)" in marks)
     check("mark: the explanation line is shown", pg.is_visible("#nv-note") and "読み上げの声がありません" in pg.inner_text("#nv-note"))
+    pos = pg.evaluate("(() => { const e = document.querySelector(\".lang-opt[data-vcode='te-IN']\"), b = e.querySelector('.nv').getBoundingClientRect(), r = e.getBoundingClientRect(); return [b.right <= r.right + 1, b.bottom <= r.bottom + 1, b.left > r.left + r.width / 2, b.top > r.top + r.height / 2]; })()")
+    check("mark: sits at the bottom-right of the card", all(pos), pos)
     check("mark: the icon is accessible (label)", pg.get_attribute(".lang-opt[data-vcode='te-IN'] .nv", "aria-label") == "読み上げなし")
     # ---- 検索 ----
     pg.fill("#lang-search", "telu"); pg.wait_for_timeout(100)
@@ -90,6 +92,24 @@ with sync_playwright() as p:
     pg.evaluate("window.__voices.push({lang: 'ja-JP'}, {lang: 'en-US'}); window.__fireVoices()"); pg.wait_for_timeout(100)
     m2 = visible_marks(pg)
     check("voices arrive later (voiceschanged): marks appear", "Telugu" in m2 and "Japanese" not in m2, m2)
+    # 合図(voiceschanged)が来なくても、声の一覧が遅れて届けば印が付く（iPhone の挙動）
+    pg = new_page(voices([]))
+    pg.goto(B + "/select-language?type=target", wait_until="networkidle")
+    check("count line shows 0 voices at first", "0" in pg.inner_text("#nv-count"), pg.inner_text("#nv-count"))
+    pg.evaluate("window.__voices.push({lang: 'ja-JP'}, {lang: 'en-US'})"); pg.wait_for_timeout(900)
+    m3 = visible_marks(pg)
+    check("late voices without any event: polling finds them and marks", "Telugu" in m3 and "Japanese" not in m3 and "2" in pg.inner_text("#nv-count"), (m3[:3], pg.inner_text("#nv-count")))
+    # 一覧が空のままでも、読み上げに失敗した言語は覚えていて印を付ける
+    pg = new_page(voices([]))
+    pg.evaluate("localStorage.setItem('tl_novoice_v1', JSON.stringify(['ha', 'yo']))")
+    pg.goto(B + "/select-language?type=target", wait_until="networkidle")
+    check("empty list: only the remembered failed languages get the mark", sorted(visible_marks(pg)) == ["Hausa", "Yoruba"], visible_marks(pg))
+    # 読み上げが language-unavailable で失敗したら、その言語を覚える
+    pg = new_page("""(() => { class U { constructor(t) { this.text = t; this._l = {}; } addEventListener(e, f) { this._l[e] = f; } }
+        window.SpeechSynthesisUtterance = U;
+        Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], cancel() {}, addEventListener() {}, speak(u) { setTimeout(() => u._l.error && u._l.error({ error: 'language-unavailable' }), 10); } }, configurable: true }); })();""")
+    pg.goto(B + "/", wait_until="networkidle"); pg.evaluate("speak('hello', 'ha-NG')"); pg.wait_for_timeout(200)
+    check("speak error language-unavailable is remembered", pg.evaluate("localStorage.getItem('tl_novoice_v1')") == '["ha"]', pg.evaluate("localStorage.getItem('tl_novoice_v1')"))
     pg = new_page("delete window.speechSynthesis; Object.defineProperty(window, 'speechSynthesis', {value: undefined, configurable: true});")
     pg.goto(B + "/select-language?type=target", wait_until="networkidle")
     check("no speech synthesis: no marks, no errors", visible_marks(pg) == [] and not [e for e in errs if "speechSynthesis" in e], errs[:2])

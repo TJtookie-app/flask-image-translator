@@ -543,5 +543,5 @@ html[data-theme=light] .ck-err { color: #b91c1c; }
 /* ---- 言語選択（v1.17.31）: 地域の見出しと「読み上げなし」マーク ---- */
 .region-h { padding: .1rem .25rem; }
 .lang-opt { position: relative; }
-.lang-opt .nv { position: absolute; top: 4px; inset-inline-end: 6px; font-size: .68rem; color: var(--text2, #94a3b8); opacity: .9; line-height: 1; }
+.lang-opt .nv { position: absolute; bottom: 5px; inset-inline-end: 8px; font-size: .8rem; color: var(--text2, #94a3b8); opacity: .9; line-height: 1; }
 .lang-opt .nv.hidden { display: none; }
