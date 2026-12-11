@@ -149,7 +149,7 @@ function populateLangSelect(sel, selected) {
         by[k].forEach(l => {
             const o = document.createElement('option');
             o.value = l.name;
-            o.textContent = l.native;
+            o.textContent = l.native + (l.region === 'beta' ? ' β' : '');
             g.appendChild(o);
         });
         sel.appendChild(g);

@@ -27,7 +27,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
     ("zh", "Chinese (Simplified)"), ("zh-CN", "Chinese (Simplified)"), ("zh-Hans", "Chinese (Simplified)"),
     ("Chinese", "Chinese (Simplified)"), ("Mandarin", "Chinese (Simplified)"), ("Chinese (Mandarin)", "Chinese (Simplified)"),
     ("zh-TW", "Chinese (Traditional)"), ("zh-HK", "Chinese (Traditional)"), ("zh-Hant", "Chinese (Traditional)"),
-    ("Traditional Chinese", "Chinese (Traditional)"), ("Cantonese", "Chinese (Traditional)"), ("yue", "Chinese (Traditional)"),
+    ("Traditional Chinese", "Chinese (Traditional)"), ("Cantonese", "Cantonese"), ("yue", "Cantonese"),
     # その言語での名前
     ("español", "Spanish"), ("日本語", "Japanese"), ("Deutsch", "German"),
 ])
@@ -43,7 +43,8 @@ def test_normalize_unknown_is_none(raw):
 def test_every_supported_language_round_trips():
     for l in languages.LANGUAGES:
         assert norm(l["name"]) == l["name"]
-        assert norm(l["code"]) == l["name"], l["code"]       # 音声用コード（ja-JP など）も戻せる
+        if l["name"] != "Cantonese":                              # 広東語の音声用コード zh-HK は、書き言葉の繁体字と共通（zh-HK → 繁体字）
+            assert norm(l["code"]) == l["name"], l["code"]       # 音声用コード（ja-JP など）も戻せる
         assert norm(l["native"]) == l["name"], l["native"]    # その言語での名前も戻せる
 
 

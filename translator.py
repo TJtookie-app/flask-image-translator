@@ -10,6 +10,7 @@ import gemini_client
 from gemini_errors import TranslationError, _block_reason, classify_exception
 from json_reply import MAX_BLOCKS, _loads_object, _parse, clean_blocks
 from languages import AUTO
+from language_more import prompt_lang
 from prompts import (
     ALT_SYSTEM, EXPLAIN_SYSTEM, FORMALITY_HINTS, LABEL_SYSTEM, OVERLAY_SYSTEM, PDF_SYSTEM,
     PRON_HINT, SUMMARY_SYSTEM, explain_prompt, REPLY_SYSTEM, DICT_SYSTEM, reply_prompt, dict_prompt, SYSTEM_INSTRUCTION, TONE_SYSTEM, VALID_FORMALITY, clean_formality,
@@ -185,9 +186,9 @@ def translate_text(text, source_lang, target_lang, context=None, glossary=None, 
             f"If you cannot tell (for example it is garbled or too short), assume it is {prefer}."
         )
     elif source_lang == AUTO:
-        task = f"Detect the language of the text between <text> tags and translate it into {target_lang}."
+        task = f"Detect the language of the text between <text> tags and translate it into {prompt_lang(target_lang)}."
     else:
-        task = f"Translate the text between <text> tags from {source_lang} to {target_lang}."
+        task = f"Translate the text between <text> tags from {prompt_lang(source_lang)} to {prompt_lang(target_lang)}."
     task += " Put the original in source_text."
     if formality in FORMALITY_HINTS:
         task += " " + FORMALITY_HINTS[formality]
@@ -219,7 +220,7 @@ def translate_text(text, source_lang, target_lang, context=None, glossary=None, 
 def translate_labels(labels, target_lang):
     """UI文言の辞書(英語)を target_lang に翻訳した辞書を返す（キーは変えない）"""
     prompt = (
-        f"Translate every value of this JSON object from English into {target_lang}. "
+        f"Translate every value of this JSON object from English into {prompt_lang(target_lang)}. "
         "Keep the keys unchanged. Keep each string short and natural for phone buttons and labels. "
         "Keep '...', quotation marks and {placeholders} such as {h} {g} {c} {v} {n} {p} {m} exactly as they are.\n" + json.dumps(labels, ensure_ascii=False)
     )
@@ -233,8 +234,8 @@ def alternative_translations(text, translation, source_lang, target_lang, formal
     """同じ原文の「別の言い方」を最大3つ返す（今の訳とは違う表現）"""
     src = "the source language (detect it)" if source_lang == AUTO else source_lang
     prompt = (
-        f"The text between <text> tags is in {src}. It was translated into {target_lang} as: {translation}\n"
-        f"Give 3 different natural ways to say the same thing in {target_lang}, each clearly different from that "
+        f"The text between <text> tags is in {src}. It was translated into {prompt_lang(target_lang)} as: {translation}\n"
+        f"Give 3 different natural ways to say the same thing in {prompt_lang(target_lang)}, each clearly different from that "
         "translation and from each other (vary wording, politeness or nuance). Keep the meaning."
     )
     if formality in FORMALITY_HINTS:
@@ -259,7 +260,7 @@ def translate_image(image_bytes, mime_type, target_lang, pronunciation=False):
 
     prompt = (
         f"Read all visible text in this image exactly (source_text), then translate it into "
-        f"{target_lang} (translation). Keep line breaks. If there is no text, return empty strings."
+        f"{prompt_lang(target_lang)} (translation). Keep line breaks. If there is no text, return empty strings."
     )
     if pronunciation:
         prompt += " " + PRON_HINT
@@ -280,7 +281,7 @@ def translate_image_blocks(image_bytes, mime_type, target_lang, formality=None):
 
     prompt = (
         f"Find every separate piece of text in this image (signs, menu items, labels, paragraphs). "
-        f"For each one give its original text (text), its translation into {target_lang} (translation), "
+        f"For each one give its original text (text), its translation into {prompt_lang(target_lang)} (translation), "
         "and its bounding box (box_2d), plus its look (angle, font, bold, align). "
         "Group a whole line or paragraph into one block instead of single words. "
         "Skip text that is unreadable. If there is no text, return an empty blocks list."
@@ -373,7 +374,7 @@ def translate_pdf_pages(data, target_lang, start, end, formality=None):
     else:
         where = f"Translate only pages {start} to {end} of this PDF (number pages as in the document)."
     prompt = (
-        f"{where} Translate the text into {target_lang}. Keep paragraphs and line breaks; write tables row by row; "
+        f"{where} Translate the text into {prompt_lang(target_lang)}. Keep paragraphs and line breaks; write tables row by row; "
         "skip page numbers, headers and footers that repeat. If a page has no text, give an empty translation."
     )
     if formality in FORMALITY_HINTS:

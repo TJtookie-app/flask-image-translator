@@ -101,10 +101,10 @@ def test_bad_arguments_and_check_mode(pb, monkeypatch):
     assert gp.run(["--check", "--only", "Thai"]) == 0
 
 
-def test_real_data_state_matches_the_43_missing_languages():
-    """この zip の中身の状態: ja/en を含む17言語にあり、24言語が足りない。v1.17.31 で言語が19増えたので、足りないのは43（ユーザーのリポジトリは41言語ぶんが揃っていて、増えた19言語ぶんが未生成）"""
+def test_real_data_state_matches_the_83_missing_languages():
+    """この zip の中身の状態: ja/en を含む17言語にあり、24言語が足りない。v1.17.31 で言語が19増えたので、足りないのは83（v1.17.32 で言語が100に増えて、足りないのは83（ユーザーのリポジトリは41言語ぶんが揃っていて、増えた19言語ぶんが未生成）"""
     import generate_phrasebook as gp
     missing, _ = gp._targets([])
     names = {l["name"] for l in missing}
-    assert len(missing) == 43 and "Dutch" in names and "Swahili" in names and "Thai" not in names
+    assert len(missing) == 83 and "Dutch" in names and "Swahili" in names and "Thai" not in names
     assert {"Marathi", "Telugu", "Hausa", "Pashto"} <= names

@@ -39,7 +39,7 @@ function speak(text, lang, rateKey) {   // rateKey: 設定の保存より先に�
         u.lang = lang || 'en-US';
         const v = pickVoice(u.lang);
         if (v) u.voice = v;
-        u.addEventListener('error', (e) => { if (e && /language|voice/.test(e.error || '')) rememberNoVoice(u.lang); });
+        if (typeof u.addEventListener === 'function') u.addEventListener('error', (e) => { if (e && /language|voice/.test(e.error || '')) rememberNoVoice(u.lang); });   // 失敗を覚える（読み上げそのものは止めない）
         try { u.rate = TTS_RATES[rateKey || loadSettings().rate] || 1; } catch (e) {}
         speechSynthesis.speak(u);
         return u;

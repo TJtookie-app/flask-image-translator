@@ -68,7 +68,9 @@ _RAW = [
 ]
 # 国旗・地域・3文字コードは language_meta.py（200行以内に保つため）
 from language_meta import FLAGS, REGIONS, REGION_NAMES_EN, REGION_OF as _REGION_OF, EXTRA_CODES   # noqa: F401
-LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl, "flag": FLAGS.get(n, ""), "region": _REGION_OF.get(n, "other")} for n, c, nat, rtl in _RAW]
+from language_more import RAW_MORE, ALIASES, BETA   # v1.17.32: 残りの40言語（最後の11言語は「β」＝方言・クレオールに近い言語）
+LANGUAGES = [{"name": n, "code": c, "native": nat, "rtl": rtl, "flag": FLAGS.get(n, ""), "region": _REGION_OF.get(n, "other"), "beta": n in BETA}
+             for n, c, nat, rtl in _RAW + RAW_MORE]
 
 
 def language_groups(languages=None):
@@ -91,18 +93,6 @@ def is_supported(name, allow_auto=False):
 _BY_CODE = {}
 for _l in LANGUAGES:
     _BY_CODE.setdefault(_l["code"].split("-")[0].lower(), _l["name"])
-_BY_CODE.update({
-    "iw": "Hebrew", "in": "Indonesian", "tl": "Filipino", "no": "Norwegian", "nn": "Norwegian",
-    "jpn": "Japanese", "eng": "English", "kor": "Korean", "spa": "Spanish", "fra": "French", "fre": "French",
-    "deu": "German", "ger": "German", "ita": "Italian", "por": "Portuguese", "rus": "Russian", "ara": "Arabic",
-    "hin": "Hindi", "ben": "Bengali", "tam": "Tamil", "urd": "Urdu", "fas": "Persian", "per": "Persian",
-    "heb": "Hebrew", "tur": "Turkish", "ind": "Indonesian", "msa": "Malay", "may": "Malay", "tgl": "Filipino",
-    "tha": "Thai", "vie": "Vietnamese", "nld": "Dutch", "dut": "Dutch", "pol": "Polish", "ukr": "Ukrainian",
-    "ces": "Czech", "cze": "Czech", "slk": "Slovak", "slo": "Slovak", "hun": "Hungarian", "ron": "Romanian",
-    "rum": "Romanian", "bul": "Bulgarian", "ell": "Greek", "gre": "Greek", "hrv": "Croatian", "srp": "Serbian",
-    "swe": "Swedish", "nob": "Norwegian", "nor": "Norwegian", "dan": "Danish", "fin": "Finnish", "cat": "Catalan",
-    "swa": "Swahili",
-})
 _BY_CODE.update(EXTRA_CODES)
 _BY_NATIVE = {l["native"].lower(): l["name"] for l in LANGUAGES}
 _ZH_TRAD_TAGS = {"tw", "hk", "mo", "hant"}
@@ -119,10 +109,12 @@ def normalize_language_name(name):
         return _BY_LOWER[key]
     if key in _BY_NATIVE:                      # "español" "日本語" のような、その言語での名前
         return _BY_NATIVE[key]
+    if key in ALIASES:                         # "Hakka Chinese" "Taiwanese" など、別の呼び名（中国語に取り違えない）
+        return ALIASES[key]
     tag = key.replace("_", "-").split("-")
-    # 中国語は簡体・繁体に分ける（既定は簡体）
-    if "chinese" in key or tag[0] in ("zh", "zho", "chi", "cmn", "yue") or key in ("mandarin", "cantonese"):
-        trad = "traditional" in key or key == "cantonese" or tag[0] == "yue" or bool(_ZH_TRAD_TAGS & set(tag[1:]))
+    # 中国語は簡体・繁体に分ける（既定は簡体）。広東語などは、上で別の言語として決まっている
+    if "chinese" in key or tag[0] in ("zh", "zho", "chi", "cmn") or key == "mandarin":
+        trad = "traditional" in key or bool(_ZH_TRAD_TAGS & set(tag[1:]))
         return "Chinese (Traditional)" if trad else "Chinese (Simplified)"
     if tag[0] in _BY_CODE:                     # es / es-ES / pt-BR / spa
         return _BY_CODE[tag[0]]
@@ -131,7 +123,7 @@ def normalize_language_name(name):
             return canonical
     first = key.split()[0]                     # "Norwegian Bokmål" のように、頭の単語が同じ
     for lower, canonical in _BY_LOWER.items():
-        if first == lower.split()[0] and first != "chinese":
+        if first == lower.split()[0] and first != "chinese" and canonical not in BETA:   # β は頭の単語だけでは決めない（Nigerian Fulfulde を Nigerian Pidgin にしない）
             return canonical
     return None
 
@@ -141,8 +133,12 @@ def intl_tag(code):
     code = str(code or "")
     if code in ("zh-CN", "zh-SG"):
         return "zh-Hans"
-    if code in ("zh-TW", "zh-HK"):
+    if code == "zh-TW":
         return "zh-Hant"
+    if code == "zh-HK":                    # 広東語（中国語の繁体字ではなく、別の言語として名前を出す）
+        return "yue"
+    if code in ("ar-EG", "ar-MA"):         # エジプト・モロッコのアラビア語
+        return code
     primary = code.split("-")[0]
     return "no" if primary == "nb" else primary
 

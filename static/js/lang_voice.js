@@ -10,6 +10,7 @@
     function haveVoice(code, tags, prims) {
         const c = String(code).toLowerCase();
         if (c === 'zh-tw') return TRAD.some(t => tags.has(t));        // 繁体字は、台湾・香港の声
+        if (c === 'zh-hk') return tags.has('zh-hk') || tags.has('yue-hk') || tags.has('zh-mo') || prims.has('yue');   // 広東語は、香港の声
         if (c === 'zh-cn') return tags.has('zh-cn') || tags.has('zh-hans') || tags.has('zh-sg');
         return prims.has(primary(c));
     }

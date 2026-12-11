@@ -24,7 +24,7 @@
         <input id="lang-search" type="search" autocomplete="off" placeholder="{{ ui.search_lang }}"
                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400">
 
-        {% macro option(value, label, sub='', search='', flag='', code='') %}
+        {% macro option(value, label, sub='', search='', flag='', code='', beta=false) %}
         <label class="lang-opt flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-indigo-950/40 border border-slate-800/80 cursor-pointer transition" data-search="{{ (search ~ ' ' ~ label ~ ' ' ~ sub)|lower }}"{% if code %} data-vcode="{{ code }}"{% endif %}>
             <input type="radio" name="target_lang" value="{{ value }}" class="accent-indigo-500" {% if value == current %}checked{% endif %} required>
             {% if flag %}<span class="fl" aria-hidden="true">{{ flag }}</span>{% endif %}
@@ -32,6 +32,7 @@
                 <span class="block text-sm font-medium text-slate-200 truncate">{{ label }}</span>
                 {% if sub %}<span class="block text-xs text-slate-400 truncate">{{ sub }}</span>{% endif %}
             </span>
+            {% if beta %}<span class="beta-badge" title="{{ ui.lang_beta_note }}" aria-label="{{ ui.lang_beta_note }}">β</span>{% endif %}
             {% if code %}<span class="nv hidden" title="{{ ui.lang_no_voice }}" aria-label="{{ ui.lang_no_voice }}"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></span>{% endif %}
         </label>
         {% endmacro %}
@@ -50,7 +51,7 @@
                     <p class="text-xs font-semibold text-slate-400">{{ ui.recent_langs }}</p>
                     <div class="grid grid-cols-2 gap-2">
                         {% for lang in languages if lang.name in recent %}
-                        {{ option(lang.name, lang.native, lang.name, lang.name, lang.flag, lang.code) }}
+                        {{ option(lang.name, lang.native, lang.name, lang.name, lang.flag, lang.code, lang.beta) }}
                         {% endfor %}
                     </div>
                 </div>
@@ -65,7 +66,7 @@
                         <h3 class="region-h text-xs font-semibold text-slate-400">{{ ui['reg_' ~ key] }}</h3>
                         <div class="grid grid-cols-2 gap-2">
                             {% for lang in group %}
-                            {{ option(lang.name, lang.native, lang.name, lang.name, lang.flag, lang.code) }}
+                            {{ option(lang.name, lang.native, lang.name, lang.name, lang.flag, lang.code, lang.beta) }}
                             {% endfor %}
                         </div>
                     </section>

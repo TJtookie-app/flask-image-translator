@@ -6,13 +6,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 NEW = ["Marathi", "Telugu", "Hausa", "Punjabi", "Javanese", "Gujarati", "Amharic", "Kannada", "Burmese", "Yoruba", "Odia", "Malayalam", "Sundanese", "Zulu", "Igbo", "Uzbek", "Sindhi", "Nepali", "Pashto"]
 
 
-def test_sixty_languages_unique_and_complete():
+def test_hundred_languages_unique_and_complete():
     names = [l["name"] for l in L.LANGUAGES]
-    assert len(names) == 60 and len(set(names)) == 60 and set(NEW) <= set(names)
-    assert len({l["code"] for l in L.LANGUAGES}) == 60
+    assert len(names) == 100 and len(set(names)) == 100 and set(NEW) <= set(names)
+    assert len({l["code"] for l in L.LANGUAGES}) == 100
     for l in L.LANGUAGES:
         assert l["native"] and l["region"] != "other", l
-        assert l["flag"] or l["name"] == "Catalan", l                      # カタルーニャ語だけ、国旗の絵文字が無い（元からの仕様）
+        assert l["flag"] or l["name"] in ("Catalan", "Kurdish (Kurmanji)", "Uyghur", "Galician"), l                      # カタルーニャ語だけ、国旗の絵文字が無い（元からの仕様）
 
 
 def test_rtl_flags_for_new_languages():
@@ -22,8 +22,8 @@ def test_rtl_flags_for_new_languages():
 
 def test_regions_cover_every_language_once():
     groups = L.language_groups()
-    assert [k for k, _ in groups] == ["east_asia", "southeast_asia", "south_asia", "middle_east", "europe_americas", "africa"]
-    assert [len(v) for _, v in groups] == [4, 8, 13, 6, 23, 6]
+    assert [k for k, _ in groups] == ["east_asia", "southeast_asia", "south_asia", "middle_east", "europe_americas", "africa", "beta"]
+    assert [len(v) for _, v in groups] == [5, 11, 15, 13, 31, 14, 11]
     flat = [l["name"] for _, v in groups for l in v]
     assert sorted(flat) == sorted(l["name"] for l in L.LANGUAGES)
     assert set(M.REGION_NAMES_EN) >= {k for k, _ in groups}
@@ -42,8 +42,8 @@ def test_normalize_new_languages_by_code_and_alias():
              "su": "Sundanese", "zu": "Zulu", "ig": "Igbo", "uz": "Uzbek", "sd": "Sindhi", "ne": "Nepali", "ps": "Pashto"}
     for src, want in cases.items():
         assert L.normalize_language_name(src) == want, src
-    assert L.normalize_language_name("Nigerian Pidgin") is None             # 方言に近い言語は v1.17.32 の「β」で
-    assert L.normalize_language_name("Japanese") == "Japanese" and L.normalize_language_name("yue") == "Chinese (Traditional)"
+    assert L.normalize_language_name("Nigerian Pidgin") == "Nigerian Pidgin"      # v1.17.32 で「β」として追加
+    assert L.normalize_language_name("Japanese") == "Japanese" and L.normalize_language_name("yue") == "Cantonese"
 
 
 def test_picker_page_has_regions_marks_and_script(env):
@@ -52,8 +52,8 @@ def test_picker_page_has_regions_marks_and_script(env):
     client = app.test_client(); start(client)
     html = client.get("/select-language?type=target").get_data(as_text=True)
     assert html.count('class="region-group"') >= 6 or html.count("region-group") >= 6
-    assert len(set(re.findall(r'data-vcode="([^"]+)"', html))) == 60 and "lang_voice.js" in html and 'id="nv-note"' in html
-    assert html.count('type="radio"') >= 60
+    assert len(set(re.findall(r'data-vcode="([^"]+)"', html))) == 100 and "lang_voice.js" in html and 'id="nv-note"' in html
+    assert html.count('type="radio"') >= 100
 
 
 def test_lang_voice_never_marks_everything_when_voices_are_missing():

@@ -15,7 +15,7 @@ def test_flags_mapping():
     assert by["Japanese"] == "🇯🇵" and by["English"] == "🇺🇸" and by["Chinese (Traditional)"] == "🇹🇼"
     assert by["Portuguese"] == "🇧🇷" and by["Tamil"] == "🇮🇳"
     assert by["Catalan"] == ""                       # 国旗のない言語は出さない
-    assert sum(1 for v in by.values() if v) == len(by) - 1
+    assert {n for n, v in by.items() if not v} == {"Catalan", "Kurdish (Kurmanji)", "Uyghur", "Galician"}   # 国旗の絵文字が無い言語
 
 
 def test_flags_rendered_on_start_and_picker(env):

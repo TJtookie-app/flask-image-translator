@@ -334,6 +334,8 @@ LABELS = {
     'reg_other': 'Other',
     'lang_no_voice': 'No read-aloud',
     'lang_no_voice_note': 'Languages with this mark (🔇) have no read-aloud voice on this device. Text translation still works.',
+    'reg_beta': 'β · Dialects & creoles',
+    'lang_beta_note': 'β: close to a dialect or creole. Written forms and translation quality can vary.',
     'lang_voice_count': 'Voices on this device: {n}',
     'voice_lang_unsupported': 'This device does not support voice input for this language. Use the keyboard microphone or type instead.',
     'ear_open': 'Earphone mode',
