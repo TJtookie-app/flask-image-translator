@@ -595,5 +595,6 @@
  "sg_hist": "Geçmişten",
  "sg_phrase": "İfade kitabından",
  "sg_maybe": "Şunu mu demek istediniz",
- "sg_use": "Bu metni kullan"
+ "sg_use": "Bu metni kullan",
+ "qt_sc_steps": "Kestirmeler uygulamasında yeni bir kestirme oluşturun\n\"Panoyu Al\" eylemini ekleyin\n\"URL İçeriğini Al\" eylemini ekleyin (URL: {url} / Yöntem: POST / İstek gövdesi: JSON). JSON alanları: text = Pano, source = {src}, target = {tgt}\n\"Sözlük Değerini Al\" eylemini translation anahtarı için ekleyin\n\"Panoya Kopyala\" eylemini ekleyin\nBunu, örneğin Ayarlar > Erişilebilirlik > Dokunma bölümündeki Arkaya Dokun özelliğine atayın (bu bir kılavuzdur; adlar iOS sürümleri arasında değişebilir)"
 }

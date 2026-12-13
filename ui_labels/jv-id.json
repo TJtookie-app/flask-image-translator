@@ -591,5 +591,10 @@
  "lo_msg_nopair": "Sampeyan offline, dadi iki diterjemahake ing piranti sampeyan. Pasangan basa iki ora kasedhiya offline (ukara ing memori isih bisa digunakake). Kasedhiya: Jepang/Cina/Korea → Inggris, Inggris → Jepang/Cina, lan liwat Inggris: Jepang ⇄ Cina, Korea → Jepang/Cina.",
  "lo_msg_nomodel": "Sampeyan offline, dadi iki diterjemahake ing piranti sampeyan, nanging model durung didownload. Nalika online, download ing tab \"Offline\" (sacedhake Setelan).",
  "lo_msg_unsupported": "Sampeyan offline, dadi iki diterjemahake ing piranti sampeyan, nanging piranti utawa browser iki ora bisa mbukak AI ing piranti.",
- "lo_msg_failed": "Nerjemahake ing piranti gagal. Deleng \"Diagnostik\" ing tab \"Offline\" (sacedhake Setelan)."
+ "lo_msg_failed": "Nerjemahake ing piranti gagal. Deleng \"Diagnostik\" ing tab \"Offline\" (sacedhake Setelan).",
+ "omt_pack_hi": "Hindi ⇄ Inggris (2 arah, ~250 MB)",
+ "omt_hi_en": "Hindi → Inggris",
+ "omt_en_hi": "Inggris → Hindi",
+ "omt_run_hi_en": "Terjemahke Hindi→Inggris",
+ "omt_run_en_hi": "Terjemahke Inggris→Hindi"
 }

@@ -591,5 +591,10 @@
  "lo_msg_nopair": "Neetworkii hin qabdu, kanaaf meeshaa kee irratti hiikameera. Afaanonni kun offline hin jiran (himoonni yaadannoo keessa jiran ni hojjetu). Kan jiran: Jaappaan/Chaayinaa/Koriyaa → Ingiliffa, Ingiliffa → Jaappaan/Chaayinaa, fi Ingiliffa fayyadamuun: Jaappaan ⇄ Chaayinaa, Koriyaa → Jaappaan/Chaayinaa.",
  "lo_msg_nomodel": "Neetworkii hin qabdu, kanaaf meeshaa kee irratti hiikameera, garuu moodelliin ammayyuu hin fe'amne. Yeroo neetworkii qabdu, \"Offline\" tab (Settings cinaa) keessatti fe'i.",
  "lo_msg_unsupported": "Neetworkii hin qabdu, kanaaf meeshaa kee irratti hiikameera, garuu meeshaan ykn baroowuzariin kun AI meeshaa irratti hojjechuu hin danda'u.",
- "lo_msg_failed": "Meeshaa irratti hiikuun hin milkoofne. \"Offline\" tab (Settings cinaa) keessatti \"Diagnostics\" ilaali."
+ "lo_msg_failed": "Meeshaa irratti hiikuun hin milkoofne. \"Offline\" tab (Settings cinaa) keessatti \"Diagnostics\" ilaali.",
+ "omt_pack_hi": "Afaan Hindi ⇄ Afaan Ingiliffa (karaa 2, ~250 MB)",
+ "omt_hi_en": "Afaan Hindi → Afaan Ingiliffa",
+ "omt_en_hi": "Afaan Ingiliffa → Afaan Hindi",
+ "omt_run_hi_en": "Afaan Hindi gara Afaan Ingiliffaatti hiiki",
+ "omt_run_en_hi": "Afaan Ingiliffa gara Afaan Hindiitti hiiki"
 }
