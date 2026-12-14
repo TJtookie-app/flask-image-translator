@@ -61,16 +61,18 @@
         chips.scrollLeft = 0;
         hint.hidden = chips.children.length > 0;
     }
-    function onTap(x, y) {
+    function selectPoint(pt) {                                   // 地図の上の1点を選ぶ（タップ、または「Near me」）
         if (!on || S.busy()) return;
-        const pt = M.unproject(x, y), code = C.at(pt.lat, pt.lon);
+        const code = C.at(pt.lat, pt.lon);
         S.clearPick();
         tapPt = pt;
         C.setHighlight(code ? [code] : []);
         setMark(pt.lat, pt.lon, code ? flagOfCode(code) : '', code ? C.name(code) : '');
         showChips(candidates(pt.lat, pt.lon, code));
     }
-    T.onTap(onTap);
+    T.onTap((x, y) => selectPoint(M.unproject(x, y)));
+    // geo_locate.js（「Near me」）が使う入口。押されたときだけ、現在地が渡される
+    window.GeoExplore = { goTo: (lat, lon) => { if (!on) return; M.flyTo(lat, lon, reduce, 5); selectPoint({ lat, lon }); }, isOn: () => on };
     S.onPick((name, stay) => {
         if (!on) return;
         const g = S.GEO[name], b = S.btnOf(name);

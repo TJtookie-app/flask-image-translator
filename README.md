@@ -196,6 +196,17 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.37 の変更
+
+start 画面の「現在地から」（第3弾）。
+
+- **Globe に「Near me」ボタン**（左下、拡大ボタンの反対側）。**押したときだけ**、端末の位置情報を1回だけ聞く（ページを開いても、Globe に切り替えても聞かない）。許可されたら、地図がその場所へ動いて（縮尺5）、その場所の国を光らせ、赤いピンを立て、その場所の言語を候補に並べる（地図をタップしたときと同じ。`GeoExplore.goTo()` → `selectPoint()`）。そのまま選んで決定できる。
+- **現在地は端末の中だけ**: 送らない（`fetch` なし）・保存しない（`localStorage` なし）・追いかけ続けない（`watchPosition` なし。`getCurrentPosition` を1回、`enableHighAccuracy: false`）。ボタンのそばに「“Near me” uses your location only on this device.」、成功時に「Your location stays on this device.」、プライバシーのページに `privacy_body_12`（ja・en）を追加。
+- 許可しない・取れない・時間切れ・位置情報が使えない端末のときは、一言（「Location was not allowed. You can still tap the map.」など）を出し、ボタンは元に戻る。何も勝手に選ばない。
+- 位置情報の API を使うのは `static/js/geo_locate.js` だけ（`tests/test_v11737.py` が、他のファイルに無いこと・クリックの中だけ・送信や保存が無いことを確かめる）。`Permissions-Policy` は、もともと `geolocation=(self)`。
+- **注意（プライバシーのページの翻訳）**: 新しい文 `privacy_body_12` は ja/en だけ。ほかの言語は、足りない分として、その言語で初めて開いたときに1文だけ自動で翻訳される（足りないキーは English で補う）。`ui_labels/` に入れ直すときは `python tools/generate_ui_labels.py --max-calls 20`（枠の都合で数日に分ける）。
+- 変更: `templates/start.html`・`templates/privacy.html`、`static/geo.css`、`static/js/geo_explore.js`（`window.GeoExplore`）、`static/js/geo_locate.js`（新規）、`labels_ja.py`・`labels_en.py`、`app.py`（版）、`tests/test_v11.py`（段落の数 13）・`test_v11736.py`・`test_v11737.py`・`e2e_v11737.py`。
+
 ## v1.17.36 の変更
 
 start 画面の「地球モード」（第2弾）。

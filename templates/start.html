@@ -99,8 +99,10 @@
     <!-- 地球モードの、動く赤いピンと、下の帯（候補・決定）。カードの外に置く（カードのぼかしが、固定の位置を狂わせるため） -->
     <div id="geo-mark" aria-hidden="true"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
     <div id="geo-dock" class="geo-dock">
+        <button type="button" id="geo-near" class="geo-near"><i class="fa-solid fa-location-crosshairs"></i> <span class="geo-near-t">Near me</span></button>
+        <p id="geo-note" class="geo-note" role="status" aria-live="polite" hidden></p>
         <div class="geo-zoom"><button type="button" id="geo-zin" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button><button type="button" id="geo-zout" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button></div>
-        <p id="geo-hint" class="geo-hint"><i class="fa-solid fa-hand-pointer"></i> Tap a place on the map</p>
+        <p id="geo-hint" class="geo-hint"><span><i class="fa-solid fa-hand-pointer"></i> Tap a place on the map<small>“Near me” uses your location only on this device.</small></span></p>
         <div id="geo-chips" class="geo-chips"></div>
     </div>
 
@@ -166,5 +168,6 @@
     </script>
     <script src="{{ url_for('static', filename='js/start_geo.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_explore.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/geo_locate.js', v=asset_v) }}"></script>
 </body>
 </html>

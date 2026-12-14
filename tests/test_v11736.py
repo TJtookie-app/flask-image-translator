@@ -6,7 +6,7 @@ from app import app, APP_VERSION
 from language_geo import GEO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JS = ("geo_map.js", "geo_countries.js", "geo_touch.js", "geo_explore.js", "start_geo.js")
+JS = ("geo_map.js", "geo_countries.js", "geo_touch.js", "geo_explore.js", "start_geo.js", "geo_locate.js")
 
 
 def _read(*p):
@@ -15,7 +15,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.36"
+    assert APP_VERSION == "1.17.37"
 
 
 def test_country_data():
@@ -34,7 +34,8 @@ def test_js_rules():
         js = _read("static", "js", f)
         assert len(js.splitlines()) <= 200, f
         assert "innerHTML" not in js, f
-        assert "geolocation" not in js, f                      # 位置情報は使わない（第3弾まで）
+        if f != "geo_locate.js":
+            assert "geolocation" not in js, f                  # 位置情報を使うのは geo_locate.js だけ（test_v11737.py）
 
 
 def test_start_page_has_globe_ui():
