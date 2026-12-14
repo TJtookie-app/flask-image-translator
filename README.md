@@ -196,6 +196,19 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.33 の変更
+
+最初の「表示する言語を選ぶ」画面（start）に、背景の世界地図と「おすすめ」を追加（位置情報は使いません）。
+
+- **背景の世界地図**: 画面の後ろに世界地図を薄く敷き、言語をタップすると、地図がその言語の場所へなめらかに動いて旗が立ち、約0.65秒後に決定します。リストをスクロールしたり検索したりすると、地図も、その言語の場所へゆっくり動きます。
+  - 地図の画像は `static/world_map.webp`（Natural Earth のパブリックドメインのデータから `python tools/build_world_map.py ne_50m_land.geojson` で作成）。canvas に、画面ぶんだけ切り出して描き、動いている間だけ描き直します。
+  - 言語ごとの代表の場所は `language_geo.py`（100言語。少数の地域の言語は、国から「おすすめ」には出さない）。
+  - 「動きを減らす」設定の端末では、動かさず、待たずに決定します。
+- **おすすめ**: リストの先頭に「Recommended」（最大4つ）。端末の言語設定（先頭の2つ）と、タイムゾーンから決めた国で使われる言語を並べます（1つしか無いときは English も）。下の全言語は、これまでどおり選べます。検索中は、おすすめを隠します。
+  - タイムゾーン→国の表は `static/geo/tz_country.json`。すべて端末の中で決め、サーバーには何も送りません。
+- 追加したファイル: `language_geo.py`、`static/js/geo_map.js`、`static/js/start_geo.js`、`static/geo.css`、`static/world_map.webp`、`static/geo/tz_country.json`、`tools/build_world_map.py`、`tests/test_v11733.py`、`tests/e2e_v11733.py`。
+- 変更: `templates/start.html`、`routes/pages.py`（`geo=` を渡す）、`app.py`（版）、`tests/e2e_v11731.py`（見出しの数え方）。Tailwind の CSS を作り直しました（`tools/build_css.py`）。
+
 ## v1.17.32 の変更
 
 - **対応言語が60 → 100に**: 世界の使用者数の順（Ethnologue）で、残り40言語を追加。

@@ -9,6 +9,7 @@ from helpers import (
     guard, read_camera_data, read_upload, remember_recent,
     render_main, track, translate_cached,
 )
+from language_geo import start_geo
 from limits import limiter
 from languages import (
     AUTO, LANGUAGES, get_lang_code, is_rtl,
@@ -123,7 +124,7 @@ def register(app):
     @app.route("/start")
     def start():
         current = get_ui_lang()
-        return render_template("start.html", languages=LANGUAGES, groups=language_groups(), region_names=REGION_NAMES_EN, current=current, can_close=bool(current))
+        return render_template("start.html", languages=LANGUAGES, groups=language_groups(), region_names=REGION_NAMES_EN, current=current, can_close=bool(current), geo=start_geo())
 
     @app.route("/set-display-language", methods=["POST"])
     def set_display_language():

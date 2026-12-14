@@ -48,7 +48,7 @@ with sync_playwright() as p:
     # ---- はじめの言語選び（英語の見出し）----
     pg = new_page()
     pg.goto(B + "/start", wait_until="networkidle")
-    check("start: 100 languages, in 7 regions with English headings", pg.locator(".start-opt").count() == 100 and pg.locator("#start-grid .region-group h3").all_inner_texts() == ["East Asia", "Southeast Asia", "South Asia", "Middle East & Central Asia", "Europe & the Americas", "Africa", "β · Dialects & creoles"], pg.locator("#start-grid .region-group h3").all_inner_texts())
+    check("start: 100 languages, in 7 regions with English headings", pg.locator(".start-opt").count() == 100 and pg.locator("#start-grid .region-group:not(.rec-group) h3").all_inner_texts() == ["East Asia", "Southeast Asia", "South Asia", "Middle East & Central Asia", "Europe & the Americas", "Africa", "β · Dialects & creoles"], pg.locator("#start-grid .region-group:not(.rec-group) h3").all_inner_texts())
     pg.fill("#start-search", "pash"); pg.wait_for_timeout(100)
     check("start: searching hides the other languages and empty regions", pg.locator(".start-opt:visible").count() == 1 and pg.locator("#start-grid .region-group:visible").count() == 1)
     pg.fill("#start-search", "zzzz"); pg.wait_for_timeout(100)
