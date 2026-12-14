@@ -1,23 +1,41 @@
-/* start 画面の背景の世界地図（v1.17.33）。static/js/start_geo.js と geo_map.js */
+/* start 画面の背景の世界地図・赤いピン・二段階の選び方（v1.17.33 / v1.17.34）。static/js/start_geo.js と geo_map.js */
 #geo-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .85; pointer-events: none; display: none; }
 body.has-geo #geo-bg { display: block; }
-.start-card { position: relative; z-index: 1; transition: opacity .3s ease; }
-/* 地図が見えるように、カードの背景を少し透かす（地図があるときだけ） */
-body.has-geo .start-card.bg-slate-900 { background-color: rgba(15, 23, 42, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-body.geo-picking .start-card { opacity: .3; pointer-events: none; }
+.start-card { position: relative; z-index: 1; }
+/* 地図が見えるように、カードの背景を少し透かす（ぼかしは弱く。地図の色をはっきり見せる） */
+body.has-geo .start-card.bg-slate-900 { background-color: rgba(15, 23, 42, .6); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+body.geo-picking .start-card { pointer-events: none; }
 
-/* 旗（地図の中心に立つ）。ロゴの右どなり */
-#geo-pin { display: none; position: fixed; z-index: 2; top: 3.9rem; left: calc(50% + 7.3rem); width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; pointer-events: none; align-items: center; justify-content: center; }
-body.has-geo #geo-pin { display: flex; }
-.geo-flag { font-size: 2rem; line-height: 1; transform-origin: 20% 90%; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .55)); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; animation: geo-wave 2.6s ease-in-out infinite; }
-.geo-ring { position: absolute; left: 50%; top: 50%; width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; border-radius: 50%; border: 2px solid rgba(129, 140, 248, .75); animation: geo-ping 2.4s ease-out infinite; }
-#geo-pin.geo-pop .geo-flag { animation: geo-rise .55s cubic-bezier(.2, 1.4, .4, 1) 1, geo-wave 2.6s ease-in-out .55s infinite; }
-@keyframes geo-wave { 0%, 100% { transform: rotate(-4deg) skewY(-2deg); } 50% { transform: rotate(4deg) skewY(3deg); } }
-@keyframes geo-rise { 0% { transform: translateY(14px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes geo-ping { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+/* ---- 赤いピン。#geo-pin は大きさ0の目印で、その点が地図の中心（ピンの先）。ロゴの右どなり ---- */
+#geo-pin { display: none; position: fixed; z-index: 2; top: 4.6rem; left: calc(50% + 7.3rem); width: 0; height: 0; pointer-events: none; }
+body.has-geo #geo-pin { display: block; }
+.geo-drop { position: absolute; left: -1.15rem; bottom: .7rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
+.geo-drop::after { content: ""; position: absolute; left: 50%; bottom: -.62rem; transform: translateX(-50%); border-left: .5rem solid transparent; border-right: .5rem solid transparent; border-top: .75rem solid #ef4444; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.geo-flag { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; overflow: hidden; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.geo-flag:empty::after { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: #ef4444; }   /* 旗の絵文字が無い言語は、赤い点 */
+.geo-ring { position: absolute; left: -1.2rem; top: -.5rem; width: 2.4rem; height: 1rem; border-radius: 50%; border: 2px solid rgba(239, 68, 68, .85); animation: geo-ping 2.2s ease-out infinite; }
+.geo-label { position: absolute; left: 50%; top: .55rem; transform: translateX(-50%); max-width: 9rem; padding: .05rem .5rem; border-radius: 999px; background: rgba(2, 6, 23, .78); color: #e2e8f0; font-size: .7rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.geo-label:empty { display: none; }
+#geo-pin.geo-pop .geo-drop { animation: geo-drop .6s cubic-bezier(.3, 1.5, .5, 1) 1; }
+@keyframes geo-drop { 0% { transform: translateY(-2.6rem) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes geo-ping { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* ---- 選んだカード（✓）と、決定の帯 ---- */
 .rec-opt { position: relative; }
+.start-opt.is-picked, .rec-opt.is-picked { border-color: #818cf8; background-color: rgba(67, 56, 202, .38); box-shadow: 0 0 0 1px #818cf8 inset; }
+.is-picked::after { content: "✓"; position: absolute; inset-inline-end: 7px; bottom: 6px; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #6366f1; color: #fff; font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; animation: geo-check .32s cubic-bezier(.2, 1.7, .4, 1) 1; }
+@keyframes geo-check { 0% { transform: scale(0); } 100% { transform: scale(1); } }
 .rec-group h3::after { content: " ✦"; color: #fbbf24; }
+.geo-confirm { display: none; position: sticky; bottom: .5rem; z-index: 3; align-items: center; gap: .6rem; padding: .55rem .6rem .55rem .85rem; border-radius: 1rem; background: rgba(30, 27, 75, .94); border: 1px solid rgba(129, 140, 248, .65); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+body.has-geo .geo-confirm.show { display: flex; animation: geo-up .25s ease-out 1; }
+@keyframes geo-up { 0% { transform: translateY(12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.geo-c-flag { font-size: 1.5rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.geo-c-flag:empty { display: none; }
+.geo-c-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.geo-c-native { font-weight: 600; font-size: .95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.geo-c-name { font-size: .72rem; color: #a5b4fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.geo-ok { flex: 0 0 auto; background: #6366f1; color: #fff; font-weight: 700; font-size: .9rem; border-radius: .8rem; padding: .6rem 1.05rem; white-space: nowrap; }
+.geo-ok:active { background: #4f46e5; }
 @media (prefers-reduced-motion: reduce) {
-    .geo-flag, .geo-ring, #geo-pin.geo-pop .geo-flag { animation: none; }
-    .start-card { transition: none; }
+    .geo-ring, #geo-pin.geo-pop .geo-drop, .is-picked::after, body.has-geo .geo-confirm.show { animation: none; }
 }

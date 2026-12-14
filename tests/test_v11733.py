@@ -16,7 +16,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.33"
+    assert APP_VERSION == "1.17.34"
 
 
 def test_all_languages_have_a_place():
@@ -41,7 +41,7 @@ def test_start_page_has_map_and_data():
     r = app.test_client().get("/start")
     t = r.get_data(as_text=True)
     assert r.status_code == 200
-    for s in ("id=\"geo-bg\"", "world_map.webp", "id=\"geo-pin\"", "id=\"geo-data\"", "geo_map.js", "start_geo.js", "geo.css", "tz_country.json", "start-card"):
+    for s in ("id=\"geo-bg\"", "world_map.webp", "id=\"geo-pin\"", "id=\"geo-data\"", "geo_map.js", "start_geo.js", "geo.css", "tz_country.json", "start-card", "id=\"geo-confirm\"", "id=\"geo-ok\"", "geo-drop", "geo-label"):
         assert s in t, s
     m = re.search(r'<script id="geo-data"[^>]*>(.*?)</script>', t, re.S)
     assert len(json.loads(m.group(1))) == 100
@@ -71,3 +71,11 @@ def test_precached_by_service_worker():
 
 def test_python_modules_within_200_lines():
     assert len(_read("language_geo.py").splitlines()) <= 200
+
+
+def test_two_step_and_pin_in_assets():
+    js, css = _read("static", "js", "start_geo.js"), _read("static", "geo.css")
+    for k in ("is-picked", "confirmPick", "geo-ok", "requestSubmit"):
+        assert k in js, k
+    for k in (".geo-drop", ".is-picked::after", ".geo-confirm", "blur(1px)", "prefers-reduced-motion"):
+        assert k in css, k

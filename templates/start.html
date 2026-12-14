@@ -15,7 +15,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <!-- 背景の世界地図（static/js/start_geo.js）。言語を選ぶと、その場所へ動く。位置情報は使わない -->
     <canvas id="geo-bg" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" aria-hidden="true"></canvas>
-    <div id="geo-pin" aria-hidden="true"><span class="geo-ring"></span><span class="geo-flag"></span></div>
+    <div id="geo-pin" aria-hidden="true"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
     <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <div class="start-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-5 my-6">
         <div class="space-y-3">
@@ -70,6 +70,13 @@
                 {% endfor %}
             </div>
             <p id="start-empty" class="hidden text-center text-sm text-slate-400 py-3">No results</p>
+
+            <!-- 選んだ言語の確認の帯（static/js/start_geo.js。1回目のタップで選び、ここのボタンか、もう一度のタップで決定） -->
+            <div id="geo-confirm" class="geo-confirm" aria-live="polite">
+                <span class="geo-c-flag" aria-hidden="true"></span>
+                <span class="geo-c-text"><span class="geo-c-native" dir="auto"></span><span class="geo-c-name"></span></span>
+                <button type="button" id="geo-ok" class="geo-ok"><i class="fa-solid fa-check"></i> Select</button>
+            </div>
         </form>
 
         {% if can_close %}

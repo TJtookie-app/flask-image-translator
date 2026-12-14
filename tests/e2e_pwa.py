@@ -136,14 +136,14 @@ with sync_playwright() as p:
     check("start: online selected by default", pg.is_checked("input[name=network_mode][value=online]"))
     check("start: offline option is enabled", pg.is_enabled("input[name=network_mode][value=offline]"))
     pg.check("input[name=network_mode][value=offline]")
-    pg.click("button.start-opt:has-text('日本語')")
+    pg.click("button.start-opt:has-text('日本語')"); pg.click("#geo-ok")
     pg.wait_for_selector("#offline-status")
     check("start: choosing Offline opens the offline page", pg.url.endswith("/offline") and pg.locator("#offline-status").count() == 1)   # v1.17.1: サーバーに届くと文言が変わるので、画面で確かめる
     check("start: mode remembered (page + service worker)", pg.evaluate("getNetMode()") == "offline" and pg.evaluate("(async()=>{const r=await (await caches.open('tookie-mode')).match('/__net_mode');return await r.text()})()") == "offline")
     pg.goto(B + "/start")
     check("start: remembers the last choice", pg.is_checked("input[name=network_mode][value=offline]"))
     pg.check("input[name=network_mode][value=online]")
-    pg.click("button.start-opt:has-text('日本語')")
+    pg.click("button.start-opt:has-text('日本語')"); pg.click("#geo-ok")
     pg.wait_for_selector("textarea[name=direct_text]")
     check("start: choosing Online opens the translator", pg.evaluate("getNetMode()") == "online")
 
