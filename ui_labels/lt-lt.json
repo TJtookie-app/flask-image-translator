@@ -591,5 +591,10 @@
  "lo_msg_nopair": "Esate neprisijungę, todėl tai verčiama jūsų įrenginyje. Ši kalbų pora nepasiekiama neprisijungus (sakiniai atmintyje vis tiek veikia). Galima: japonų/kinų/korėjiečių → anglų, anglų → japonų/kinų, ir per anglų k.: japonų ⇄ kinų, korėjiečių → japonų/kinų.",
  "lo_msg_nomodel": "Esate neprisijungę, todėl tai verčiama jūsų įrenginyje, bet modelis dar neatsisiųstas. Būdami prisijungę prie interneto, atsisiųskite jį skirtuke „Neprisijungus“ (šalia Nustatymų).",
  "lo_msg_unsupported": "Esate neprisijungę, todėl tai verčiama jūsų įrenginyje, bet šis įrenginys ar naršyklė negali paleisti įrenginio AI.",
- "lo_msg_failed": "Vertimas įrenginyje nepavyko. Žiūrėkite „Diagnostika“ skirtuke „Neprisijungus“ (šalia Nustatymų)."
+ "lo_msg_failed": "Vertimas įrenginyje nepavyko. Žiūrėkite „Diagnostika“ skirtuke „Neprisijungus“ (šalia Nustatymų).",
+ "omt_pack_hi": "Hindi ⇄ anglų (2 kryptys, ~250 MB)",
+ "omt_hi_en": "Hindi → anglų",
+ "omt_en_hi": "Anglų → hindi",
+ "omt_run_hi_en": "Versti iš hindi į anglų",
+ "omt_run_en_hi": "Versti iš anglų į hindi"
 }

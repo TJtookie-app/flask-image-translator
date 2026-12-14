@@ -591,5 +591,10 @@
  "lo_msg_nopair": "Ou pa sou entènèt, kidonk sa a tradui sou aparèy ou an. Pè lang sa a pa disponib hors-ligne (fraz nan memwa toujou travay). Disponib: Japonè/Chinwa/Koreyen → Angle, Angle → Japonè/Chinwa, epi via Angle: Japonè ⇄ Chinwa, Koreyen → Japonè/Chinwa.",
  "lo_msg_nomodel": "Ou pa sou entènèt, kidonk sa a tradui sou aparèy ou an, men modèl la poko telechaje. Pandan ou sou entènèt, telechaje li nan tab \"Hors-ligne\" (akote Anviwònman).",
  "lo_msg_unsupported": "Ou pa sou entènèt, kidonk sa a tradui sou aparèy ou an, men aparèy oswa navigatè sa a pa ka kouri AI sou aparèy la.",
- "lo_msg_failed": "Tradui sou aparèy la echwe. Gade \"Dyagnostik\" nan tab \"Hors-ligne\" (akote Anviwònman)."
+ "lo_msg_failed": "Tradui sou aparèy la echwe. Gade \"Dyagnostik\" nan tab \"Hors-ligne\" (akote Anviwònman).",
+ "omt_pack_hi": "Hindi ⇄ Anglè (2 direksyon, ~250 MB)",
+ "omt_hi_en": "Hindi → Anglè",
+ "omt_en_hi": "Anglè → Hindi",
+ "omt_run_hi_en": "Tradui Hindi→Anglè",
+ "omt_run_en_hi": "Tradui Anglè→Hindi"
 }
