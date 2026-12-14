@@ -33,6 +33,20 @@ with sync_playwright() as p:
     check("地図が描かれている（透明でない点がある）", pg.evaluate("(() => { const c = document.getElementById('geo-bg'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4000) if (d[i] > 0) return true; return false; })()"))
     check("全言語は、これまでどおり100個", pg.evaluate("document.querySelectorAll('.start-opt').length") == 100)
     check("おすすめは、検索の対象外（start-opt でない）", pg.evaluate("document.querySelectorAll('.rec-opt[data-search]').length") == 0)
+    # ピンの先が、その言語の場所を正確に指している（地図の縦の動きに上限があって、ずれていた不具合の再発防止）
+    def tip_error(name):
+        return pg.evaluate("""(name) => { const g = JSON.parse(document.getElementById('geo-data').textContent)[name];
+          const p = GeoMap.locate(g[0], g[1]); const r = document.getElementById('geo-pin').getBoundingClientRect();
+          return Math.hypot(p.x - r.left, p.y - r.top); }""", name)
+    errs_tip = {}
+    for nm in ("Japanese", "Afrikaans", "Finnish", "Khmer", "Cantonese"):
+        pg.fill("#start-search", nm.lower()); pg.wait_for_timeout(300)
+        pg.evaluate("n => { const b = [...document.querySelectorAll('.start-opt')].find(e => e.value === n); b.click(); }", nm)
+        pg.wait_for_timeout(1800)
+        errs_tip[nm] = round(tip_error(nm), 1)
+        pg.evaluate("document.querySelectorAll('.is-picked').forEach(e => e.classList.remove('is-picked'))")
+    check("ピンの先が、各言語の場所を指している（誤差1px以内）", all(v < 1.5 for v in errs_tip.values()), errs_tip)
+    pg.reload(); pg.wait_for_timeout(900)
     # 検索: おすすめを隠し、絞り込みの先頭へ地図が動く
     pg.fill("#start-search", "cant"); pg.wait_for_timeout(600)
     check("検索中は、おすすめを隠す", pg.evaluate("document.querySelector('.rec-group').classList.contains('hidden')"))

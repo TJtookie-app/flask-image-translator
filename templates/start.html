@@ -15,7 +15,6 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <!-- 背景の世界地図（static/js/start_geo.js）。言語を選ぶと、その場所へ動く。位置情報は使わない -->
     <canvas id="geo-bg" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" aria-hidden="true"></canvas>
-    <div id="geo-pin" aria-hidden="true"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
     <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <div class="start-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-5 my-6">
         <div class="space-y-3">
@@ -27,6 +26,10 @@
                 <div class="text-left">
                     <h1 class="text-3xl font-extrabold text-white tracking-wider leading-none mb-1">TOOKIE</h1>
                     <p class="text-xs font-medium text-indigo-300">AI Universal Translator</p>
+                </div>
+                <!-- ピンの空き（static/js/start_geo.js が使う。地図があるときだけ幅ができ、ロゴとタイトルが少し左に寄る） -->
+                <div class="geo-slot" aria-hidden="true">
+                    <div id="geo-pin"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
                 </div>
             </div>
             <p class="text-xs text-center text-slate-400">Choose your language</p>

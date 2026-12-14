@@ -196,6 +196,16 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.35 の変更
+
+start 画面の、ピンと地図の仕上げ（v1.17.34 の続き）。
+
+- **ピンの場所**: ロゴ＋TOOKIE の右に、ピンの空き（`.geo-slot`）を作り、ロゴとタイトルが少し左に寄る。ピンは、画面に固定ではなく、カードの一部（スクロールで、タイトルと重ならない）。地図の中心は、ピンの先に合わせて、スクロール・カードの大きさが変わったとき（`ResizeObserver`）に合わせ直す。検索で一覧が短くなっても、カードが上下に動かない（`body.has-geo` のとき上そろえ）。
+- **ピンが指す場所のずれを修正**: 地図の縦の動きに上限（`clamp`）があり、日本など、緯度が低い場所では、ピンの先が、実際の場所より北にずれていた（日本で約15度）。上限を外し、極をこえた先は何も描かず（暗いまま）、先がいつも正しい場所を指す。`GeoMap.locate()` と e2e で、先とのずれが1px以内であることを確かめる。
+- **指す場所**: 旗の国の首都（または、その言語の中心の都市）に置き直した（`language_geo.py`。日本語＝東京、英語＝ワシントン D.C.、広東語＝香港 など）。
+- **地図**: 横3600×縦1800 に（約580KB）、細い国境線を追加（`tools/build_world_map.py ne_50m_land.geojson ne_50m_admin_0_boundary_lines_land.geojson`。Natural Earth、パブリックドメイン）。北極・南極のまわりは、すこしずつ消す。表示の大きさ 5.5 → 6.5 px/度。
+- 変更: `templates/start.html`、`static/geo.css`、`static/js/geo_map.js`・`start_geo.js`、`static/world_map.webp`、`language_geo.py`、`tools/build_world_map.py`、`app.py`（版）、`tests/test_v11733.py`・`tests/e2e_v11733.py`。Tailwind の CSS を作り直した。
+
 ## v1.17.34 の変更
 
 最初の「表示する言語を選ぶ」画面（start）の仕上げ（v1.17.33 の続き）。

@@ -41,7 +41,7 @@
         showPin(name);
     }
     const focusFn = () => {                                       // ピンの先（pin は大きさ0の目印）が、地図の中心
-        if (getComputedStyle(pin).display === 'none') return null;
+        if (!pin.offsetParent) return null;
         const r = pin.getBoundingClientRect();
         return { x: r.left / window.innerWidth, y: r.top / window.innerHeight };
     };
@@ -148,6 +148,11 @@
     document.body.classList.add('has-geo');
     fly(first, true);
     window.GeoMap.resize();
+    window.addEventListener('scroll', window.GeoMap.refocus, { passive: true });   // ピンはカードと一緒に動くので、地図の中心も合わせ直す
+    window.addEventListener('load', window.GeoMap.refocus);
+    const card = document.querySelector('.start-card');
+    if (card && window.ResizeObserver) new ResizeObserver(() => window.GeoMap.refocus()).observe(card);   // 検索などでカードの大きさが変わったときも
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.GeoMap.refocus);
     const tzUrl = dataEl.dataset.tz;
     const run = (tzMap) => {
         const sec = renderRecommended(recommend(countryOf(tzMap)));

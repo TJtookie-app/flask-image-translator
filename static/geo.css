@@ -5,16 +5,18 @@ body.has-geo #geo-bg { display: block; }
 /* 地図が見えるように、カードの背景を少し透かす（ぼかしは弱く。地図の色をはっきり見せる） */
 body.has-geo .start-card.bg-slate-900 { background-color: rgba(15, 23, 42, .6); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
 body.geo-picking .start-card { pointer-events: none; }
+body.has-geo.items-center { align-items: flex-start; }   /* 検索で一覧が短くなっても、カード（とピン）が上下に動かない */
 
-/* ---- 赤いピン。#geo-pin は大きさ0の目印で、その点が地図の中心（ピンの先）。ロゴの右どなり ---- */
-#geo-pin { display: none; position: fixed; z-index: 2; top: 4.6rem; left: calc(50% + 7.3rem); width: 0; height: 0; pointer-events: none; }
-body.has-geo #geo-pin { display: block; }
+/* ---- 赤いピン。#geo-pin は大きさ0の目印で、その点が地図の中心（ピンの先）。ロゴ＋タイトルの右の空き（.geo-slot）に置く ---- */
+.geo-slot { display: none; position: relative; align-self: stretch; flex: 0 0 auto; width: clamp(2.4rem, 9vw, 3.2rem); }
+body.has-geo .geo-slot { display: block; }
+#geo-pin { position: absolute; left: 50%; bottom: .45rem; width: 0; height: 0; pointer-events: none; z-index: 2; }
 .geo-drop { position: absolute; left: -1.15rem; bottom: .7rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
 .geo-drop::after { content: ""; position: absolute; left: 50%; bottom: -.62rem; transform: translateX(-50%); border-left: .5rem solid transparent; border-right: .5rem solid transparent; border-top: .75rem solid #ef4444; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
 .geo-flag { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; overflow: hidden; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .geo-flag:empty::after { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: #ef4444; }   /* 旗の絵文字が無い言語は、赤い点 */
 .geo-ring { position: absolute; left: -1.2rem; top: -.5rem; width: 2.4rem; height: 1rem; border-radius: 50%; border: 2px solid rgba(239, 68, 68, .85); animation: geo-ping 2.2s ease-out infinite; }
-.geo-label { position: absolute; left: 50%; top: .55rem; transform: translateX(-50%); max-width: 9rem; padding: .05rem .5rem; border-radius: 999px; background: rgba(2, 6, 23, .78); color: #e2e8f0; font-size: .7rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.geo-label { position: absolute; right: -1.4rem; top: .5rem; max-width: 5.8rem; padding: .05rem .5rem; border-radius: 999px; background: rgba(2, 6, 23, .78); color: #e2e8f0; font-size: .7rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .geo-label:empty { display: none; }
 #geo-pin.geo-pop .geo-drop { animation: geo-drop .6s cubic-bezier(.3, 1.5, .5, 1) 1; }
 @keyframes geo-drop { 0% { transform: translateY(-2.6rem) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }

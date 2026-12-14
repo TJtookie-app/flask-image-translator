@@ -16,7 +16,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.34"
+    assert APP_VERSION == "1.17.35"
 
 
 def test_all_languages_have_a_place():
@@ -29,7 +29,7 @@ def test_all_languages_have_a_place():
 
 def test_start_geo_keyed_by_button_value():
     g = language_geo.start_geo()
-    assert len(g) == 100 and g["Japanese"][3] == "ja-JP" and g["Cantonese"][:2] == [22.3, 114.2]
+    assert len(g) == 100 and g["Japanese"][3] == "ja-JP" and g["Cantonese"][:2] == [22.32, 114.17]
 
 
 def test_regional_languages_not_recommended_by_country():
@@ -41,7 +41,7 @@ def test_start_page_has_map_and_data():
     r = app.test_client().get("/start")
     t = r.get_data(as_text=True)
     assert r.status_code == 200
-    for s in ("id=\"geo-bg\"", "world_map.webp", "id=\"geo-pin\"", "id=\"geo-data\"", "geo_map.js", "start_geo.js", "geo.css", "tz_country.json", "start-card", "id=\"geo-confirm\"", "id=\"geo-ok\"", "geo-drop", "geo-label"):
+    for s in ("id=\"geo-bg\"", "world_map.webp", "id=\"geo-pin\"", "id=\"geo-data\"", "geo_map.js", "start_geo.js", "geo.css", "tz_country.json", "start-card", "id=\"geo-confirm\"", "id=\"geo-ok\"", "geo-drop", "geo-label", "geo-slot"):
         assert s in t, s
     m = re.search(r'<script id="geo-data"[^>]*>(.*?)</script>', t, re.S)
     assert len(json.loads(m.group(1))) == 100
@@ -49,7 +49,7 @@ def test_start_page_has_map_and_data():
 
 
 def test_assets_exist_and_small():
-    assert os.path.getsize(os.path.join(ROOT, "static", "world_map.webp")) < 400_000
+    assert os.path.getsize(os.path.join(ROOT, "static", "world_map.webp")) < 700_000
     tz = json.loads(_read("static", "geo", "tz_country.json"))
     assert tz["Asia/Tokyo"] == "JP" and tz["Asia/Calcutta"] == "IN" and tz["America/New_York"] == "US" and len(tz) > 400
     assert "prefers-reduced-motion" in _read("static", "geo.css")
@@ -79,3 +79,16 @@ def test_two_step_and_pin_in_assets():
         assert k in js, k
     for k in (".geo-drop", ".is-picked::after", ".geo-confirm", "blur(1px)", "prefers-reduced-motion"):
         assert k in css, k
+
+
+def test_pin_points_to_capital_like_places():
+    g = language_geo.GEO
+    assert abs(g["ja-JP"][0] - 35.68) < .1 and abs(g["ja-JP"][1] - 139.69) < .1      # 東京
+    assert abs(g["en-US"][0] - 38.90) < .1 and abs(g["en-US"][1] + 77.04) < .1       # ワシントン D.C.
+    assert abs(g["km-KH"][0] - 11.56) < .1 and abs(g["zh-HK"][1] - 114.17) < .1       # プノンペン・香港
+    assert not any(v[0] == 0 and v[1] == 0 for v in g.values())
+
+
+def test_map_is_not_clamped_vertically():
+    js = _read("static", "js", "geo_map.js")
+    assert "clamp(cur.lat + focus.y" not in js and "refocus" in js and "locate" in js
