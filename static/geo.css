@@ -1,4 +1,4 @@
-/* start 画面の背景の世界地図・赤いピン・二段階の選び方（v1.17.33 / v1.17.34）。static/js/start_geo.js と geo_map.js */
+/* start 画面の背景の世界地図・赤いピン・二段階の選び方（v1.17.33 / v1.17.34）、地球モード（v1.17.36）。static/js/start_geo.js・geo_map.js・geo_explore.js */
 #geo-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .85; pointer-events: none; display: none; }
 body.has-geo #geo-bg { display: block; }
 .start-card { position: relative; z-index: 1; }
@@ -38,6 +38,43 @@ body.has-geo .geo-confirm.show { display: flex; animation: geo-up .25s ease-out 
 .geo-c-name { font-size: .72rem; color: #a5b4fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .geo-ok { flex: 0 0 auto; background: #6366f1; color: #fff; font-weight: 700; font-size: .9rem; border-radius: .8rem; padding: .6rem 1.05rem; white-space: nowrap; }
 .geo-ok:active { background: #4f46e5; }
+
+/* ---- 地球モード（List ⇄ Globe）。body.geo-explore のとき、一覧を隠して地図を大きく見せる ---- */
+.geo-switch { display: none; align-items: center; justify-content: center; gap: .7rem; width: 100%; padding: .1rem 0; color: #94a3b8; font-size: .85rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.has-geo .geo-switch { display: flex; }
+.geo-sw-track { position: relative; flex: 0 0 auto; width: 3.1rem; height: 1.8rem; border-radius: 999px; background: #334155; transition: background .2s; }
+.geo-sw-track::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .45); transition: transform .2s; }
+.geo-switch[aria-checked="true"] .geo-sw-track { background: #6366f1; }
+.geo-switch[aria-checked="true"] .geo-sw-track::after { transform: translateX(1.3rem); }
+.geo-switch[aria-checked="false"] .geo-sw-l, .geo-switch[aria-checked="true"] .geo-sw-r { color: #fff; }
+body.geo-explore { overflow: hidden; }
+body.geo-explore #start-search, body.geo-explore #start-grid, body.geo-explore #start-empty, body.geo-explore .geo-slot #geo-pin { display: none; }
+body.geo-explore .start-card { padding: .8rem 1rem; margin-top: .6rem; margin-bottom: 0; }
+body.geo-explore .start-card > * + * { margin-top: .6rem; }
+body.geo-explore #start-form > * + * { margin-top: .5rem; }
+body.geo-explore .mode-opt br, body.geo-explore .mode-opt .text-xs { display: none; }   /* 地図を広く見せるため、モードの説明文は隠す */
+body.geo-explore #geo-bg { pointer-events: auto; touch-action: none; opacity: 1; cursor: grab; }
+body.geo-explore #geo-bg:active { cursor: grabbing; }
+body.geo-picking #geo-bg, body.geo-picking .geo-dock { pointer-events: none; }
+
+#geo-mark { display: none; position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; will-change: transform; }
+#geo-mark.geo-pop .geo-drop { animation: geo-drop .6s cubic-bezier(.3, 1.5, .5, 1) 1; }
+#geo-mark .geo-drop { bottom: .7rem; }
+#geo-mark .geo-label { right: auto; left: 50%; transform: translateX(-50%); top: .5rem; max-width: 9rem; }
+.geo-dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 28rem; z-index: 3; padding: 1.2rem .75rem calc(.6rem + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(2, 6, 23, .94) 70%, rgba(2, 6, 23, 0)); }
+body.geo-explore .geo-dock { display: block; }
+.geo-dock .geo-confirm { position: static; margin-top: .5rem; }
+body.has-geo .geo-dock .geo-confirm { display: flex; visibility: hidden; animation: none; }   /* 場所を取っておく（出たり消えたりしても、地図が動かない） */
+body.has-geo .geo-dock .geo-confirm.show { visibility: visible; animation: geo-up .25s ease-out 1; }
+.geo-hint { min-height: 3.6rem; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0; color: #cbd5e1; font-size: .85rem; }
+.geo-hint[hidden] { display: none; }
+.geo-chips { display: flex; gap: .5rem; overflow-x: auto; padding: .1rem .1rem .25rem; -webkit-overflow-scrolling: touch; }
+.geo-chips:empty { display: none; }
+.geo-chip { position: relative; flex: 0 0 auto; width: 9rem; }
+.geo-chip.is-picked { border-color: #818cf8; background-color: rgba(67, 56, 202, .5); box-shadow: 0 0 0 1px #818cf8 inset; }
+.geo-zoom { position: absolute; right: .75rem; bottom: 100%; margin-bottom: .2rem; display: flex; flex-direction: column; gap: .4rem; }
+.geo-zoom button { width: 2.5rem; height: 2.5rem; border-radius: .8rem; background: rgba(15, 23, 42, .85); border: 1px solid rgba(148, 163, 184, .45); color: #e2e8f0; font-size: .9rem; }
+.geo-zoom button:active { background: #4f46e5; }
 @media (prefers-reduced-motion: reduce) {
-    .geo-ring, #geo-pin.geo-pop .geo-drop, .is-picked::after, body.has-geo .geo-confirm.show { animation: none; }
+    .geo-ring, #geo-pin.geo-pop .geo-drop, #geo-mark.geo-pop .geo-drop, .is-picked::after, body.has-geo .geo-confirm.show, body.has-geo .geo-dock .geo-confirm.show, .geo-sw-track, .geo-sw-track::after { animation: none; transition: none; }
 }

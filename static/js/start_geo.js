@@ -1,4 +1,4 @@
-// start 画面の背景エフェクトと「おすすめ」（v1.17.33、二段階の選び方は v1.17.34）。位置情報は使わない（端末の言語設定とタイムゾーンだけで、端末の中で決める）。
+// start 画面の背景エフェクトと「おすすめ」（v1.17.33、二段階の選び方は v1.17.34、国の色・地球モードとのつなぎは v1.17.36）。位置情報は使わない（端末の言語設定とタイムゾーンだけで、端末の中で決める）。
 //  ・1回目のタップは「選ぶ」だけ: 背景の地図がその場所へ動き、赤いピンが落ちて、カードに ✓ が付く。下の帯のボタン、または、選んだカードをもう一度タップで決定
 //  ・リストをスクロール／検索すると（まだ選んでいないとき）、地図も、その言語の場所へゆっくり動く
 //  ・上に「Recommended」（言語設定とタイムゾーンから、よく使われそうな言語を最大4つ）を出す。下の全言語は、これまでどおり選べる
@@ -22,7 +22,7 @@
         const p = c.split('-')[0];
         if (!byPrimary[p]) byPrimary[p] = n;                   // 同じ言語が複数あるときは、先に並んでいるほう
     });
-    const allBtns = () => Array.from(grid.querySelectorAll('.start-opt, .rec-opt'));
+    const allBtns = () => Array.from(document.querySelectorAll('.start-opt, .rec-opt, .geo-chip'));   // .geo-chip は、地球モードの下の帯の候補（geo_explore.js）
     const btnOf = (name) => Array.from(grid.querySelectorAll('.start-opt')).find((b) => b.value === name);
     const nativeOf = (b) => { const n = b && b.querySelector('span[dir]'); return n ? n.textContent : ''; };
     const flagOf = (b) => { const f = b && b.querySelector('.fl'); return f ? f.textContent : ''; };
@@ -35,9 +35,11 @@
         pin.querySelector('.geo-label').textContent = nativeOf(b);
         pin.classList.remove('geo-pop'); void pin.offsetWidth; pin.classList.add('geo-pop');   // 落ちる動きをやり直す
     }
+    const countriesOf = (name) => (GEO[name] ? GEO[name][2].split(' ').filter(Boolean) : []);
     function fly(name, instant) {
         const g = GEO[name]; if (!g) return;
         window.GeoMap.flyTo(g[0], g[1], instant || reduce);
+        if (window.GeoCountries) window.GeoCountries.setHighlight(countriesOf(name));   // その言語が使われている国を光らせる
         showPin(name);
     }
     const focusFn = () => {                                       // ピンの先（pin は大きさ0の目印）が、地図の中心
@@ -88,7 +90,8 @@
 
     // ---- 二段階の選び方: 1回目＝選ぶ（地図が動く・✓）、2回目（帯のボタン／もう一度のタップ）＝決定 ----
     let picked = null, picking = false;
-    function pick(name) {
+    const pickFns = [], resetFns = [];
+    function pick(name, stay) {                                  // stay: 地図を動かさない（地球モードで、タップした場所の候補から選んだとき）
         picked = name;
         allBtns().forEach((b) => b.classList.toggle('is-picked', b.value === name));
         const b = btnOf(name);
@@ -96,7 +99,12 @@
         bar.querySelector('.geo-c-native').textContent = nativeOf(b);
         bar.querySelector('.geo-c-name').textContent = name;
         bar.classList.remove('show'); void bar.offsetWidth; bar.classList.add('show');
-        fly(name);
+        if (stay) { if (window.GeoCountries) window.GeoCountries.setHighlight(countriesOf(name)); showPin(name); } else fly(name);
+        pickFns.forEach((fn) => fn(name, !!stay));
+    }
+    function clearPick() {
+        picked = null; bar.classList.remove('show');
+        allBtns().forEach((b) => b.classList.remove('is-picked'));
     }
     function confirmPick() {
         const b = picked && btnOf(picked);
@@ -107,17 +115,26 @@
         form.requestSubmit(b);
     }
     document.addEventListener('click', (e) => {
-        const b = e.target.closest ? e.target.closest('.start-opt, .rec-opt') : null;
+        const b = e.target.closest ? e.target.closest('.start-opt, .rec-opt, .geo-chip') : null;
         if (!b || b.dataset.geoGo || !GEO[b.value]) return;
         e.preventDefault();
         if (picking) return;
-        if (picked === b.value) confirmPick(); else pick(b.value);
+        if (picked === b.value) confirmPick(); else pick(b.value, b.classList.contains('geo-chip'));
     }, true);
     document.getElementById('geo-ok').addEventListener('click', confirmPick);
     window.addEventListener('pageshow', () => {               // 戻るボタンで戻ってきたとき、途中の状態を元に戻す
         picking = false; picked = null; bar.classList.remove('show'); document.body.classList.remove('geo-picking');
         allBtns().forEach((b) => { b.classList.remove('is-picked'); b.removeAttribute('data-geo-go'); });
+        resetFns.forEach((fn) => fn());
     });
+
+    // 地球モード（geo_explore.js）が使う入口
+    window.GeoStart = {
+        GEO, names, btnOf, nativeOf, flagOf, focusFn, countriesOf,
+        pick, fly, confirmPick, clearPick, picked: () => picked, busy: () => picking,
+        first: () => (dataEl.dataset.current && GEO[dataEl.dataset.current] ? dataEl.dataset.current : null) || prefs()[0] || 'English',
+        onPick: (fn) => pickFns.push(fn), onReset: (fn) => resetFns.push(fn),
+    };
 
     // ---- スクロール・検索に合わせて動く（まだ選んでいないとき） ----
     let tm = 0;
@@ -144,7 +161,8 @@
 
     // ---- はじめ ----
     window.GeoMap.init(canvas, focusFn);
-    const first = (dataEl.dataset.current && GEO[dataEl.dataset.current] ? dataEl.dataset.current : null) || prefs()[0] || 'English';
+    if (window.GeoCountries) window.GeoCountries.load(dataEl.dataset.countries);   // 国の形（あとから読み込む。読めるまでは、色が付かないだけ）
+    const first = window.GeoStart.first();
     document.body.classList.add('has-geo');
     fly(first, true);
     window.GeoMap.resize();
@@ -156,7 +174,7 @@
     const tzUrl = dataEl.dataset.tz;
     const run = (tzMap) => {
         const sec = renderRecommended(recommend(countryOf(tzMap)));
-        if (sec && !dataEl.dataset.current && !picked) { const f = sec.querySelector('.rec-opt'); if (f) fly(f.value, true); }
+        if (sec && !dataEl.dataset.current && !picked && !document.body.classList.contains('geo-explore')) { const f = sec.querySelector('.rec-opt'); if (f) fly(f.value, true); }
     };
     if (tzUrl && window.fetch) fetch(tzUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null).then(run);
     else run(null);

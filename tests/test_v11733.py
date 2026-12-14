@@ -16,7 +16,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.35"
+    assert APP_VERSION == "1.17.36"
 
 
 def test_all_languages_have_a_place():
@@ -65,7 +65,7 @@ def test_js_rules():
 
 def test_precached_by_service_worker():
     body = app.test_client().get("/sw.js").get_data(as_text=True)
-    for f in ("world_map.webp", "geo/tz_country.json", "js/geo_map.js", "js/start_geo.js", "geo.css"):
+    for f in ("world_map.webp", "geo/tz_country.json", "geo/countries.json", "js/geo_map.js", "js/geo_countries.js", "js/geo_touch.js", "js/geo_explore.js", "js/start_geo.js", "geo.css"):
         assert f in body, f
 
 

@@ -15,7 +15,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <!-- 背景の世界地図（static/js/start_geo.js）。言語を選ぶと、その場所へ動く。位置情報は使わない -->
     <canvas id="geo-bg" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" aria-hidden="true"></canvas>
-    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}">{{ geo|tojson }}</script>
+    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <div class="start-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-5 my-6">
         <div class="space-y-3">
             <!-- 左にアイコン、右にタイトル・サブタイトル -->
@@ -50,6 +50,13 @@
                     <span class="leading-tight">Offline<br><span class="text-xs font-normal text-slate-400">History &amp; phrasebook</span></span>
                 </label>
             </fieldset>
+
+            <!-- List ⇄ Globe（static/js/geo_explore.js。地図があるときだけ出る。選んだ方は、この端末に覚えておく） -->
+            <button type="button" id="geo-switch" class="geo-switch" role="switch" aria-checked="false" aria-label="List or Globe">
+                <span class="geo-sw-l"><i class="fa-solid fa-list"></i> List</span>
+                <span class="geo-sw-track" aria-hidden="true"></span>
+                <span class="geo-sw-r"><i class="fa-solid fa-earth-asia"></i> Globe</span>
+            </button>
 
             <input id="start-search" type="search" autocomplete="off" placeholder="Search languages..."
                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400">
@@ -89,6 +96,14 @@
         {% endif %}
     </div>
 
+    <!-- 地球モードの、動く赤いピンと、下の帯（候補・決定）。カードの外に置く（カードのぼかしが、固定の位置を狂わせるため） -->
+    <div id="geo-mark" aria-hidden="true"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
+    <div id="geo-dock" class="geo-dock">
+        <div class="geo-zoom"><button type="button" id="geo-zin" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button><button type="button" id="geo-zout" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button></div>
+        <p id="geo-hint" class="geo-hint"><i class="fa-solid fa-hand-pointer"></i> Tap a place on the map</p>
+        <div id="geo-chips" class="geo-chips"></div>
+    </div>
+
     <div id="start-loading" class="hidden fixed inset-0 bg-slate-950/90 flex flex-col items-center justify-center gap-3 z-50">
         <i class="fa-solid fa-spinner fa-spin text-3xl text-indigo-400"></i>
         <p class="text-sm text-slate-300">Preparing your language...</p>
@@ -96,6 +111,8 @@
 
     <script src="{{ url_for('static', filename='js/pwa.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}"></script>
     <script>
         // 言語を選んだあとの画面で、「はじめの案内」を出すための印（static/js/welcome.js が読む）
         document.getElementById('start-form').addEventListener('submit', () => { try { sessionStorage.setItem('tl_after_start', '1'); } catch (e) {} });
@@ -148,5 +165,6 @@
         });
     </script>
     <script src="{{ url_for('static', filename='js/start_geo.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/geo_explore.js', v=asset_v) }}"></script>
 </body>
 </html>
