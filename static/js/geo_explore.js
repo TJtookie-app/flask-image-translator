@@ -8,16 +8,12 @@
     const sw = document.getElementById('geo-switch'), dock = document.getElementById('geo-dock');
     const chips = document.getElementById('geo-chips'), hint = document.getElementById('geo-hint'), mark = document.getElementById('geo-mark');
     const bar = document.getElementById('geo-confirm'), form = document.getElementById('start-form'), card = document.querySelector('.start-card');
-    if (!S || !M || !C || !T || !sw || !dock || !chips || !mark || !bar || !form || !card) return;
+    if (!S || !M || !C || !T || !window.GeoCands || !sw || !dock || !chips || !mark || !bar || !form || !card) return;
     const KEY = 'tl_geo_mode_v1', LIST_SCALE = 6.5, EXPLORE_SCALE = 4;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let on = false, markAt = null, tapPt = null;
 
-    const km = (a, b, c, d) => {                                 // 2点の距離（km）
-        const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
-        return 12742 * Math.asin(Math.sqrt(h));
-    };
-    const flagOfCode = (cc) => (/^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65) : '');
+    const flagOfCode = window.GeoCands.flagOfCode;
     const centerFn = () => {                                     // カード（上）と帯（下）のあいだの、まん中
         const top = card.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top, h = window.innerHeight;
         return { x: 0.5, y: Math.max(0.3, Math.min(0.7, (top + bot) / 2 / h)) };
@@ -41,14 +37,7 @@
     M.onFrame(placeMark);
 
     // ---- タップした場所の候補（その国で使われる言語を先に。なければ、近い言語） ----
-    function candidates(lat, lon, code) {
-        const all = S.names.map((n) => {
-            const g = S.GEO[n], d = km(lat, lon, g[0], g[1]), i = code ? g[2].split(' ').indexOf(code) : -1;
-            return { n, d, k: i >= 0 ? i * 1500 + d : (d < 650 ? 100000 + d : 1e9 + d) };
-        }).sort((a, b) => a.k - b.k);
-        const near = all.filter((x) => x.k < 1e9);
-        return (near.length ? near.slice(0, 8) : all.slice(0, 3)).map((x) => x.n);   // 海のまん中などは、いちばん近い3つ
-    }
+    const candidates = (lat, lon, code) => window.GeoCands.find(S.GEO, S.names, lat, lon, code);
     function showChips(list) {
         chips.replaceChildren();
         list.forEach((n) => {
@@ -112,5 +101,8 @@
     if (window.ResizeObserver) new ResizeObserver(() => { if (on) M.refocus(); }).observe(dock);
 
     let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
-    if (saved === 'globe') enter(true);
+    let globeOff = false;                                        // 設定の「地球モード」をオフにしているときは、スイッチを出さず、List のまま（v1.17.39）
+    try { globeOff = JSON.parse(localStorage.getItem('tl_settings_v1') || '{}').globe === false; } catch (e) {}
+    if (globeOff) sw.style.display = 'none';
+    else if (saved === 'globe') enter(true);
 })();

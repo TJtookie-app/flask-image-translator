@@ -116,6 +116,7 @@ def register(app):
             current=current,
             recent=[n for n in session.get("recent", []) if is_supported(n)],
             auto=AUTO,
+            geo=start_geo(),   # Globe（v1.17.39）: 言語ごとの座標・国コード
             ui=get_ui(),
             ui_code=get_lang_code(get_ui_lang() or "English"),
             ui_rtl=is_rtl(get_ui_lang() or "English"),

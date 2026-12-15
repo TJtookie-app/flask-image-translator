@@ -196,6 +196,17 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.39 の変更
+
+言語選び（From/To、`/select-language`）にも Globe。
+
+- 言語選びの画面に、start 画面と同じ「List ⇄ Globe」のスイッチ（アイコンだけ。新しい文言なし）。Globe では、地図をタップ → その場所の国が光り、赤いピンが立ち、候補の言語が下の帯に並ぶ → 候補をタップで選ぶ（ラジオが選ばれる）→ いつもの確定ボタン（下の帯に移る。`form="lang-form"`）で決定。いまの言語は、開いたときに地図の上で選ばれている。From のときの Auto-detect は、List に戻して選ぶ。
+- **地図のコード・画像・国の形（約0.8MB）は、Globe を初めて開くときに読み込む**（開いただけでは読み込まない。入口の `lang_globe.js` だけ最初に読む）。選んだ方は `tl_lang_globe_v1`（start 画面の `tl_geo_mode_v1` とは別）。
+- **設定に「地球モード」のオン/オフ**（`set-globe`、`tl_settings_v1` の `globe`、既定オン）。オフにすると、言語選びと start 画面の両方で、スイッチを出さず、List のまま（Globe を覚えていても、地図は読み込まない）。新しい文言 `set_globe`（ja/en のみ。ほかの言語は English で補われ、初めて開いたとき自動で翻訳される）。
+- 候補を出す処理は、`static/js/geo_cands.js` に共通化（start 画面の `geo_explore.js` も使う）。`select_language` のルートは `geo=start_geo()` を渡す。`static/langglobe.css`（言語選び用の見た目。部品は `geo.css` を使う）。
+- 言語選びの画面には、「Near me」は付けていない（start 画面のみ）。位置情報の API は、これまでどおり `geo_locate.js` だけ。
+- テスト: `tests/test_v11739.py`、`python tests/e2e_v11739.py`（開いただけでは読み込まない・Globe で東京→Japanese→確定・From でパリ→French・List に戻る・設定オフ・320×568・動きを減らす設定）。
+
 ## v1.17.38 の変更
 
 - **start 画面のサブタイトル**: 小さい iPhone（幅320px など）で「AI Universal Translator」が2行に折り返していたのを、1行に（`.start-sub`＝`white-space: nowrap`、文字は `clamp(.64rem, 3.3vw, .75rem)`）。

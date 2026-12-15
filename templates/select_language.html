@@ -9,9 +9,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='look.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='geo.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='langglobe.css', v=asset_v) }}">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
-    <div class="max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-4">
+    <canvas id="geo-bg" aria-hidden="true"></canvas>
+    <div class="lg-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-4">
             <h2 class="text-lg font-bold text-white flex items-center gap-2">
                 <i class="fa-solid fa-globe text-indigo-400"></i> {{ ui.select_language }}
@@ -20,6 +23,13 @@
                 <i class="fa-solid fa-xmark"></i>
             </a>
         </div>
+
+        <!-- List ⇄ Globe（static/js/lang_globe.js。選んだ方は端末に覚える。設定の「地球モード」でオフにできる） -->
+        <button type="button" id="geo-switch" class="geo-switch lg-switch" role="switch" aria-checked="false" aria-label="List / Globe">
+            <span class="geo-sw-l"><i class="fa-solid fa-list"></i></span>
+            <span class="geo-sw-track" aria-hidden="true"></span>
+            <span class="geo-sw-r"><i class="fa-solid fa-earth-asia"></i></span>
+        </button>
 
         <input id="lang-search" type="search" autocomplete="off" placeholder="{{ ui.search_lang }}"
                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400">
@@ -37,9 +47,9 @@
         </label>
         {% endmacro %}
 
-        <form action="{{ url_for('set_language') }}" method="POST" class="space-y-3">
+        <form id="lang-form" action="{{ url_for('set_language') }}" method="POST" class="space-y-3">
             <input type="hidden" name="lang_type" value="{{ lang_type }}">
-            <div class="max-h-80 overflow-y-auto pr-1 space-y-3">
+            <div id="lang-scroll" class="max-h-80 overflow-y-auto pr-1 space-y-3">
                 {% if lang_type == 'source' %}
                 <div class="grid grid-cols-1 gap-2" id="auto-group">
                     {{ option(auto, ui.auto_detect, '', 'auto detect') }}
@@ -75,7 +85,7 @@
                 <p id="no-results" class="hidden text-center text-sm text-slate-400 py-4">{{ ui.no_results }}</p>
             </div>
 
-            <button type="submit" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-2xl shadow-lg transition">
+            <button type="submit" id="lang-confirm" form="lang-form" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-2xl shadow-lg transition">
                 {{ ui.confirm }}
             </button>
         </form>
@@ -102,5 +112,14 @@
         if (checked) checked.closest('label').scrollIntoView({ block: 'nearest' });
     </script>
     <script src="{{ url_for('static', filename='js/lang_voice.js', v=asset_v) }}"></script>
+    <!-- Globe（地図の画像・国の形・コードは、Globe を初めて開くときに読み込む） -->
+    <div id="geo-mark" aria-hidden="true"><span class="geo-ring"></span><span class="geo-drop"><span class="geo-flag"></span></span><span class="geo-label"></span></div>
+    <div id="geo-dock" class="geo-dock">
+        <div class="geo-zoom"><button type="button" id="geo-zin" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button><button type="button" id="geo-zout" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button></div>
+        <p id="geo-hint" class="geo-hint"><i class="fa-solid fa-hand-pointer"></i></p>
+        <div id="geo-chips" class="geo-chips"></div>
+    </div>
+    <script id="geo-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-touch-js="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}" data-cands-js="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
+    <script src="{{ url_for('static', filename='js/lang_globe.js', v=asset_v) }}"></script>
 </body>
 </html>
