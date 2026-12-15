@@ -12,5 +12,17 @@
 .cs-opt.is-active { background: var(--accent-soft); }
 .cs-opt[aria-selected="true"] { font-weight: 700; color: var(--accent-text); }
 .cs-empty { color: var(--text3); text-align: center; }
-.cs-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }   /* 元の <select>。値の元として残す（Playwright など、見える要素を要求する操作も通る） */
+.cs-native { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; margin: 0 !important; opacity: 0; pointer-events: none; }   /* 元の <select>。値の元として残す（Playwright など、見える要素を要求する操作も通る） */
 @media (prefers-reduced-motion: no-preference) { .cs-btn i { transition: transform .15s; } }
+/* v1.17.41: 見出し・区切り・無効・各画面での並び */
+.cs-head { padding: .5rem .75rem .2rem; font-size: .72rem; font-weight: 700; color: var(--text3); }
+.cs-sep { height: 1px; margin: .3rem .5rem; background: var(--line2); }
+.cs-in:disabled { opacity: .5; }
+.cs-btn:disabled { opacity: .5; }
+.ear-lang .cs-in { min-height: 2.75rem; border-radius: .9rem; font-size: .9rem; }
+.money-pair .cs-wrap:has(+ #money-from) { grid-area: from; }
+.money-pair .cs-wrap:has(+ #money-to) { grid-area: to; }
+.money-pair .cs-in { min-height: 2.75rem; }
+.cs-wrap { min-width: 0; }
+.chat-card .cs-in { padding: .45rem 1.9rem .45rem .55rem; font-size: .85rem; min-height: 2.25rem; text-overflow: ellipsis; }
+.chat-card .cs-btn { width: 1.9rem; }

@@ -65,6 +65,7 @@ function mFillCurrencySelect(sel, current, firstCodes) {
     all.filter(c => !first.includes(c)).forEach(c => sel.appendChild(mOption(c, c + ' ' + mCurName(c))));
     if (current && !all.includes(current)) sel.insertBefore(mOption(current, current + ' ' + mCurName(current)), sel.firstChild);
     sel.value = current;
+    if (sel.dataset.csPlaceholder && typeof ComboSelect !== 'undefined') ComboSelect.attach(sel);   // 検索できる一覧（v1.17.41）
 }
 
 function renderMoneyWhere() {

@@ -1,0 +1,4 @@
+/* スクロールバーを、配色に合わせる（v1.17.41）。PC のブラウザで、ダークの画面に白いバーが浮かないように。iPhone は、もともと目立たない。
+   scrollbar-color を付けると、そのバーは標準の形になる（::-webkit-scrollbar の指定は効かなくなる）ので、対象は「縦にスクロールする一覧」だけ */
+[class*="overflow-y-auto"], .cs-list, .wl-box { scrollbar-width: thin; scrollbar-color: var(--text4) transparent; }
+html[data-theme=light] [class*="overflow-y-auto"], html[data-theme=light] .cs-list, html[data-theme=light] .wl-box { scrollbar-color: var(--text3) transparent; }

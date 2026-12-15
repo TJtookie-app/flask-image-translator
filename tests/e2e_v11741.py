@@ -1,0 +1,102 @@
+"""v1.17.41: 検索できる選択リストを、会話・イヤホン・用語集・通貨にも。スクロールバー。使い方: python tests/e2e_v11741.py"""
+import os, sys, threading
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "tests"))
+import conftest  # noqa: F401
+from werkzeug.serving import make_server
+from app import app
+from limits import limiter
+limiter.reset()
+srv = make_server("127.0.0.1", 5196, app, threaded=True)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+B = "http://127.0.0.1:5196"
+fails = []
+def check(name, cond, info=""):
+    print(("OK   " if cond else "FAIL ") + name + ("" if cond or not info else "  " + str(info)))
+    if not cond: fails.append(name)
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    def new(w=390, h=844, theme=None, path="/offline"):
+        ctx = br.new_context(viewport={"width": w, "height": h}, service_workers="block", locale="ja-JP", timezone_id="Asia/Tokyo")
+        ctx.route("**/*", lambda r: r.abort() if not r.request.url.startswith(B) else r.continue_())
+        if theme: ctx.add_init_script("localStorage.setItem('tl_settings_v1', JSON.stringify({theme: '%s'}))" % theme)
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(B + "/start"); pg.wait_for_timeout(300)
+        pg.evaluate("fetch('/set-display-language',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'ui_lang=Japanese'})"); pg.wait_for_timeout(300)
+        pg.goto(B + path); pg.wait_for_timeout(900)
+        return ctx, pg, errs
+    # --- 会話（オンラインの画面）
+    ctx, pg, errs = new(path="/")
+    pg.evaluate("switchTab('conversation'); 0"); pg.wait_for_timeout(500)
+    check("会話A・Bが検索付きになった", pg.locator("#chat-card-A .cs-in").count() == 1 and pg.locator("#chat-card-B .cs-in").count() == 1)
+    pg.evaluate("setSpeaker('B'); 0"); pg.wait_for_timeout(100)
+    pg.click("#chat-card-A .cs-btn"); pg.wait_for_timeout(200)
+    sp = pg.evaluate("speaker")
+    check("▼を押しても話者は切り替わらない（A のカードを押したが B のまま）", sp == "B", sp)
+    n = pg.locator("#chat-card-A .cs-opt").count()
+    check("全言語が出る（80以上）", n >= 80, n)
+    heads = pg.locator("#chat-card-A .cs-head").count()
+    check("絞り込まないときは地域の見出しが出る", heads >= 3, heads)
+    pg.fill("#chat-card-A .cs-in", "korean"); pg.wait_for_timeout(150)
+    check("英語名で絞れる・見出しは消える", pg.locator("#chat-card-A .cs-opt").count() >= 1 and pg.locator("#chat-card-A .cs-head").count() == 0)
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
+    v = pg.input_value("#conv-lang-A")
+    check("Enter で選べて、元の select と保存が変わる", v == "Korean" and "Korean" in (pg.evaluate("localStorage.getItem(CKEY)") or ""), v)
+    check("話者は B のまま（キーでも切り替わらない）", pg.evaluate("speaker") == "B")
+    pg.evaluate("document.getElementById('conv-lang-B').value = 'French'; 0"); pg.wait_for_timeout(100)
+    check("コードが value を入れると、表示が追いつく", pg.input_value("#chat-card-B .cs-in") == pg.evaluate("document.getElementById('conv-lang-B').selectedOptions[0].textContent"))
+    pg.screenshot(path="/tmp/geo/c41_conv.png")
+    # --- イヤホン
+    pg.evaluate("Ear.open(); 0"); pg.wait_for_timeout(600)
+    check("イヤホンの from/to が検索付き", pg.locator("#ear-from").evaluate("e => !!e.previousElementSibling && e.previousElementSibling.classList.contains('cs-wrap')") and pg.locator("#ear-to").evaluate("e => !!e.previousElementSibling && e.previousElementSibling.classList.contains('cs-wrap')"))
+    pg.evaluate("document.getElementById('ear-to').value = 'Spanish'; 0"); pg.wait_for_timeout(100)
+    check("イヤホン: 値を入れると表示が追いつく", pg.evaluate("document.querySelector('#ear-to').previousElementSibling.querySelector('.cs-in').value") == "Español")
+    pg.evaluate("document.getElementById('ear-from').disabled = true; 0"); pg.wait_for_timeout(100)
+    check("イヤホン: 無効にすると検索欄も無効", pg.evaluate("document.querySelector('#ear-from').previousElementSibling.querySelector('.cs-in').disabled"))
+    pg.evaluate("document.getElementById('ear-from').disabled = false; 0")
+    pg.screenshot(path="/tmp/geo/c41_ear.png")
+    check("エラーなし(会話・イヤホン)", not errs, errs)
+    ctx.close()
+    # --- 通貨・用語集（オフライン画面）
+    ctx, pg, errs = new()
+    pg.evaluate("document.getElementById('tab-money').classList.remove('hidden'); 0"); pg.wait_for_timeout(500)
+    check("通貨 3つが検索付き", pg.locator("#tab-money .cs-in").count() == 3, pg.locator("#tab-money .cs-in").count())
+    pg.locator("#tab-money .cs-in").nth(1).click(); pg.wait_for_timeout(200)
+    n = pg.locator("#tab-money .cs-wrap.is-open .cs-opt").count()
+    check("通貨: 全部が出る（100以上）", n >= 100, n)
+    check("通貨: 区切りが出る", pg.locator("#tab-money .cs-wrap.is-open .cs-sep").count() == 1)
+    pg.fill("#tab-money .cs-wrap.is-open .cs-in", "eur"); pg.wait_for_timeout(150)
+    txt = pg.locator("#tab-money .cs-wrap.is-open .cs-opt").all_inner_texts()
+    check("通貨: eur で EUR が出る", any(t.startswith("EUR") for t in txt), txt[:3])
+    pg.locator("#tab-money .cs-wrap.is-open .cs-opt", has_text="EUR").first.click(); pg.wait_for_timeout(300)
+    check("通貨: 選ぶと元の select が変わる", pg.input_value("#money-from") == "EUR", pg.input_value("#money-from"))
+    box = lambda s: pg.evaluate("(s)=>{const r=document.querySelector(s).getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width)]}", s)
+    a, b = box("#tab-money .money-pair .cs-wrap:nth-of-type(1)"), box("#tab-money .money-pair .cs-wrap:nth-of-type(2)")
+    check("通貨: 換算元が上・換算先が下、幅は同じ", a[1] < b[1] and abs(a[2] - b[2]) < 3, (a, b))
+    pg.evaluate("document.getElementById('hf-gl') && document.getElementById('hf-gl').click(); 0"); pg.wait_for_timeout(300)
+    pg.evaluate("setHistFilter('gl'); 0"); pg.wait_for_timeout(300)
+    check("用語集の言語が検索付き", pg.locator("#gl-to").evaluate("e => e.previousElementSibling && e.previousElementSibling.classList.contains('cs-wrap')"))
+    pg.screenshot(path="/tmp/geo/c41_money.png")
+    check("エラーなし(通貨・用語集)", not errs, errs)
+    # --- スクロールバー
+    sbc = pg.evaluate("getComputedStyle(document.getElementById('phrase-list')).scrollbarColor")
+    check("フレーズ一覧のバーが配色に合っている（白くない）", "255, 255, 255" not in sbc and sbc != "auto", sbc)
+    ctx.close()
+    ctx, pg, errs = new(theme="light")
+    sbc = pg.evaluate("getComputedStyle(document.getElementById('phrase-list')).scrollbarColor")
+    check("ライト配色でもバーの色が付く", sbc != "auto", sbc)
+    pg.evaluate("document.getElementById('tab-money').classList.remove('hidden'); 0"); pg.wait_for_timeout(400)
+    pg.locator("#tab-money .cs-in").nth(0).click(); pg.wait_for_timeout(200)
+    pg.screenshot(path="/tmp/geo/c41_light.png")
+    ctx.close()
+    # --- 320px
+    ctx, pg, errs = new(w=320, path="/")
+    pg.evaluate("switchTab('conversation'); 0"); pg.wait_for_timeout(500)
+    ov = pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+    check("320px: 横にはみ出さない", not ov)
+    pg.screenshot(path="/tmp/geo/c41_320.png")
+    ctx.close(); br.close()
+print("\nALL OK" if not fails else "\nFAILED: %s" % fails)
+sys.exit(1 if fails else 0)

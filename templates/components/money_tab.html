@@ -26,14 +26,14 @@
     <section class="money-card space-y-2" aria-label="{{ ui.money_amount }}">
         <div class="flex items-center gap-2">
             <label class="text-xs text-slate-300 w-24 flex-shrink-0" for="money-home">{{ ui.money_home }}</label>
-            <select id="money-home" onchange="moneySetHome(this.value)" class="money-select flex-1"></select>
+            <select id="money-home" onchange="moneySetHome(this.value)" data-cs-placeholder="{{ ui.money_search }}" data-cs-empty="{{ ui.no_results }}" data-cs-label="{{ ui.money_home }}" class="money-select flex-1"></select>
         </div>
         <input id="money-amount" type="text" inputmode="decimal" autocomplete="off" aria-label="{{ ui.money_amount }}" value="1000"
                oninput="moneyConvert()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-lg font-semibold text-slate-100 text-right">
         <div class="money-pair">
-            <select id="money-from" onchange="moneyConvert(true)" aria-label="{{ ui.money_from }}" class="money-select"></select>
+            <select id="money-from" onchange="moneyConvert(true)" aria-label="{{ ui.money_from }}" data-cs-placeholder="{{ ui.money_search }}" data-cs-empty="{{ ui.no_results }}" class="money-select"></select>
             <button type="button" onclick="moneySwap()" aria-label="{{ ui.money_swap }}" class="money-swap"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-            <select id="money-to" onchange="moneyConvert(true)" aria-label="{{ ui.money_to }}" class="money-select"></select>
+            <select id="money-to" onchange="moneyConvert(true)" aria-label="{{ ui.money_to }}" data-cs-placeholder="{{ ui.money_search }}" data-cs-empty="{{ ui.no_results }}" class="money-select"></select>
         </div>
         <p id="money-result" dir="auto" class="text-2xl font-extrabold text-emerald-300 text-right break-words" role="status" aria-live="polite">—</p>
         <p id="money-rate-line" dir="auto" class="text-xs text-slate-400 text-right"></p>

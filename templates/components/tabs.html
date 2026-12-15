@@ -130,7 +130,7 @@
         <div id="chat-card-{{ side }}" onclick="setSpeaker('{{ side }}')" role="button" tabindex="0"
              class="chat-card rounded-2xl p-2.5 border-2 border-slate-800 bg-slate-950/50 cursor-pointer transition min-w-0 space-y-1.5">
             <span class="text-xs font-semibold {{ 'text-indigo-400' if side == 'A' else 'text-emerald-400' }}">{{ label }}</span>
-            <select id="conv-lang-{{ side }}" aria-label="{{ label }}" onclick="event.stopPropagation()"
+            <select id="conv-lang-{{ side }}" aria-label="{{ label }}" data-cs-placeholder="{{ ui.search_lang }}" data-cs-empty="{{ ui.no_results }}" data-cs-stop onclick="event.stopPropagation()"
                     class="w-full bg-slate-800 text-slate-100 text-sm rounded-xl px-2 py-2 border border-slate-700 focus:outline-none focus:border-indigo-500"></select>
         </div>
         {% endfor %}

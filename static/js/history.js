@@ -150,11 +150,13 @@ function populateLangSelect(sel, selected) {
             const o = document.createElement('option');
             o.value = l.name;
             o.textContent = l.native + (l.region === 'beta' ? ' β' : '');
+            o.dataset.search = l.name + ' ' + l.code + ' ' + (labels[k] || '');   // 検索（v1.17.41）: 英語名・コード・地域名
             g.appendChild(o);
         });
         sel.appendChild(g);
     });
     sel.value = selected;
+    if (sel.dataset.csPlaceholder && typeof ComboSelect !== 'undefined') ComboSelect.attach(sel);   // 検索できる一覧（v1.17.41）
 }
 
 function addGlossaryTerm(ev) {

@@ -279,7 +279,7 @@
                    class="w-full px-3 py-2 rounded-xl bg-slate-950/70 text-slate-100 border border-slate-800 focus:outline-none focus:border-indigo-500 placeholder-slate-400 text-sm">
             <div class="flex gap-2 items-center">
                 <span class="text-xs text-slate-400 flex-shrink-0">{{ ui.glossary_target }}</span>
-                <select id="gl-to" class="min-w-0 flex-1 bg-slate-800 text-slate-100 text-sm rounded-xl px-2 py-2 border border-slate-700"></select>
+                <select id="gl-to" aria-label="{{ ui.search_lang }}" data-cs-placeholder="{{ ui.search_lang }}" data-cs-empty="{{ ui.no_results }}" class="min-w-0 flex-1 bg-slate-800 text-slate-100 text-sm rounded-xl px-2 py-2 border border-slate-700"></select>
                 <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition flex-shrink-0">{{ ui.glossary_add }}</button>
             </div>
         </form>

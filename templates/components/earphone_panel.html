@@ -6,9 +6,9 @@
     </div>
 
     <div class="ear-langs">
-        <label class="ear-lang"><span>{{ ui.ear_from }}</span><select id="ear-from" aria-label="{{ ui.ear_from }}"></select></label>
+        <label class="ear-lang"><span>{{ ui.ear_from }}</span><select id="ear-from" aria-label="{{ ui.ear_from }}" data-cs-placeholder="{{ ui.search_lang }}" data-cs-empty="{{ ui.no_results }}"></select></label>
         <button type="button" id="ear-swap" class="ear-swap" onclick="Ear.swap()" aria-label="{{ ui.ear_swap }}" title="{{ ui.ear_swap }}"><i class="fa-solid fa-right-left"></i></button>
-        <label class="ear-lang"><span>{{ ui.ear_to }}</span><select id="ear-to" aria-label="{{ ui.ear_to }}"></select></label>
+        <label class="ear-lang"><span>{{ ui.ear_to }}</span><select id="ear-to" aria-label="{{ ui.ear_to }}" data-cs-placeholder="{{ ui.search_lang }}" data-cs-empty="{{ ui.no_results }}"></select></label>
     </div>
     <p id="ear-warn" class="ear-warn hidden" role="status">{{ ui.warn_same_chat }}</p>
 
