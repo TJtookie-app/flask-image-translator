@@ -1,0 +1,16 @@
+/* 検索できる選択リスト（v1.17.40。static/js/combo_select.js）。色は theme.css の変数（ライト・ダーク・高コントラストに追従） */
+.cs-wrap { position: relative; }
+.cs-in { width: 100%; min-height: 2.5rem; padding: .5rem 2.6rem .5rem .75rem; border-radius: .75rem; font-size: .875rem; background: var(--card2); color: var(--text); border: 1px solid var(--line2); }
+.cs-in::placeholder { color: var(--text3); }
+.cs-in:focus { outline: none; border-color: var(--accent); }
+.cs-btn { position: absolute; right: 0; top: 0; bottom: 0; width: 2.6rem; display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: .8rem; border-radius: 0 .75rem .75rem 0; }
+.cs-wrap.is-open .cs-btn i { transform: rotate(180deg); }
+.cs-list { position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + .25rem); max-height: min(18rem, 50vh); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--card); border: 1px solid var(--line2); border-radius: .75rem; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); padding: .25rem; }
+.cs-list[hidden] { display: none; }
+.cs-opt, .cs-empty { padding: .6rem .75rem; border-radius: .55rem; font-size: .9rem; color: var(--text); }
+.cs-opt { cursor: pointer; }
+.cs-opt.is-active { background: var(--accent-soft); }
+.cs-opt[aria-selected="true"] { font-weight: 700; color: var(--accent-text); }
+.cs-empty { color: var(--text3); text-align: center; }
+.cs-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }   /* 元の <select>。値の元として残す（Playwright など、見える要素を要求する操作も通る） */
+@media (prefers-reduced-motion: no-preference) { .cs-btn i { transition: transform .15s; } }

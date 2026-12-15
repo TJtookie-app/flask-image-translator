@@ -196,6 +196,13 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.40 の変更
+
+- フレーズ集の言語選びを「検索バー＋▼ボタン」に変更（`static/js/combo_select.js`, `static/combo.css`）。
+  - ▼を押すと従来と同じ全言語の一覧、文字を打つと名前・コードで絞り込み。
+  - 元の `<select>` は値の保持用に残してあり、保存・切替の動作は従来どおり。
+  - オフライン画面のフレーズ集でも同じ動作。
+
 ## v1.17.39 の変更
 
 言語選び（From/To、`/select-language`）にも Globe。

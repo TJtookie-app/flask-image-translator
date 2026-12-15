@@ -22,6 +22,7 @@ function pbInitControls() {
         const l = langByName(name);
         const o = document.createElement('option');
         o.value = name; o.textContent = l ? l.native : name;
+        o.dataset.search = name + ' ' + (l ? l.code : '');            // 英語名・コードでも探せる（母語名は、表示の文字が対象）
         sel.appendChild(o);
     });
     let saved = null;
@@ -34,6 +35,7 @@ function pbInitControls() {
         renderPhrasebook();
     });
     $('phrase-search').addEventListener('input', renderPhrasebook);
+    if (typeof ComboSelect !== 'undefined') ComboSelect.attach(sel);                                        // 検索できる選択リストにする（v1.17.40。元の select は値の元として残る）
 }
 
 function phraseCard(text, meaning, code) {
