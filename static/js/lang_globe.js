@@ -1,16 +1,16 @@
-// 言語選びの画面（/select-language）の「List ⇄ Globe」（v1.17.39）。Globe では、地図をタップして、その場所の言語を選ぶ。
+// 言語選びの画面（/select-language）の「List / Earth / Globe」の Globe（v1.17.39。3択は v1.17.42）。Globe では、地図をタップして、その場所の言語を選ぶ。
 // 選んだ言語は、ふだんの一覧と同じ（ラジオボタン）。決定は、いつもの確定ボタン。位置情報は使わない。
 // 地図のコードと画像（約0.8MB）は、Globe を初めて開くときに読み込む（開いただけでは読み込まない）。
 (function () {
-    const sw = document.getElementById('geo-switch'), dataEl = document.getElementById('geo-data');
+    const dataEl = document.getElementById('geo-data');
     const dock = document.getElementById('geo-dock'), chips = document.getElementById('geo-chips'), hint = document.getElementById('geo-hint');
     const mark = document.getElementById('geo-mark'), canvas = document.getElementById('geo-bg');
     const form = document.getElementById('lang-form'), ok = document.getElementById('lang-confirm'), card = document.querySelector('.lg-card');
-    if (!sw || !dataEl || !dock || !chips || !mark || !canvas || !form || !ok || !card) return;
-    const KEY = 'tl_lang_globe_v1', SCALE = 4;
+    if (!window.GeoModes || !dataEl || !dock || !chips || !mark || !canvas || !form || !ok || !card) return;
+    const SCALE = 4;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let off = false; try { off = JSON.parse(localStorage.getItem('tl_settings_v1') || '{}').globe === false; } catch (e) {}   // 設定の「地球モード」
-    if (off) { sw.style.display = 'none'; return; }
+    if (off) return;                                             // （3択の表示は、geo_modes.js が隠している）
     let GEO = {}; try { GEO = JSON.parse(dataEl.textContent) || {}; } catch (e) {}
     const radios = Array.from(form.querySelectorAll('input[name=target_lang]')), info = {};
     radios.forEach((r) => {                                      // 言語ごとの、旗・母語名（一覧の表示から読む）
@@ -82,8 +82,8 @@
     chips.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.geo-chip'); if (b) choose(b.value); });
 
     function enter(instant) {
-        on = true; try { localStorage.setItem(KEY, 'globe'); } catch (e) {}
-        document.body.classList.add('has-geo', 'geo-explore'); sw.setAttribute('aria-checked', 'true');
+        on = true;
+        document.body.classList.add('has-geo', 'geo-explore');
         dock.appendChild(ok);                                    // 確定ボタンは、下の帯（カードの外）へ。form="lang-form" なので、そのまま送れる
         boot().then(() => {
             if (!on) return;
@@ -94,16 +94,15 @@
         }).catch(() => leave());                                 // 地図が読み込めなければ、List に戻す
     }
     function leave() {
-        on = false; try { localStorage.setItem(KEY, 'list'); } catch (e) {}
+        on = false;
         if (T) T.stop();
-        document.body.classList.remove('has-geo', 'geo-explore'); sw.setAttribute('aria-checked', 'false');
+        document.body.classList.remove('has-geo', 'geo-explore');
         form.appendChild(ok); placeMark();
         const r = radios.find((x) => x.checked); if (r) r.closest('label').scrollIntoView({ block: 'nearest' });
     }
-    sw.addEventListener('click', () => (on ? leave() : enter(false)));
+    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Earth / Globe の切り替え（geo_modes.js）
     const zoom = (f) => { if (M) { T.stop(); M.setScale(M.state().scale * f, reduce); } };
     document.getElementById('geo-zin').addEventListener('click', () => zoom(1.5));
     document.getElementById('geo-zout').addEventListener('click', () => zoom(1 / 1.5));
-    let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
-    if (saved === 'globe') enter(true);
+    if (window.GeoModes.get() === 'globe') enter(true);
 })();

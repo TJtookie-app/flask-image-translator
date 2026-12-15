@@ -11,6 +11,8 @@ srv = make_server("127.0.0.1", 5186, app, threaded=True)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = "http://127.0.0.1:5186"
 fails = []
+def tog(pg):   # 旧スイッチの代わり: Globe ⇄ List を切り替える（v1.17.42 の3択）
+    pg.click("#geo-modes [data-mode=" + ("list" if pg.evaluate("GeoModes.get()") == "globe" else "globe") + "]")
 def check(name, cond, info=""):
     print(("OK   " if cond else "FAIL ") + name + ("" if cond or not info else "  " + str(info)))
     if not cond: fails.append(name)
@@ -35,11 +37,11 @@ with sync_playwright() as p:
     # 1) 切り替え: List（既定）→ Globe。覚えている
     ctx, pg, errs = new()
     pg.goto(B + "/start"); pg.wait_for_timeout(1200)
-    check("スイッチが見える（既定は List）", pg.is_visible("#geo-switch") and pg.get_attribute("#geo-switch", "aria-checked") == "false")
-    sw_y, search_y = pg.evaluate("document.getElementById('geo-switch').getBoundingClientRect().top"), pg.evaluate("document.getElementById('start-search').getBoundingClientRect().top")
+    check("スイッチが見える（既定は List）", pg.is_visible("#geo-modes") and pg.evaluate("GeoModes.get()") == "list")
+    sw_y, search_y = pg.evaluate("document.getElementById('geo-modes').getBoundingClientRect().top"), pg.evaluate("document.getElementById('start-search').getBoundingClientRect().top")
     check("スイッチは検索欄の上", sw_y < search_y)
     check("List のとき、一覧と検索が見える・帯は無い", pg.is_visible("#start-search") and pg.is_visible("#start-grid") and not pg.is_visible("#geo-dock"))
-    pg.click("#geo-switch"); pg.wait_for_timeout(900)
+    tog(pg); pg.wait_for_timeout(900)
     check("Globe: body.geo-explore、一覧と検索が隠れる", pg.evaluate("document.body.classList.contains('geo-explore')") and not pg.is_visible("#start-grid") and not pg.is_visible("#start-search"))
     check("Globe: 下の帯と、ヒントと、拡大ボタンが見える", pg.is_visible("#geo-dock") and pg.is_visible("#geo-hint") and pg.is_visible("#geo-zin"))
     check("Globe: カードが小さく、地図が下に見える", pg.evaluate("document.querySelector('.start-card').getBoundingClientRect().bottom") < 420)
@@ -100,9 +102,9 @@ with sync_playwright() as p:
     # 9) 帯の「Select」で決定。Globe のまま再読み込みしても Globe
     ctx, pg, errs = new()
     pg.goto(B + "/start"); pg.wait_for_timeout(800)
-    pg.click("#geo-switch"); pg.wait_for_timeout(500)
+    tog(pg); pg.wait_for_timeout(500)
     pg.reload(); pg.wait_for_timeout(1200)
-    check("再読み込みしても Globe（覚えている）", pg.evaluate("document.body.classList.contains('geo-explore')") and pg.get_attribute("#geo-switch", "aria-checked") == "true")
+    check("再読み込みしても Globe（覚えている）", pg.evaluate("document.body.classList.contains('geo-explore')") and pg.evaluate("GeoModes.get()") == "globe")
     tap_at(pg, -14.2, -51.9)
     check("ブラジルをタップ → Portuguese が先頭", chips(pg)[:1] == ["Portuguese"], chips(pg))
     pg.click(".geo-chip[value='Portuguese']"); pg.wait_for_timeout(250)
@@ -114,11 +116,11 @@ with sync_playwright() as p:
     ctx, pg, errs = new()
     pg.add_init_script("navigator.geolocation.getCurrentPosition = () => { window.__geo = true }; navigator.geolocation.watchPosition = () => { window.__geo = true }")
     pg.goto(B + "/start"); pg.wait_for_timeout(800)
-    pg.click("#geo-switch"); pg.wait_for_timeout(500)
+    tog(pg); pg.wait_for_timeout(500)
     tap_at(pg, 36.5, 127.8)
     pg.click(".geo-chip >> nth=0"); pg.wait_for_timeout(300)
     picked = pg.evaluate("document.querySelector('.geo-chip.is-picked').value")
-    pg.click("#geo-switch"); pg.wait_for_timeout(1500)
+    tog(pg); pg.wait_for_timeout(1500)
     check("List に戻ると、一覧と検索が戻り、決定の帯が元の場所へ戻る", pg.is_visible("#start-search") and pg.is_visible("#start-grid") and pg.evaluate("document.getElementById('start-form').contains(document.getElementById('geo-confirm'))") and not pg.is_visible("#geo-dock"))
     check("選んだ言語は、一覧でも ✓ のまま", pg.evaluate("[...new Set([...document.querySelectorAll('.start-opt.is-picked')].map(e => e.value))]") == [picked], picked)
     check("上のピンも、その言語", pg.evaluate("document.querySelector('#geo-pin .geo-label').textContent") != "")
@@ -131,7 +133,7 @@ with sync_playwright() as p:
     # 11) 小さい画面（320x568）と、動きを減らす設定
     ctx, pg, errs = new(reduced="reduce", w=320, h=568)
     pg.goto(B + "/start"); pg.wait_for_timeout(800)
-    pg.click("#geo-switch"); pg.wait_for_timeout(300)
+    tog(pg); pg.wait_for_timeout(300)
     tap_at(pg, 35.68, 139.7)
     check("小さい画面でも、候補と帯が画面の中に収まる", pg.evaluate("(() => { const r = document.getElementById('geo-dock').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top > 150; })()"))
     check("小さい画面でも、ピンが見える", pg.evaluate("(() => { const r = document.getElementById('geo-mark').getBoundingClientRect(); return r.left >= 0 && r.left <= innerWidth; })()"))

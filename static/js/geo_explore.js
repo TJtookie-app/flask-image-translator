@@ -1,15 +1,15 @@
-// 地球モード（v1.17.36）: 「List ⇄ Globe」のスイッチ。Globe では、一覧を隠して地図を大きく見せ、
+// 地球モード（v1.17.36。v1.17.42 から「List / Earth / Globe」の3択の Globe）。Globe では、一覧を隠して地図を大きく見せ、
 //  ・地図をなでて動かし、つまんで拡大縮小（geo_touch.js）
 //  ・タップした場所の国を光らせ、その国で使われている言語（と、近くの言語）を、下の帯に候補として出す
 //  ・候補を1回タップで選ぶ（赤いピンが立つ）、もう一度タップか「Select」で決定（List と同じ二段階）
 // 位置情報は使わない。タップした場所は、端末の中だけで調べる。window.GeoStart（start_geo.js）が先に読み込まれていること。
 (function () {
     const S = window.GeoStart, M = window.GeoMap, C = window.GeoCountries, T = window.GeoTouch;
-    const sw = document.getElementById('geo-switch'), dock = document.getElementById('geo-dock');
+    const dock = document.getElementById('geo-dock');
     const chips = document.getElementById('geo-chips'), hint = document.getElementById('geo-hint'), mark = document.getElementById('geo-mark');
     const bar = document.getElementById('geo-confirm'), form = document.getElementById('start-form'), card = document.querySelector('.start-card');
-    if (!S || !M || !C || !T || !window.GeoCands || !sw || !dock || !chips || !mark || !bar || !form || !card) return;
-    const KEY = 'tl_geo_mode_v1', LIST_SCALE = 6.5, EXPLORE_SCALE = 4;
+    if (!S || !M || !C || !T || !window.GeoCands || !window.GeoModes || !dock || !chips || !mark || !bar || !form || !card) return;
+    const LIST_SCALE = 6.5, EXPLORE_SCALE = 4;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let on = false, markAt = null, tapPt = null;
 
@@ -18,7 +18,6 @@
         const top = card.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top, h = window.innerHeight;
         return { x: 0.5, y: Math.max(0.3, Math.min(0.7, (top + bot) / 2 / h)) };
     };
-    const store = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
 
     // ---- 動く赤いピン（タップした場所、または、選んだ言語の場所） ----
     function setMark(lat, lon, flag, label) {
@@ -73,8 +72,8 @@
 
     // ---- List ⇄ Globe ----
     function enter(instant) {
-        on = true; store('globe');
-        document.body.classList.add('geo-explore'); sw.setAttribute('aria-checked', 'true');
+        on = true;
+        document.body.classList.add('geo-explore');
         dock.appendChild(bar);                                   // 決定の帯は、下の帯（カードの外）の中へ
         M.setFocusFn(centerFn);
         const p = S.picked(), name = p || S.first(), g = S.GEO[name];
@@ -84,15 +83,15 @@
         placeMark();
     }
     function leave() {
-        on = false; store('list'); T.stop();
-        document.body.classList.remove('geo-explore'); sw.setAttribute('aria-checked', 'false');
+        on = false; T.stop();
+        document.body.classList.remove('geo-explore');
         form.appendChild(bar); placeMark();
         M.setFocusFn(S.focusFn);
         M.setScale(LIST_SCALE, reduce);
         S.fly(S.picked() || S.first(), reduce);
         if (!S.picked()) C.setHighlight([]);
     }
-    sw.addEventListener('click', () => (on ? leave() : enter(false)));
+    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Earth / Globe の切り替え（geo_modes.js）
 
     // ---- 拡大縮小ボタン ----
     const zoom = (f) => { T.stop(); M.setScale(M.state().scale * f, reduce); };
@@ -100,9 +99,5 @@
     document.getElementById('geo-zout').addEventListener('click', () => zoom(1 / 1.5));
     if (window.ResizeObserver) new ResizeObserver(() => { if (on) M.refocus(); }).observe(dock);
 
-    let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
-    let globeOff = false;                                        // 設定の「地球モード」をオフにしているときは、スイッチを出さず、List のまま（v1.17.39）
-    try { globeOff = JSON.parse(localStorage.getItem('tl_settings_v1') || '{}').globe === false; } catch (e) {}
-    if (globeOff) sw.style.display = 'none';
-    else if (saved === 'globe') enter(true);
+    if (window.GeoModes.get() === 'globe') enter(true);                  // 覚えていたのが Globe なら、はじめから Globe（設定の「地球モード」がオフなら、geo_modes.js が List にしている）
 })();

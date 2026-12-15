@@ -196,6 +196,15 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.42 の変更
+
+- start 画面と言語選びの「List ⇄ Globe」のスイッチを、**List / Earth / Globe** の3択（ラジオボタン）にした（`static/js/geo_modes.js`）。選んだものは端末に覚える（`tl_geo_mode_v1` / `tl_lang_globe_v1`。`list` / `earth` / `globe`）。設定の「地球モード」をオフにすると、3択を隠して List のまま。
+- **Earth（新）**: 実写の丸い地球が、カード（半透明）の後ろに出る。言語を選ぶ（一覧を動かす）と、地球が回って、その国がピンの先に来て、国の輪郭が白く光る。雲はなし。
+  - `static/js/earth_gl.js`（WebGL の球）、`geo_earth.js`（回転・国の輪郭・位置合わせ）、`earth_mode.js`（つなぎ）、`static/earth.css`。
+  - 画像は `static/earth/earth.webp`（4096×2048。国境線つき）。**`python tools/build_earth.py --download`** で、NASA の Blue Marble から作る。画像がなければ Earth の選択肢は出ない。
+  - Earth を選んだときだけ、部品と画像を読み込む。画像は Service Worker の先読みに入れない。WebGL が使えない・画像が読めないときは List に戻す。動いている間だけ描く。
+- 画像のクレジット: Blue Marble: Next Generation — NASA Earth Observatory（Reto Stöckli ほか）。
+
 ## v1.17.41 の変更
 
 - 検索できる一覧（検索欄＋▼）を、フレーズ集のほか、会話の言語（A・B）、イヤホンモード（from/to）、用語集の翻訳先、通貨（あなたの通貨・換算元・換算先）にも付けた。

@@ -15,7 +15,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.41"
+    assert APP_VERSION == "1.17.42"
 
 
 def test_country_data():
@@ -40,7 +40,7 @@ def test_js_rules():
 
 def test_start_page_has_globe_ui():
     html = app.test_client().get("/start").get_data(as_text=True)
-    for k in ('id="geo-switch"', 'role="switch"', 'id="geo-dock"', 'id="geo-mark"', 'id="geo-chips"', 'id="geo-zin"', "countries.json",
+    for k in ('id="geo-modes"', 'role="radiogroup"', 'data-mode="globe"', 'id="geo-dock"', 'id="geo-mark"', 'id="geo-chips"', 'id="geo-zin"', "countries.json",
               "geo_countries.js", "geo_touch.js", "geo_explore.js"):
         assert k in html, k
     # 順番: 地図 → 国 → なでる → … → start_geo → geo_explore
@@ -50,7 +50,7 @@ def test_start_page_has_globe_ui():
     card_start = html.index('class="start-card')
     form_end = html.index("</form>")
     assert not (card_start < html.index('id="geo-dock"') < form_end)
-    assert html.index('id="geo-switch"') < html.index('id="start-search"')   # スイッチは検索欄の上
+    assert html.index('id="geo-modes"') < html.index('id="start-search"')   # 3択は検索欄の上
 
 
 def test_css_has_explore_rules():

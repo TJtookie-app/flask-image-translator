@@ -1,0 +1,16 @@
+/* List / Earth / Globe の3択、Earth（丸い地球の背景）の見た目（v1.17.42）。static/js/geo_modes.js・earth_mode.js・geo_earth.js */
+.geo-modes { display: none; align-items: stretch; gap: .4rem; width: 100%; }
+body.has-geo .geo-modes, .geo-modes.lg-modes { display: flex; }          /* start 画面は、地図があるときだけ。言語選びは、いつも */
+.geo-mode { flex: 1 1 0; min-width: 0; min-height: 2.6rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .45rem .35rem; border-radius: .85rem; border: 1px solid rgba(100, 116, 139, .45); background: rgba(2, 6, 23, .45); color: #94a3b8; font-size: .85rem; font-weight: 600; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.geo-mode[aria-checked="true"] { color: #fff; border-color: #6366f1; background: rgba(79, 70, 229, .3); }
+.geo-mode:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.geo-dot { position: relative; flex: 0 0 auto; width: .9rem; height: .9rem; box-sizing: border-box; border-radius: 50%; border: 2px solid #64748b; }
+.geo-mode[aria-checked="true"] .geo-dot { border-color: #818cf8; }
+.geo-mode[aria-checked="true"] .geo-dot::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #818cf8; }
+html[data-theme=light] .geo-mode { background: rgba(255, 255, 255, .6); color: #5B5348; border-color: #C5B9A5; }
+html[data-theme=light] .geo-mode[aria-checked="true"] { color: #1A1612; background: rgba(79, 70, 229, .14); border-color: #4f46e5; }
+
+/* Earth: 丸い地球（WebGL）と、国の輪郭（2D）。平らな地図（#geo-bg）の代わりに、カードの後ろに敷く */
+#earth-bg, #earth-hl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
+body.earth-mode #geo-bg { display: none !important; }
+body.earth-mode .start-card.bg-slate-900, body.earth-mode .lg-card.bg-slate-900 { background-color: rgba(12, 17, 38, .46); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }   /* 地球が透けて見えるように */

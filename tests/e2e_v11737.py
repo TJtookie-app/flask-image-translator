@@ -11,6 +11,8 @@ srv = make_server("127.0.0.1", 5188, app, threaded=True)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = "http://127.0.0.1:5188"
 fails = []
+def tog(pg):   # 旧スイッチの代わり: Globe ⇄ List を切り替える（v1.17.42 の3択）
+    pg.click("#geo-modes [data-mode=" + ("list" if pg.evaluate("GeoModes.get()") == "globe" else "globe") + "]")
 def check(name, cond, info=""):
     print(("OK   " if cond else "FAIL ") + name + ("" if cond or not info else "  " + str(info)))
     if not cond: fails.append(name)
@@ -34,7 +36,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new(geo={"latitude": 35.68, "longitude": 139.7})
     pg.goto(B + "/start"); pg.wait_for_timeout(1000)
     check("List のときは、Near me が見えない", not pg.is_visible("#geo-near"))
-    pg.click("#geo-switch"); pg.wait_for_timeout(1200)
+    tog(pg); pg.wait_for_timeout(1200)
     check("Globe で Near me が見える", pg.is_visible("#geo-near") and "Near me" in pg.inner_text("#geo-near"))
     check("プライバシーの一言が、ヒントに出ている", "only on this device" in pg.inner_text("#geo-hint"))
     check("開いただけでは、位置情報を聞かない", pg.evaluate("window.__geo") == 0)
@@ -56,12 +58,12 @@ with sync_playwright() as p:
     check("エラーなし（許可あり）", not errs, errs); ctx.close()
     # 3) パリ → French
     ctx, pg, errs = new(geo={"latitude": 48.85, "longitude": 2.35})
-    pg.goto(B + "/start"); pg.wait_for_timeout(800); pg.click("#geo-switch"); pg.wait_for_timeout(800)
+    pg.goto(B + "/start"); pg.wait_for_timeout(800); tog(pg); pg.wait_for_timeout(800)
     pg.click("#geo-near"); pg.wait_for_timeout(1500)
     check("パリ → French が先頭", chips(pg)[:1] == ["French"], chips(pg)); ctx.close()
     # 4) 許可しない: 一言が出て、地図のタップは使える
     ctx, pg, errs = new()
-    pg.goto(B + "/start"); pg.wait_for_timeout(800); pg.click("#geo-switch"); pg.wait_for_timeout(800)
+    pg.goto(B + "/start"); pg.wait_for_timeout(800); tog(pg); pg.wait_for_timeout(800)
     pg.evaluate("navigator.geolocation.getCurrentPosition = (ok, ng) => { window.__geo++; setTimeout(() => ng({code: 1}), 30); }; 0")
     pg.click("#geo-near"); pg.wait_for_timeout(500)
     check("許可しないと、案内が出る", "not allowed" in pg.inner_text("#geo-note"), pg.inner_text("#geo-note"))
@@ -74,12 +76,12 @@ with sync_playwright() as p:
     # 5) 位置情報が使えない端末
     ctx, pg, errs = new()
     pg.add_init_script("Object.defineProperty(navigator, 'geolocation', {get: () => undefined})")
-    pg.goto(B + "/start"); pg.wait_for_timeout(800); pg.click("#geo-switch"); pg.wait_for_timeout(600)
+    pg.goto(B + "/start"); pg.wait_for_timeout(800); tog(pg); pg.wait_for_timeout(600)
     pg.click("#geo-near"); pg.wait_for_timeout(300)
     check("位置情報が無い端末でも、案内が出て落ちない", "not available" in pg.inner_text("#geo-note") and not errs, errs); ctx.close()
     # 6) 小さい画面・動きを減らす設定で、ボタンと一言が帯に重ならない
     ctx, pg, errs = new(geo={"latitude": -33.87, "longitude": 151.2}, w=320, h=568, reduced="reduce")
-    pg.goto(B + "/start"); pg.wait_for_timeout(800); pg.click("#geo-switch"); pg.wait_for_timeout(500)
+    pg.goto(B + "/start"); pg.wait_for_timeout(800); tog(pg); pg.wait_for_timeout(500)
     pg.click("#geo-near"); pg.wait_for_timeout(500)
     ok = pg.evaluate("""(() => { const n = document.getElementById('geo-near').getBoundingClientRect(), d = document.getElementById('geo-dock').getBoundingClientRect(),
         z = document.getElementById('geo-zin').getBoundingClientRect(), t = document.getElementById('geo-note').getBoundingClientRect();

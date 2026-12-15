@@ -11,6 +11,8 @@ srv = make_server("127.0.0.1", 5192, app, threaded=True)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = "http://127.0.0.1:5192"
 fails = []
+def tog(pg):   # 旧スイッチの代わり: Globe ⇄ List を切り替える（v1.17.42 の3択）
+    pg.click("#geo-modes [data-mode=" + ("list" if pg.evaluate("GeoModes.get()") == "globe" else "globe") + "]")
 def check(name, cond, info=""):
     print(("OK   " if cond else "FAIL ") + name + ("" if cond or not info else "  " + str(info)))
     if not cond: fails.append(name)
@@ -39,11 +41,11 @@ with sync_playwright() as p:
     # 1) 開いただけでは、地図を読み込まない。スイッチが見える
     ctx, pg, errs, reqs = new(); setup(pg)
     reqs.clear(); pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(700)
-    check("スイッチが見える（List）", pg.is_visible("#geo-switch") and pg.get_attribute("#geo-switch", "aria-checked") == "false")
+    check("スイッチが見える（List）", pg.is_visible("#geo-modes") and pg.evaluate("GeoModes.get()") == "list")
     check("開いただけでは、地図の画像・国の形・地図のコードを読み込まない", not any(("world_map" in u or "countries.json" in u or "geo_map.js" in u) for u in reqs), [u for u in reqs if "geo" in u or "world" in u])
     check("一覧と検索が見える", pg.is_visible("#lang-search") and pg.is_visible("#lang-scroll") and not pg.is_visible("#geo-dock"))
     # 2) Globe にする
-    pg.click("#geo-switch"); pg.wait_for_timeout(1800)
+    tog(pg); pg.wait_for_timeout(1800)
     check("Globe: 一覧と検索が隠れ、帯が出る", pg.evaluate("document.body.classList.contains('geo-explore')") and not pg.is_visible("#lang-scroll") and not pg.is_visible("#lang-search") and pg.is_visible("#geo-dock"))
     check("地図のコードと画像を、このときに読み込んだ", any("world_map" in u for u in reqs) and any("countries.json" in u for u in reqs))
     check("確定ボタンが帯の中に移り、見える", pg.evaluate("document.getElementById('geo-dock').contains(document.getElementById('lang-confirm'))") and pg.is_visible("#lang-confirm"))
@@ -62,13 +64,13 @@ with sync_playwright() as p:
     pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(1500)
     check("次に開くときも Globe（覚えている）", pg.evaluate("document.body.classList.contains('geo-explore')"))
     # 4) List に戻す: 一覧が戻り、確定ボタンがフォームへ戻り、選んだ言語がチェックのまま
-    pg.click("#geo-switch"); pg.wait_for_timeout(500)
+    tog(pg); pg.wait_for_timeout(500)
     check("List に戻る", pg.is_visible("#lang-scroll") and pg.evaluate("document.getElementById('lang-form').contains(document.getElementById('lang-confirm'))") and not pg.is_visible("#geo-dock"))
     check("List でも確定できる", pg.evaluate("document.querySelector('input[name=target_lang]:checked').value") == "Japanese")
     check("エラーなし", not errs, errs); ctx.close()
     # 5) From（source）: Auto-detect があり、Globe で選べる
     ctx, pg, errs, reqs = new(); setup(pg)
-    pg.goto(B + "/select-language?type=source"); pg.wait_for_timeout(500); pg.click("#geo-switch"); pg.wait_for_timeout(1500)
+    pg.goto(B + "/select-language?type=source"); pg.wait_for_timeout(500); tog(pg); pg.wait_for_timeout(1500)
     check("From: Auto-detect が選ばれているときは、候補なし・ヒント表示", chips(pg) == [] and pg.is_visible("#geo-hint"), chips(pg))
     tap_at(pg, 48.85, 2.35)
     check("パリ → French", chips(pg)[:1] == ["French"], chips(pg))
@@ -78,9 +80,9 @@ with sync_playwright() as p:
     # 6) 設定の「地球モード」をオフ: スイッチが出ない・地図を読み込まない
     ctx, pg, errs, reqs = new(init="localStorage.setItem('tl_settings_v1', JSON.stringify({globe: false}))"); setup(pg)
     pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(800)
-    check("設定オフ: 言語選びにスイッチが出ない", not pg.is_visible("#geo-switch") and pg.is_visible("#lang-scroll"))
+    check("設定オフ: 言語選びにスイッチが出ない", not pg.is_visible("#geo-modes") and pg.is_visible("#lang-scroll"))
     pg.goto(B + "/start"); pg.wait_for_timeout(1200)
-    check("設定オフ: start 画面にもスイッチが出ない", not pg.is_visible("#geo-switch"))
+    check("設定オフ: start 画面にもスイッチが出ない", not pg.is_visible("#geo-modes"))
     check("設定オフ: 地図の国の形を読み込まない（言語選びでは）", not any("countries.json" in u for u in reqs[:0]))
     ctx.close()
     ctx, pg, errs, reqs = new(init="localStorage.setItem('tl_lang_globe_v1', 'globe'); localStorage.setItem('tl_settings_v1', JSON.stringify({globe: false}))"); setup(pg)
@@ -94,10 +96,10 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('set-globe').checked = false; document.getElementById('set-globe').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(150)
     check("オフが保存される", pg.evaluate("JSON.parse(localStorage.getItem('tl_settings_v1')).globe") is False)
     pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(600)
-    check("オフにすると、言語選びにスイッチが出ない", not pg.is_visible("#geo-switch")); ctx.close()
+    check("オフにすると、言語選びにスイッチが出ない", not pg.is_visible("#geo-modes")); ctx.close()
     # 8) 小さい画面（320x568）・動きを減らす設定
     ctx, pg, errs, reqs = new(w=320, h=568, reduced="reduce"); setup(pg)
-    pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(500); pg.click("#geo-switch"); pg.wait_for_timeout(1200)
+    pg.goto(B + "/select-language?type=target"); pg.wait_for_timeout(500); tog(pg); pg.wait_for_timeout(1200)
     tap_at(pg, 13.75, 100.5)
     check("小さい画面: 帯が画面に収まり、地図が見える", pg.evaluate("(() => { const d = document.getElementById('geo-dock').getBoundingClientRect(), c = document.querySelector('.lg-card').getBoundingClientRect(); return d.bottom <= innerHeight + 1 && d.top - c.bottom > 120; })()"))
     check("タイ → Thai が先頭", chips(pg)[:1] == ["Thai"], chips(pg))

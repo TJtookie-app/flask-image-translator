@@ -13,7 +13,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.41"
+    assert APP_VERSION == "1.17.42"
 
 
 def test_js_rules():
@@ -27,12 +27,12 @@ def test_picker_has_globe_ui():
     c = app.test_client(); start(c, "Japanese")
     for t in ("target", "source"):
         html = c.get("/select-language?type=" + t).get_data(as_text=True)
-        for k in ('id="geo-switch"', 'role="switch"', 'id="lang-form"', 'id="lang-confirm"', 'form="lang-form"', 'id="geo-dock"', 'id="geo-mark"',
+        for k in ('id="geo-modes"', 'role="radiogroup"', 'data-mode="globe"', 'id="lang-form"', 'id="lang-confirm"', 'form="lang-form"', 'id="geo-dock"', 'id="geo-mark"',
                   'id="geo-chips"', "lang_globe.js", "langglobe.css", "countries.json", "geo_cands.js", "geo_touch.js"):
             assert k in html, (t, k)
         assert '"Japanese":[' in html.replace(" ", "")                # 言語ごとの座標と国コード
         # 地図のコードは、最初のページには入れない（Globe を開いたときに読み込む）。入口の lang_globe.js だけ
-        assert html.count('<script src="') == 2                       # lang_voice.js と lang_globe.js
+        assert html.count('<script src="') == 4                       # lang_voice.js・geo_modes.js・lang_globe.js・earth_mode.js（地図のコードは、まだ入れない）
     # 確定ボタンは、フォームの外に出しても送れるよう form 属性つき
     assert html.index('id="lang-form"') < html.index('id="lang-confirm"')
 

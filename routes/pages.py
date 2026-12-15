@@ -9,7 +9,7 @@ from helpers import (
     guard, read_camera_data, read_upload, remember_recent,
     render_main, track, translate_cached,
 )
-from language_geo import start_geo
+from language_geo import earth_url, start_geo
 from limits import limiter
 from languages import (
     AUTO, LANGUAGES, get_lang_code, is_rtl,
@@ -117,6 +117,7 @@ def register(app):
             recent=[n for n in session.get("recent", []) if is_supported(n)],
             auto=AUTO,
             geo=start_geo(),   # Globe（v1.17.39）: 言語ごとの座標・国コード
+            earth_url=earth_url(),   # Earth（v1.17.42）: 画像があるときだけ、選択肢を出す
             ui=get_ui(),
             ui_code=get_lang_code(get_ui_lang() or "English"),
             ui_rtl=is_rtl(get_ui_lang() or "English"),
@@ -125,7 +126,7 @@ def register(app):
     @app.route("/start")
     def start():
         current = get_ui_lang()
-        return render_template("start.html", languages=LANGUAGES, groups=language_groups(), region_names=REGION_NAMES_EN, current=current, can_close=bool(current), geo=start_geo())
+        return render_template("start.html", languages=LANGUAGES, groups=language_groups(), region_names=REGION_NAMES_EN, current=current, can_close=bool(current), geo=start_geo(), earth_url=earth_url())
 
     @app.route("/set-display-language", methods=["POST"])
     def set_display_language():

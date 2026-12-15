@@ -38,7 +38,9 @@
     const countriesOf = (name) => (GEO[name] ? GEO[name][2].split(' ').filter(Boolean) : []);
     function fly(name, instant) {
         const g = GEO[name]; if (!g) return;
-        window.GeoMap.flyTo(g[0], g[1], instant || reduce);
+        const earth = window.GeoEarth && window.GeoEarth.isOn();       // Earth のときは、平らな地図は動かさず、地球を回す（v1.17.42）
+        window.GeoMap.flyTo(g[0], g[1], instant || reduce || earth);
+        if (earth) window.GeoEarth.flyTo(g[0], g[1], instant || reduce);
         if (window.GeoCountries) window.GeoCountries.setHighlight(countriesOf(name));   // その言語が使われている国を光らせる
         showPin(name);
     }

@@ -117,3 +117,13 @@ def start_geo():
         lat, lon, countries = GEO[lang["code"]]
         out[lang["name"]] = [lat, lon, countries, lang["code"]]
     return out
+
+
+def earth_url():
+    """Earth（丸い地球）の背景の画像（static/earth/earth.webp）があれば、その URL。なければ ""（そのときは、Earth の選択肢を出さない）。
+    画像は NASA の Blue Marble から tools/build_earth.py で作る（容量が大きいので、リポジトリには、作ったものを入れる）"""
+    import os
+    from flask import current_app, url_for
+    if not os.path.isfile(os.path.join(current_app.static_folder, "earth", "earth.webp")):
+        return ""
+    return url_for("static", filename="earth/earth.webp", v=current_app.config.get("ASSET_V", "dev"))
