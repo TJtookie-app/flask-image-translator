@@ -1,0 +1,5 @@
+/* 翻訳画面の背景の世界地図（v1.17.38。static/js/bg_map.js）。文字の後ろに、固定で敷く */
+#bg-map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* 出さない: ライト配色（暗い地図しか無い）・高コントラスト・設定でオフ */
+html[data-theme=light] #bg-map, html[data-contrast=high] #bg-map, html[data-bgmap=off] #bg-map { display: none; }
+@media print { #bg-map { display: none; } }

@@ -39,6 +39,9 @@ body.has-geo .geo-confirm.show { display: flex; animation: geo-up .25s ease-out 
 .geo-ok { flex: 0 0 auto; background: #6366f1; color: #fff; font-weight: 700; font-size: .9rem; border-radius: .8rem; padding: .6rem 1.05rem; white-space: nowrap; }
 .geo-ok:active { background: #4f46e5; }
 
+/* 小さい画面（320px など）でも、サブタイトルを1行に収める（v1.17.38） */
+.start-card .start-sub { white-space: nowrap; font-size: clamp(.64rem, 3.3vw, .75rem); }
+
 /* ---- 地球モード（List ⇄ Globe）。body.geo-explore のとき、一覧を隠して地図を大きく見せる ---- */
 .geo-switch { display: none; align-items: center; justify-content: center; gap: .7rem; width: 100%; padding: .1rem 0; color: #94a3b8; font-size: .85rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 body.has-geo .geo-switch { display: flex; }

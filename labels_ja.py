@@ -283,6 +283,7 @@ LABELS = {
     'set_theme': '配色',
     'theme_dark': 'ダーク',
     'set_contrast': '高コントラスト（日差しの下で見やすく）',
+    'set_bgmap': '背景の地図（翻訳先の国へ動く。暗い配色のとき）',
     'theme_light': 'ライト',
     'set_note': 'この設定はこの端末に保存されます。',
     'big_show': '大きく表示',

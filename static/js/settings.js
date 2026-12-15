@@ -1,6 +1,6 @@
 // 表示・翻訳の設定（丁寧さ・読み方・文字サイズ・配色）。この端末の localStorage に保存する
 const SKEY = 'tl_settings_v1';
-const SETTING_DEFAULTS = { formality: 'auto', rate: 'normal', voices: {}, pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
+const SETTING_DEFAULTS = { formality: 'auto', rate: 'normal', voices: {}, pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, bgmap: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
 const SETTING_CHOICES = { formality: ['auto', 'natural', 'literal', 'formal', 'business', 'slang'], rate: ['slow', 'normal', 'fast'], fs: ['m', 'l', 'xl'], theme: ['dark', 'light', 'auto'] };
 
 function loadSettings() {
@@ -14,6 +14,7 @@ function loadSettings() {
         }
         if (typeof saved.contrast === 'boolean') st.contrast = saved.contrast;
         if (typeof saved.tm === 'boolean') st.tm = saved.tm;                      // 翻訳メモリーを使う（既定: 使う）
+        if (typeof saved.bgmap === 'boolean') st.bgmap = saved.bgmap;             // 背景の地図（v1.17.38。既定: 出す）
         if (typeof saved.autoModel === 'boolean') st.autoModel = saved.autoModel;   // オフライン翻訳のモデルを、自動でダウンロード（既定: しない）
         // オフライン優先（v1.16.5）。v1.17.1 で、すべて既定 OFF に。ofVer が 2 でない（v1.16.5 のとき保存された）値は使わず、OFF からやり直す
         if (saved.ofVer === 2) ['ofFb', 'ofMem', 'ofShort', 'ofPriv'].forEach(k => { if (typeof saved[k] === 'boolean') st[k] = saved[k]; });
@@ -38,6 +39,7 @@ function applySettings(st) {
     const theme = effectiveTheme(st);
     if (theme === 'light') d.setAttribute('data-theme', 'light'); else d.removeAttribute('data-theme');
     if (st.contrast) d.setAttribute('data-contrast', 'high'); else d.removeAttribute('data-contrast');
+    if (st.bgmap === false) d.setAttribute('data-bgmap', 'off'); else d.removeAttribute('data-bgmap');
     d.removeAttribute('data-bg'); d.removeAttribute('data-accent');   // v1.7.4: 背景・アクセント色の選択は取りやめた（v1.7.3 で付いた属性が残らないように消す）
     if (st.fs === 'l' || st.fs === 'xl') {
         d.setAttribute('data-fs', st.fs);
@@ -48,6 +50,7 @@ function applySettings(st) {
     }
     const meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F0E8' : '#070B16');
+    document.dispatchEvent(new Event('tl:settings'));   // 背景の地図（bg_map.js）が、表示になったら始める
 }
 
 function renderSettings() {
@@ -65,6 +68,8 @@ function renderSettings() {
     if (pron) pron.checked = !!st.pron;
     const con = document.getElementById('set-contrast');
     if (con) con.checked = !!st.contrast;
+    const bgm = document.getElementById('set-bgmap');
+    if (bgm) bgm.checked = st.bgmap !== false;
 }
 
 function bindSettings() {
@@ -90,6 +95,13 @@ function bindSettings() {
     if (con) con.addEventListener('change', () => {
         const st = loadSettings();
         st.contrast = con.checked;
+        saveSettings(st);
+        applySettings(st);
+    });
+    const bgm = document.getElementById('set-bgmap');
+    if (bgm) bgm.addEventListener('change', () => {
+        const st = loadSettings();
+        st.bgmap = bgm.checked;
         saveSettings(st);
         applySettings(st);
     });

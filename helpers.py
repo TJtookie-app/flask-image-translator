@@ -10,6 +10,7 @@ from languages import (
     AUTO, LANGUAGES, get_lang_code, get_native_name, is_rtl,
     is_supported,
 )
+from language_geo import start_geo
 from limits import limiter, stats
 from phrasebook import available_languages
 import tcache
@@ -156,6 +157,7 @@ def render_main(status=200, **ctx):
         source_code=get_lang_code(source_lang),
         target_code=get_lang_code(target_lang),
         target_rtl=is_rtl(target_lang),
+        bg_geo=start_geo().get(target_lang),   # 背景の地図が動く先（v1.17.38）
         ui=ui,
         active_mode="text",
         translated_text=None,

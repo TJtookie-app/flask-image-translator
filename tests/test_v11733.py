@@ -16,7 +16,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.37"
+    assert APP_VERSION == "1.17.38"
 
 
 def test_all_languages_have_a_place():

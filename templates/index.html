@@ -9,9 +9,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='look.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='bgmap.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css', v=asset_v) }}">
 </head>
 <body class="has-bottom-nav bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between px-4 selection:bg-indigo-500 selection:text-white">
+    <!-- 背景の世界地図（static/js/bg_map.js。翻訳先の言語の国へ動く。薄く、ライト配色などでは出さない） -->
+    <canvas id="bg-map" aria-hidden="true"></canvas>
+    <script id="bg-map-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ bg_geo|tojson }}</script>
 
     <div class="max-w-xl w-full bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 p-5 md:p-7 flex-grow flex flex-col justify-between my-auto">
         {% include 'components/header.html' %}
@@ -48,5 +52,6 @@
     {% include 'components/nav.html' %}
 
     {% include 'components/scripts.html' %}
+    <script src="{{ url_for('static', filename='js/bg_map.js', v=asset_v) }}"></script>
 </body>
 </html>

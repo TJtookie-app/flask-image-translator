@@ -10,6 +10,7 @@
     let getFocus = null, raf = 0, last = 0, refocusPending = false;
     const cur = { lat: 20, lon: 0, scale: 6.5 }, goal = { lat: 20, lon: 0, scale: 6.5 };
     const layers = [], frameCbs = [];
+    const opts = { mapAlpha: 1, hlFill: 0.30, hlStroke: 0.9, glow: 0 };   // 地図の濃さ、国の色の強さ、国境線の光（翻訳画面は、地図を薄く、国境線だけ光らせる）
 
     const wrap = (d) => ((d + 540) % 360 + 360) % 360 - 180;   // 角度の差を -180〜180 にする（太平洋をまたぐときは、近いほうを回る）
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,7 +37,7 @@
         if (syB > syA) {
             const dy = (syA - sy0) / k * s * dpr, dh = (syB - syA) / k * s * dpr;
             const u = (((left + 180) % 360) + 360) % 360;      // 画像の左端からの度
-            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = opts.mapAlpha;
             let rem = visW, x = 0, uu = u;                     // 右の端をこえたら、左の端から続きを描く（広い画面では、何回かくり返す）
             while (rem > 0.001) {
                 const w = Math.min(rem, 360 - uu);
@@ -44,7 +45,8 @@
                 x += w; rem -= w; uu = 0;
             }
         }
-        const v = { left, top, s, dpr, visW, visH };
+        ctx.globalAlpha = 1;
+        const v = { left, top, s, dpr, visW, visH, o: opts };
         layers.forEach((fn) => { ctx.save(); fn(ctx, v); ctx.restore(); });   // 国の色など（geo_countries.js）
         frameCbs.forEach((fn) => fn());                        // 移動する赤いピンの位置合わせなど
     }
@@ -109,7 +111,7 @@
     }
 
     window.GeoMap = {
-        init, flyTo, setScale, panBy, zoomAt, resize, refocus, setFocusFn, unproject, locate, redraw: draw,
+        opts, init, flyTo, setScale, panBy, zoomAt, resize, refocus, setFocusFn, unproject, locate, redraw: draw,
         addLayer: (fn) => layers.push(fn), onFrame: (fn) => frameCbs.push(fn),
         state: () => ({ lat: cur.lat, lon: cur.lon, scale: cur.scale }),
     };

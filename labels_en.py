@@ -283,6 +283,7 @@ LABELS = {
     'set_theme': 'Theme',
     'theme_dark': 'Dark',
     'set_contrast': 'High contrast (easier to read in sunlight)',
+    'set_bgmap': 'Background map (moves to the target language\'s country; dark theme)',
     'theme_light': 'Light',
     'set_note': 'These settings are saved on this device.',
     'big_show': 'Show large',
