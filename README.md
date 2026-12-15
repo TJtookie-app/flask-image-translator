@@ -196,6 +196,10 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.43 の変更
+
+- TOOKIE のロゴ文字の「I」を、インコの羽根（青 → ピンク → 黄のグラデーション）に。start 画面・ホームのヘッダー・オフライン画面で共通（`templates/components/logo_word.html`、`static/look.css` の `.tk-word` / `.tk-i`）。大きさは em なので、周りの文字に合う。読み上げは「TOOKIE」（`aria-label`）。
+
 ## v1.17.42 の変更
 
 - start 画面と言語選びの「List ⇄ Globe」のスイッチを、**List / Earth / Globe** の3択（ラジオボタン）にした（`static/js/geo_modes.js`）。選んだものは端末に覚える（`tl_geo_mode_v1` / `tl_lang_globe_v1`。`list` / `earth` / `globe`）。設定の「地球モード」をオフにすると、3択を隠して List のまま。
