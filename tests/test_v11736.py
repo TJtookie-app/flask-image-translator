@@ -15,7 +15,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.43"
+    assert APP_VERSION == "1.17.44"
 
 
 def test_country_data():

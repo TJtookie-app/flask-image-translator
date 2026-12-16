@@ -6,8 +6,6 @@
     const countries = {};                  // code -> { name, rings: [Float64Array([lon, lat, ...])], bbox: [minLon, minLat, maxLon, maxLat], path }
     let want = [];                         // いま光らせたい国コード
     let loaded = false;
-    const listeners = [];                  // 光らせる国が変わった・形が読み込めたときに呼ぶ（Earth: geo_earth.js が、自分で線を描く）
-    const notify = () => listeners.forEach((fn) => fn());
 
     function decode(code, name, rawRings) {
         const rings = rawRings.map((d) => {
@@ -54,10 +52,9 @@
             Object.keys(d).forEach((code) => decode(code, d[code][0], d[code][1]));
             loaded = true;
             if (window.GeoMap) window.GeoMap.redraw();
-            notify();
         }).catch(() => {});
     }
-    function setHighlight(codes) { want = codes || []; if (window.GeoMap) window.GeoMap.redraw(); notify(); }
+    function setHighlight(codes) { want = codes || []; if (window.GeoMap) window.GeoMap.redraw(); }
 
     // 地図の上に、光らせる国を描く（geo_map.js が、地図の画像のあとに呼ぶ）
     function layer(ctx, v) {
@@ -79,5 +76,5 @@
     }
     if (window.GeoMap) window.GeoMap.addLayer(layer);
 
-    window.GeoCountries = { load, setHighlight, at, onChange: (fn) => listeners.push(fn), current: () => want, rings: (code) => (countries[code] ? countries[code].rings : null), name: (code) => (countries[code] ? countries[code].name : ''), has: (code) => !!countries[code] };
+    window.GeoCountries = { load, setHighlight, at, name: (code) => (countries[code] ? countries[code].name : ''), has: (code) => !!countries[code] };
 })();

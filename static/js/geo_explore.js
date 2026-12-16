@@ -1,4 +1,4 @@
-// 地球モード（v1.17.36。v1.17.42 から「List / Earth / Globe」の3択の Globe）。Globe では、一覧を隠して地図を大きく見せ、
+// 地球モード（v1.17.36。v1.17.42 から「List / Globe」の Globe）。Globe では、一覧を隠して地図を大きく見せ、
 //  ・地図をなでて動かし、つまんで拡大縮小（geo_touch.js）
 //  ・タップした場所の国を光らせ、その国で使われている言語（と、近くの言語）を、下の帯に候補として出す
 //  ・候補を1回タップで選ぶ（赤いピンが立つ）、もう一度タップか「Select」で決定（List と同じ二段階）
@@ -91,7 +91,7 @@
         S.fly(S.picked() || S.first(), reduce);
         if (!S.picked()) C.setHighlight([]);
     }
-    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Earth / Globe の切り替え（geo_modes.js）
+    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Globe の切り替え（geo_modes.js）
 
     // ---- 拡大縮小ボタン ----
     const zoom = (f) => { T.stop(); M.setScale(M.state().scale * f, reduce); };

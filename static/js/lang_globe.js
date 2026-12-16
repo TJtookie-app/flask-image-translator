@@ -1,4 +1,4 @@
-// 言語選びの画面（/select-language）の「List / Earth / Globe」の Globe（v1.17.39。3択は v1.17.42）。Globe では、地図をタップして、その場所の言語を選ぶ。
+// 言語選びの画面（/select-language）の「List / Globe」の Globe（v1.17.39）。Globe では、地図をタップして、その場所の言語を選ぶ。
 // 選んだ言語は、ふだんの一覧と同じ（ラジオボタン）。決定は、いつもの確定ボタン。位置情報は使わない。
 // 地図のコードと画像（約0.8MB）は、Globe を初めて開くときに読み込む（開いただけでは読み込まない）。
 (function () {
@@ -10,7 +10,7 @@
     const SCALE = 4;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let off = false; try { off = JSON.parse(localStorage.getItem('tl_settings_v1') || '{}').globe === false; } catch (e) {}   // 設定の「地球モード」
-    if (off) return;                                             // （3択の表示は、geo_modes.js が隠している）
+    if (off) return;                                             // （切り替えの表示は、geo_modes.js が隠している）
     let GEO = {}; try { GEO = JSON.parse(dataEl.textContent) || {}; } catch (e) {}
     const radios = Array.from(form.querySelectorAll('input[name=target_lang]')), info = {};
     radios.forEach((r) => {                                      // 言語ごとの、旗・母語名（一覧の表示から読む）
@@ -100,7 +100,7 @@
         form.appendChild(ok); placeMark();
         const r = radios.find((x) => x.checked); if (r) r.closest('label').scrollIntoView({ block: 'nearest' });
     }
-    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Earth / Globe の切り替え（geo_modes.js）
+    window.GeoModes.on((m, prev) => { if (m === 'globe') enter(false); else if (on) leave(); });   // List / Globe の切り替え（geo_modes.js）
     const zoom = (f) => { if (M) { T.stop(); M.setScale(M.state().scale * f, reduce); } };
     document.getElementById('geo-zin').addEventListener('click', () => zoom(1.5));
     document.getElementById('geo-zout').addEventListener('click', () => zoom(1 / 1.5));

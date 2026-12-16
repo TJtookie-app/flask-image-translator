@@ -196,6 +196,13 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.44 の変更
+
+- Earth（丸い地球の背景）をやめた。全体の翻訳機のデザインに合わないため。切り替えは「List / Globe」の2つのラジオボタンに。
+- 消したもの: `earth_gl.js`・`geo_earth.js`・`earth_mode.js`・`tools/build_earth.py`・`static/earth/`（NASA の画像）・`earth_url()`・Earth 用のテスト。NASA の画像は使わなくなったので、クレジット表記も不要。
+- 残したもの: ラジオボタンの見た目（`earth.css` → `geo_modes.css` に改名）、`geo_modes.js`（Earth を選んでいた端末は、自動で List になる）。
+- Earth の実装は v1.17.43 の zip（`translation-v11743.zip`）にある。
+
 ## v1.17.43 の変更
 
 - TOOKIE のロゴ文字の「I」を、インコの羽根（青 → ピンク → 黄のグラデーション）に。start 画面・ホームのヘッダー・オフライン画面で共通（`templates/components/logo_word.html`、`static/look.css` の `.tk-word` / `.tk-i`）。大きさは em なので、周りの文字に合う。読み上げは「TOOKIE」（`aria-label`）。

@@ -11,10 +11,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='geo.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='langglobe.css', v=asset_v) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='earth.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='geo_modes.css', v=asset_v) }}">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
-    <canvas id="earth-bg" aria-hidden="true"></canvas><canvas id="earth-hl" aria-hidden="true"></canvas>
     <canvas id="geo-bg" aria-hidden="true"></canvas>
     <div class="lg-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -26,10 +25,9 @@
             </a>
         </div>
 
-        <!-- List / Earth / Globe の3択（static/js/geo_modes.js）。ここは、アイコンだけ（言語に左右されない）。選んだものは端末に覚える。設定の「地球モード」でオフにできる -->
-        <div id="geo-modes" class="geo-modes lg-modes" role="radiogroup" aria-label="List / Earth / Globe" data-key="tl_lang_globe_v1">
+        <!-- List / Globe の2択（static/js/geo_modes.js）。ここは、アイコンだけ（言語に左右されない）。選んだものは端末に覚える。設定の「地球モード」でオフにできる -->
+        <div id="geo-modes" class="geo-modes lg-modes" role="radiogroup" aria-label="List / Globe" data-key="tl_lang_globe_v1">
             <button type="button" role="radio" aria-checked="true" data-mode="list" class="geo-mode" aria-label="List" title="List"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-list" aria-hidden="true"></i></button>
-            {% if earth_url %}<button type="button" role="radio" aria-checked="false" data-mode="earth" class="geo-mode" aria-label="Earth" title="Earth"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></button>{% endif %}
             <button type="button" role="radio" aria-checked="false" data-mode="globe" class="geo-mode" aria-label="Globe" title="Globe"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-earth-asia" aria-hidden="true"></i></button>
         </div>
 
@@ -121,9 +119,8 @@
         <p id="geo-hint" class="geo-hint"><i class="fa-solid fa-hand-pointer"></i></p>
         <div id="geo-chips" class="geo-chips"></div>
     </div>
-    <script id="geo-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-touch-js="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}" data-cands-js="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}"{% if earth_url %} data-earth="{{ earth_url }}" data-earth-gl-js="{{ url_for('static', filename='js/earth_gl.js', v=asset_v) }}" data-earth-js="{{ url_for('static', filename='js/geo_earth.js', v=asset_v) }}"{% endif %}>{{ geo|tojson }}</script>
+    <script id="geo-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-touch-js="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}" data-cands-js="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <script src="{{ url_for('static', filename='js/geo_modes.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/lang_globe.js', v=asset_v) }}"></script>
-    <script src="{{ url_for('static', filename='js/earth_mode.js', v=asset_v) }}"></script>
 </body>
 </html>

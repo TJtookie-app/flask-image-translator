@@ -43,8 +43,6 @@ def register(app):
                 rel = os.path.relpath(os.path.join(base, name), static_dir).replace(os.sep, "/")
                 if rel.startswith(("icon-", "apple-touch")):
                     continue   # アイコンはホーム画面登録時にブラウザが取得する
-                if rel.startswith("earth/"):
-                    continue   # Earth の画像（大きい）は、使うときに取得する。先読みはしない（v1.17.42）
                 if rel.startswith(("phrasebook/", "vendor/fontawesome/webfonts/")):
                     precache.append(url_for("static", filename=rel))   # 版の印（?v=）を付けずに呼ばれるファイル（CSS の中から読まれるフォント・フレーズ集）
                 else:

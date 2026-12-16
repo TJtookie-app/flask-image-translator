@@ -11,13 +11,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='look.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='geo.css', v=asset_v) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='earth.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='geo_modes.css', v=asset_v) }}">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <!-- 背景の世界地図（static/js/start_geo.js）。言語を選ぶと、その場所へ動く。位置情報は使わない -->
-    <canvas id="earth-bg" aria-hidden="true"></canvas><canvas id="earth-hl" aria-hidden="true"></canvas>
     <canvas id="geo-bg" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" aria-hidden="true"></canvas>
-    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}"{% if earth_url %} data-earth="{{ earth_url }}" data-earth-gl-js="{{ url_for('static', filename='js/earth_gl.js', v=asset_v) }}" data-earth-js="{{ url_for('static', filename='js/geo_earth.js', v=asset_v) }}"{% endif %}>{{ geo|tojson }}</script>
+    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <div class="start-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-5 my-6">
         <div class="space-y-3">
             <!-- 左にアイコン、右にタイトル・サブタイトル -->
@@ -53,10 +52,9 @@
                 </label>
             </fieldset>
 
-            <!-- List / Earth / Globe の3択（static/js/geo_modes.js）。Earth は、地球の画像があるときだけ。地図があるときだけ出る。選んだものは、この端末に覚えておく -->
-            <div id="geo-modes" class="geo-modes" role="radiogroup" aria-label="List / Earth / Globe" data-key="tl_geo_mode_v1">
+            <!-- List / Globe の2択（static/js/geo_modes.js）。地図があるときだけ出る。選んだものは、この端末に覚えておく -->
+            <div id="geo-modes" class="geo-modes" role="radiogroup" aria-label="List / Globe" data-key="tl_geo_mode_v1">
                 <button type="button" role="radio" aria-checked="true" data-mode="list" class="geo-mode"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-list" aria-hidden="true"></i> List</button>
-                {% if earth_url %}<button type="button" role="radio" aria-checked="false" data-mode="earth" class="geo-mode"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Earth</button>{% endif %}
                 <button type="button" role="radio" aria-checked="false" data-mode="globe" class="geo-mode"><span class="geo-dot" aria-hidden="true"></span><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> Globe</button>
             </div>
 
@@ -173,6 +171,5 @@
     <script src="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_explore.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_locate.js', v=asset_v) }}"></script>
-    <script src="{{ url_for('static', filename='js/earth_mode.js', v=asset_v) }}"></script>
 </body>
 </html>
