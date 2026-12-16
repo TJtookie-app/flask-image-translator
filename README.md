@@ -196,6 +196,12 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.47 の変更
+
+- 翻訳画面の背景の世界地図を、ライト配色でも出すように（今までは、ダークだけ）。地図の絵を濃い青に染め（`opts.mapTint`、`geo_map.js`）、翻訳先の国は濃いオレンジで光らせる（`opts.hl`、`geo_countries.js`）。ダークの見た目はそのまま。配色を切り替えると、すぐ追従する。
+- 高コントラスト・設定「背景の地図」オフでは、今までどおり出さない。
+- 変更: `static/js/bg_map.js`（`paint()`）、`static/bgmap.css`（ライトを隠す行を削除）。テスト: `tests/e2e_v11747.py`、`e2e_v11738` と `test_v11738` を更新。
+
 ## v1.17.46 の変更
 
 - ロゴの羽根（TOOKIE の「I」）を、右に12度傾けた（`static/look.css` の `.tk-i`）。

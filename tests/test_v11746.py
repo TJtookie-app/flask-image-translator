@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def test_version():
-    assert APP_VERSION == "1.17.46"
+    assert APP_VERSION == "1.17.47"
 
 
 def test_feather_tilt():

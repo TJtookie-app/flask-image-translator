@@ -13,7 +13,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.46"
+    assert APP_VERSION == "1.17.47"
 
 
 def test_logo_word_component():

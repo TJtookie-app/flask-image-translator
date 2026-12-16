@@ -1,5 +1,5 @@
 // 翻訳画面の背景の世界地図（v1.17.38）: 薄い地図を後ろに敷き、翻訳先の言語を変えると、その国へゆっくり動いて、国境線を光らせる。
-// 赤いピンは出さない。地図は薄く（文字の読みやすさを変えない）。ライト配色・高コントラスト・「背景の地図」をオフにしたときは、出さない（読み込みもしない）。
+// 赤いピンは出さない。地図は薄く（文字の読みやすさを変えない）。高コントラスト・「背景の地図」をオフにしたときは、出さない（ライト配色は、v1.17.47 から出す。濃い青に染める）（読み込みもしない）。
 // 言語の選びは別の画面（/select-language）なので、前回の場所を sessionStorage に覚えておき、そこから動かす。位置情報は使わない。
 (function () {
     const canvas = document.getElementById('bg-map'), dataEl = document.getElementById('bg-map-data');
@@ -18,9 +18,16 @@
         started = true;
         loadJs(dataEl.dataset.mapJs).then(() => loadJs(dataEl.dataset.countriesJs)).then(run).catch(() => { started = false; });
     }
+    const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+    function paint() {                                  // 配色に合わせて、地図の濃さ・色を決める（ダーク: 薄い青い地図＋黄の国境線。ライト: 濃い青に染めた地図＋濃いオレンジ）
+        const M = window.GeoMap; if (!M) return;
+        if (isLight()) Object.assign(M.opts, { mapAlpha: 0.65, mapTint: 'rgba(20, 50, 100, .8)', hlFill: 0.3, hlStroke: 1, glow: 0, hl: '200, 90, 0' });
+        else Object.assign(M.opts, { mapAlpha: 0.28, mapTint: '', hlFill: 0.1, hlStroke: 0.85, glow: 7, hl: '251, 191, 36' });
+        M.redraw();
+    }
     function run() {
         const M = window.GeoMap, C = window.GeoCountries;
-        Object.assign(M.opts, { mapAlpha: 0.28, hlFill: 0.1, hlStroke: 0.85, glow: 7 });
+        paint();
         canvas.dataset.src = dataEl.dataset.src;
         M.init(canvas, () => ({ x: 0.5, y: 0.5 }));
         const from = last() || (entry ? { lat: entry[0], lon: entry[1] } : { lat: 25, lon: 20 });
@@ -36,5 +43,5 @@
     let armed = false;                                  // 読み込みが終わるまでは、設定の変更（起動時の適用も含む）では始めない
     const go = () => setTimeout(() => { armed = true; if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 }); else start(); }, 400);   // 開いてすぐの操作を邪魔しない
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-    document.addEventListener('tl:settings', () => { if (armed && !started && !hidden()) start(); });   // 設定で、あとから表示にしたとき
+    document.addEventListener('tl:settings', () => { if (armed && !started && !hidden()) start(); else if (started) paint(); });   // 設定で、あとから表示にしたとき
 })();

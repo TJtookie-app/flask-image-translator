@@ -73,9 +73,8 @@ with sync_playwright() as p:
     s = pg.evaluate("GeoMap.state()")
     check("動きを減らす設定では、すぐ着く（ポルトガル/ブラジル側）", s["lon"] < 0 or s["lon"] > 300 or abs(s["lon"] + 8) < 15, s)
     ctx.close()
-    # 5) 出さない場合: ライト配色・高コントラスト・設定でオフ（地図を読み込みもしない）
-    for label, setup in (("ライト配色", "localStorage.setItem('tl_settings_v1', JSON.stringify({theme: 'light'}))"),
-                         ("高コントラスト", "localStorage.setItem('tl_settings_v1', JSON.stringify({contrast: true}))"),
+    # 5) 出さない場合: 高コントラスト・設定でオフ（ライト配色は v1.17.47 から出す）（地図を読み込みもしない）
+    for label, setup in (("高コントラスト", "localStorage.setItem('tl_settings_v1', JSON.stringify({contrast: true}))"),
                          ("設定でオフ", "localStorage.setItem('tl_settings_v1', JSON.stringify({bgmap: false}))")):
         ctx, pg, errs = new()
         reqs = []; pg.on("request", lambda r: reqs.append(r.url))

@@ -62,8 +62,9 @@
         const k = v.s * v.dpr;
         const o = v.o || {};
         ctx.lineJoin = 'round'; ctx.lineWidth = 1.6 / v.s;
-        ctx.fillStyle = 'rgba(251, 191, 36, ' + o.hlFill + ')'; ctx.strokeStyle = 'rgba(251, 191, 36, ' + o.hlStroke + ')';
-        if (o.glow) { ctx.shadowColor = 'rgba(251, 191, 36, .85)'; ctx.shadowBlur = o.glow * v.dpr; }   // 国境線のまわりを光らせる
+        const rgb = o.hl || '251, 191, 36';                  // 光らせる色（ライト配色は、濃いオレンジ）
+        ctx.fillStyle = 'rgba(' + rgb + ', ' + o.hlFill + ')'; ctx.strokeStyle = 'rgba(' + rgb + ', ' + o.hlStroke + ')';
+        if (o.glow) { ctx.shadowColor = 'rgba(' + rgb + ', .85)'; ctx.shadowBlur = o.glow * v.dpr; }   // 国境線のまわりを光らせる
         want.forEach((code) => {
             const c = countries[code]; if (!c) return;
             const p = pathOf(c);

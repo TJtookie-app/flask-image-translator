@@ -25,7 +25,7 @@ def _bg(html):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.46"
+    assert APP_VERSION == "1.17.47"
 
 
 def test_start_subtitle_stays_on_one_line():
@@ -55,8 +55,9 @@ def test_background_map_rules():
         assert bad not in js, bad                          # 送らない・長く保存しない（sessionStorage に前回の場所だけ）
     assert "mapAlpha: 0.28" in js                          # 薄め 28%（ユーザー決定）
     css = _read("static", "bgmap.css")
-    for k in ("data-theme=light", "data-contrast=high", "data-bgmap=off", "pointer-events: none", "z-index: -1"):
+    for k in ("data-contrast=high", "data-bgmap=off", "pointer-events: none", "z-index: -1"):
         assert k in css, k
+    assert "data-theme=light" not in css                    # ライト配色でも出す（v1.17.47）
 
 
 def test_setting_toggle_and_labels():

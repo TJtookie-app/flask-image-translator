@@ -10,7 +10,7 @@
     let getFocus = null, raf = 0, last = 0, refocusPending = false;
     const cur = { lat: 20, lon: 0, scale: 6.5 }, goal = { lat: 20, lon: 0, scale: 6.5 };
     const layers = [], frameCbs = [];
-    const opts = { mapAlpha: 1, hlFill: 0.30, hlStroke: 0.9, glow: 0 };   // 地図の濃さ、国の色の強さ、国境線の光（翻訳画面は、地図を薄く、国境線だけ光らせる）
+    const opts = { mapAlpha: 1, hlFill: 0.30, hlStroke: 0.9, glow: 0, mapTint: '', hl: '251, 191, 36' };   // 地図の濃さ、国の色の強さ、国境線の光（翻訳画面は、地図を薄く、国境線だけ光らせる）
 
     const wrap = (d) => ((d + 540) % 360 + 360) % 360 - 180;   // 角度の差を -180〜180 にする（太平洋をまたぐときは、近いほうを回る）
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -43,6 +43,10 @@
                 const w = Math.min(rem, 360 - uu);
                 ctx.drawImage(img, uu * k, syA, w * k, syB - syA, x * s * dpr, dy, w * s * dpr, dh);
                 x += w; rem -= w; uu = 0;
+            }
+            if (opts.mapTint) {                                // 地図の絵だけを染める（ライト配色: 明るい青を、濃い青へ。v1.17.47）
+                ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = 1; ctx.fillStyle = opts.mapTint;
+                ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalCompositeOperation = 'source-over';
             }
         }
         ctx.globalAlpha = 1;
