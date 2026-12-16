@@ -13,7 +13,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.44"
+    assert APP_VERSION == "1.17.45"
 
 
 def test_js_rules():

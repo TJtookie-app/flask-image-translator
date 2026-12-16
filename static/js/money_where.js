@@ -56,14 +56,25 @@ function mOption(value, text) {
     return o;
 }
 
+let mEnNames;   // 通貨の英語名（検索用。画面の言語が日本語などでも「euro」「dollar」で探せる。v1.17.45）
+function mCurEn(code) {
+    if (mEnNames === undefined) { try { mEnNames = new Intl.DisplayNames(['en'], { type: 'currency' }); } catch (e) { mEnNames = null; } }
+    try { return (mEnNames && mEnNames.of(code)) || ''; } catch (e) { return ''; }
+}
+function mCurOption(c) {
+    const o = mOption(c, c + ' ' + mCurName(c));
+    const en = mCurEn(c); if (en) o.dataset.search = en;
+    return o;
+}
+
 function mFillCurrencySelect(sel, current, firstCodes) {
     const all = mAllCodes();
     const first = [...new Set(firstCodes)].filter(c => all.includes(c));
     sel.replaceChildren();
-    first.forEach(c => sel.appendChild(mOption(c, c + ' ' + mCurName(c))));
+    first.forEach(c => sel.appendChild(mCurOption(c)));
     if (first.length) sel.appendChild(Object.assign(mOption('', '──────────'), { disabled: true }));
-    all.filter(c => !first.includes(c)).forEach(c => sel.appendChild(mOption(c, c + ' ' + mCurName(c))));
-    if (current && !all.includes(current)) sel.insertBefore(mOption(current, current + ' ' + mCurName(current)), sel.firstChild);
+    all.filter(c => !first.includes(c)).forEach(c => sel.appendChild(mCurOption(c)));
+    if (current && !all.includes(current)) sel.insertBefore(mCurOption(current), sel.firstChild);
     sel.value = current;
     if (sel.dataset.csPlaceholder && typeof ComboSelect !== 'undefined') ComboSelect.attach(sel);   // 検索できる一覧（v1.17.41）
 }

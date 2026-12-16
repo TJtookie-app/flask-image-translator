@@ -25,7 +25,7 @@ def _bg(html):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.44"
+    assert APP_VERSION == "1.17.45"
 
 
 def test_start_subtitle_stays_on_one_line():

@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def test_version():
-    assert APP_VERSION == "1.17.44"
+    assert APP_VERSION == "1.17.45"
 
 
 def test_earth_files_gone():

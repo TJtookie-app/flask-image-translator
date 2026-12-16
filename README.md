@@ -196,6 +196,10 @@ JSは、`templates/components/scripts.html`（と `offline.html`）に書いた�
 - 配信する外部のサイトは、ほかにない（通貨画面の「現在地で判定」を押したときの逆引き API と、為替の出典リンクだけ）。
 - テスト: `tests/test_v180.py`、`python tests/e2e_v180.py`（外部へのアクセスがゼロ・圏外でも崩れない・320px 特大）
 
+## v1.17.45 の変更
+
+- 通貨の検索（オフライン画面の換算元・換算先・自国通貨）を、英語名でもできるように。画面が日本語でも「euro」「dollar」「yen」「pound」で探せる（日本語名・コードも今までどおり）。`money_where.js` の `mCurEn()` / `mCurOption()` が、各項目の `data-search` に英語名を入れる。テスト: `tests/e2e_v11745.py`。
+
 ## v1.17.44 の変更
 
 - Earth（丸い地球の背景）をやめた。全体の翻訳機のデザインに合わないため。切り替えは「List / Globe」の2つのラジオボタンに。
