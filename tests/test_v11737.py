@@ -13,7 +13,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.45"
+    assert APP_VERSION == "1.17.46"
 
 
 def test_location_used_only_in_geo_locate_on_button_press():
