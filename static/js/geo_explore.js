@@ -37,13 +37,14 @@
 
     // ---- タップした場所の候補（その国で使われる言語を先に。なければ、近い言語） ----
     const candidates = (lat, lon, code) => window.GeoCands.find(S.GEO, S.names, lat, lon, code);
-    function showChips(list) {
+    function showChips(list, code) {
         chips.replaceChildren();
         list.forEach((n) => {
             const b = S.btnOf(n); if (!b) return;
             const c = b.cloneNode(true);
             c.classList.remove('start-opt', 'is-picked'); c.classList.add('geo-chip'); c.removeAttribute('data-search');
             if (n === S.picked()) c.classList.add('is-picked');
+            if (code && window.LangShare) window.LangShare.tag(c, code, n);   // その国での割合（lang_share.js）
             chips.appendChild(c);
         });
         chips.scrollLeft = 0;
@@ -56,7 +57,9 @@
         tapPt = pt;
         C.setHighlight(code ? [code] : []);
         setMark(pt.lat, pt.lon, code ? flagOfCode(code) : '', code ? C.name(code) : '');
-        showChips(candidates(pt.lat, pt.lon, code));
+        const L = window.LangShare, show = () => showChips(L && code ? L.merge(code, candidates(pt.lat, pt.lon, code), (n) => !!S.btnOf(n)) : candidates(pt.lat, pt.lon, code), code);
+        show();
+        if (L && code && !L.ready()) L.load().then(() => { if (tapPt === pt && !S.picked()) show(); });   // 割合のデータが、まだ読めていなかったとき
     }
     T.onTap((x, y) => selectPoint(M.unproject(x, y)));
     // geo_locate.js（「Near me」）が使う入口。押されたときだけ、現在地が渡される

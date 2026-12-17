@@ -50,7 +50,7 @@
         mark.style.display = 'block';
         mark.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
     }
-    function showChips(list) {
+    function showChips(list, code) {
         chips.replaceChildren();
         list.forEach((n) => {
             const b = document.createElement('button'), f = document.createElement('span'), a = document.createElement('span'), e = document.createElement('span');
@@ -58,6 +58,7 @@
             f.className = 'fl'; f.textContent = info[n].flag; a.className = 'lg-n'; a.textContent = info[n].native; e.className = 'lg-e'; e.textContent = n;
             b.append(f, a, e);
             if (n === current()) b.classList.add('is-picked');
+            if (code && window.LangShare) window.LangShare.tag(b, code, n);   // その国での割合（lang_share.js）
             chips.appendChild(b);
         });
         chips.scrollLeft = 0;
@@ -77,7 +78,9 @@
         tapPt = pt;
         C.setHighlight(code ? [code] : []);
         setMark(pt.lat, pt.lon, GC.flagOfCode(code), code ? C.name(code) : '');
-        showChips(GC.find(GEO, names, pt.lat, pt.lon, code));
+        const L = window.LangShare, show = () => showChips(L && code ? L.merge(code, GC.find(GEO, names, pt.lat, pt.lon, code), (n) => !!info[n]) : GC.find(GEO, names, pt.lat, pt.lon, code), code);
+        show();
+        if (L && code && !L.ready()) L.load().then(() => { if (tapPt === pt) show(); });
     }
     chips.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.geo-chip'); if (b) choose(b.value); });
 

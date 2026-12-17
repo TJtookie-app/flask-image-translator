@@ -1,6 +1,6 @@
 // 表示・翻訳の設定（丁寧さ・読み方・文字サイズ・配色）。この端末の localStorage に保存する
 const SKEY = 'tl_settings_v1';
-const SETTING_DEFAULTS = { formality: 'auto', rate: 'normal', voices: {}, pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, bgmap: true, globe: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
+const SETTING_DEFAULTS = { formality: 'auto', rate: 'normal', voices: {}, pron: true, fs: 'm', theme: 'dark', contrast: false, tm: true, bgmap: true, globe: true, keep: true, autoModel: false, ofFb: false, ofMem: false, ofShort: false, ofPriv: false, ofVer: 2 };
 const SETTING_CHOICES = { formality: ['auto', 'natural', 'literal', 'formal', 'business', 'slang'], rate: ['slow', 'normal', 'fast'], fs: ['m', 'l', 'xl'], theme: ['dark', 'light', 'auto'] };
 
 function loadSettings() {
@@ -15,6 +15,7 @@ function loadSettings() {
         if (typeof saved.contrast === 'boolean') st.contrast = saved.contrast;
         if (typeof saved.tm === 'boolean') st.tm = saved.tm;                      // 翻訳メモリーを使う（既定: 使う）
         if (typeof saved.bgmap === 'boolean') st.bgmap = saved.bgmap;             // 背景の地図（v1.17.38。既定: 出す）
+        if (typeof saved.keep === 'boolean') st.keep = saved.keep;                // 開き直したとき、入力を残す（v1.17.48。既定: 残す）
         if (typeof saved.globe === 'boolean') st.globe = saved.globe;             // 地球モード（v1.17.39。既定: 使える）
         if (typeof saved.autoModel === 'boolean') st.autoModel = saved.autoModel;   // オフライン翻訳のモデルを、自動でダウンロード（既定: しない）
         // オフライン優先（v1.16.5）。v1.17.1 で、すべて既定 OFF に。ofVer が 2 でない（v1.16.5 のとき保存された）値は使わず、OFF からやり直す
@@ -73,6 +74,8 @@ function renderSettings() {
     if (bgm) bgm.checked = st.bgmap !== false;
     const glb = document.getElementById('set-globe');
     if (glb) glb.checked = st.globe !== false;
+    const kp = document.getElementById('set-keep');
+    if (kp) kp.checked = st.keep !== false;
 }
 
 function bindSettings() {
@@ -114,6 +117,13 @@ function bindSettings() {
         st.globe = glb.checked;
         saveSettings(st);
         applySettings(st);
+    });
+    const kp = document.getElementById('set-keep');            // 入力を残す（draft.js）。オフにしたら、保存済みの下書きもすぐ消す
+    if (kp) kp.addEventListener('change', () => {
+        const st = loadSettings();
+        st.keep = kp.checked;
+        saveSettings(st);
+        document.dispatchEvent(new Event('tl:keep'));
     });
     try {   // 「自動」のとき、端末の設定が変わったら、すぐ反映する
         const mq = window.matchMedia('(prefers-color-scheme: light)');

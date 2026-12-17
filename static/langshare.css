@@ -1,0 +1,19 @@
+/* 国ごとの「使われる言語と割合」（v1.17.48。static/js/lang_share.js）。start 画面・言語選び・Globe の候補（下の帯）で共通 */
+.ls-row { position: relative; display: block; width: 100%; padding: .5rem .7rem; text-align: start; overflow: hidden; }
+.ls-in { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: .5rem; row-gap: .3rem; min-width: 0; }
+.ls-in .fl { font-size: 1.05rem; }
+.ls-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 600; color: #e2e8f0; grid-column: 2; }
+.ls-in:not(:has(.fl)) .ls-name { grid-column: 1 / 3; }
+.ls-pct { font-size: .85rem; font-weight: 700; color: #a5b4fc; font-variant-numeric: tabular-nums; grid-column: 3; }
+.ls-bar { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .22); position: relative; overflow: hidden; }
+.ls-bar::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--w, 0%); border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a78bfa); }
+.ls-off { opacity: .6; cursor: default; }
+.ls-off .ls-bar::before { background: rgba(148, 163, 184, .6); }
+.ls-note { margin: .25rem 0 0; font-size: .68rem; line-height: 1.35; color: #94a3b8; }
+label.ls-row:has(input:checked), .ls-row.is-picked { border-color: #818cf8; background-color: rgba(67, 56, 202, .38); box-shadow: 0 0 0 1px #818cf8 inset; }
+/* Globe の候補（下の帯）の割合 */
+.geo-chip .ls-chip-pct { display: block; margin-top: .1rem; font-size: .72rem; font-weight: 700; color: #a5b4fc; font-variant-numeric: tabular-nums; }
+html[data-theme=light] .ls-name { color: #1f2937; }
+html[data-theme=light] .ls-pct, html[data-theme=light] .geo-chip .ls-chip-pct { color: #4338ca; }
+html[data-theme=light] .ls-note { color: #64748b; }
+html[data-theme=light] .ls-bar { background: rgba(100, 116, 139, .2); }

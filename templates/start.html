@@ -12,11 +12,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='geo.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='geo_modes.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='langshare.css', v=asset_v) }}">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <!-- 背景の世界地図（static/js/start_geo.js）。言語を選ぶと、その場所へ動く。位置情報は使わない -->
     <canvas id="geo-bg" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" aria-hidden="true"></canvas>
-    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
+    <script id="geo-data" type="application/json" data-current="{{ current or '' }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}" data-share="{{ url_for('static', filename='geo/lang_share.json', v=asset_v) }}">{{ geo|tojson }}</script>
     <div class="start-card max-w-md w-full bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl space-y-5 my-6">
         <div class="space-y-3">
             <!-- 左にアイコン、右にタイトル・サブタイトル -->
@@ -169,6 +170,7 @@
     <script src="{{ url_for('static', filename='js/geo_modes.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/start_geo.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/lang_share.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_explore.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/geo_locate.js', v=asset_v) }}"></script>
 </body>

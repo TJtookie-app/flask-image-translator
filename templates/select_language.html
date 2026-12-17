@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='geo.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='langglobe.css', v=asset_v) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='geo_modes.css', v=asset_v) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='langshare.css', v=asset_v) }}">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4">
     <canvas id="geo-bg" aria-hidden="true"></canvas>
@@ -105,6 +106,7 @@
             document.querySelectorAll('#all-group .region-group').forEach(g => g.classList.toggle('hidden', !g.querySelector('.lang-opt:not(.hidden)')));   // 1つも出ない地域は、見出しも隠す
             const recent = document.getElementById('recent-group');
             if (recent) recent.classList.toggle('hidden', !!q);   // 検索中は「最近」を隠す
+            document.querySelectorAll('.ls-group').forEach(g => g.classList.toggle('hidden', !!q));   // 国の言語（割合つき）も隠す（同じ言語が2回出ないように）
             document.getElementById('no-results').classList.toggle('hidden', shown > 0);
         });
         // 選択済みの項目が見える位置までスクロール
@@ -119,8 +121,9 @@
         <p id="geo-hint" class="geo-hint"><i class="fa-solid fa-hand-pointer"></i></p>
         <div id="geo-chips" class="geo-chips"></div>
     </div>
-    <script id="geo-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-touch-js="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}" data-cands-js="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}">{{ geo|tojson }}</script>
+    <script id="geo-data" type="application/json" data-src="{{ url_for('static', filename='world_map.webp', v=asset_v) }}" data-map-js="{{ url_for('static', filename='js/geo_map.js', v=asset_v) }}" data-countries-js="{{ url_for('static', filename='js/geo_countries.js', v=asset_v) }}" data-touch-js="{{ url_for('static', filename='js/geo_touch.js', v=asset_v) }}" data-cands-js="{{ url_for('static', filename='js/geo_cands.js', v=asset_v) }}" data-countries="{{ url_for('static', filename='geo/countries.json', v=asset_v) }}" data-share="{{ url_for('static', filename='geo/lang_share.json', v=asset_v) }}" data-tz="{{ url_for('static', filename='geo/tz_country.json', v=asset_v) }}" data-ls-title="{{ ui.ls_title }}" data-ls-note="{{ ui.ls_note }}">{{ geo|tojson }}</script>
     <script src="{{ url_for('static', filename='js/geo_modes.js', v=asset_v) }}"></script>
+    <script src="{{ url_for('static', filename='js/lang_share.js', v=asset_v) }}"></script>
     <script src="{{ url_for('static', filename='js/lang_globe.js', v=asset_v) }}"></script>
 </body>
 </html>

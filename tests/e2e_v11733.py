@@ -28,7 +28,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new(langs="['ja-JP','ja','en-US','en']")
     pg.goto(B + "/start"); pg.wait_for_timeout(900)
     check("body.has-geo", pg.evaluate("document.body.classList.contains('has-geo')"))
-    check("おすすめ（日本）", pg.evaluate("[...document.querySelectorAll('.rec-opt')].map(e => e.value)") == ["Japanese", "English"], pg.evaluate("[...document.querySelectorAll('.rec-opt')].map(e => e.value)"))
+    check("おすすめ（日本）", pg.evaluate("[...document.querySelectorAll('.rec-group:not(.ls-group) .rec-opt')].map(e => e.value)") == ["Japanese", "English"], pg.evaluate("[...document.querySelectorAll('.rec-group:not(.ls-group) .rec-opt')].map(e => e.value)"))
     check("ピンの旗は日本", pg.inner_text("#geo-pin .geo-flag") == "🇯🇵" and pg.inner_text("#geo-pin .geo-label") == "日本語")
     check("地図が描かれている（透明でない点がある）", pg.evaluate("(() => { const c = document.getElementById('geo-bg'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4000) if (d[i] > 0) return true; return false; })()"))
     check("全言語は、これまでどおり100個", pg.evaluate("document.querySelectorAll('.start-opt').length") == 100)
@@ -59,13 +59,13 @@ with sync_playwright() as p:
     check("スクロールで旗が変わる", pg.inner_text("#geo-pin .geo-flag") != before)
     # 二段階: 1回目のタップは「選ぶ」だけ（決定しない）。✓ と、決定の帯が出る。地図のピンがその場所へ
     pg.fill("#start-search", ""); pg.evaluate("document.querySelector('#start-grid').scrollTop = 0"); pg.wait_for_timeout(300)
-    pg.click(".rec-opt[value='English']"); pg.wait_for_timeout(300)
+    pg.click(".rec-group:not(.ls-group) .rec-opt[value='English']"); pg.wait_for_timeout(300)
     check("1回目のタップでは、決定しない", pg.url.endswith("/start"))
     check("選んだカードに ✓（おすすめと下の一覧の両方）", pg.evaluate("document.querySelectorAll('.is-picked').length") == 2 and pg.evaluate("[...document.querySelectorAll('.is-picked')].every(e => e.value === 'English')"))
     check("決定の帯が出る", pg.is_visible("#geo-confirm") and pg.inner_text(".geo-c-name") == "English")
     check("ピンがアメリカに", pg.inner_text("#geo-pin .geo-flag") == "🇺🇸")
     # 別の言語を選びなおせる（✓ は1か所だけ）
-    pg.click(".rec-opt[value='Japanese']"); pg.wait_for_timeout(200)
+    pg.click(".rec-group:not(.ls-group) .rec-opt[value='Japanese']"); pg.wait_for_timeout(200)
     check("選びなおすと、✓ が移る", pg.evaluate("[...new Set([...document.querySelectorAll('.is-picked')].map(e => e.value))]") == ["Japanese"] and pg.inner_text(".geo-c-name") == "Japanese")
     # スクロールしても、選んだあとは、ピンが動かない
     pg.evaluate("document.querySelector('#start-grid').scrollTop = 1500"); pg.wait_for_timeout(600)
@@ -78,13 +78,13 @@ with sync_playwright() as p:
     # 2) 端末の言語が1つだけ: English も並べる。タイムゾーンから国を決める（ブラジル）
     ctx, pg, errs = new(locale="pt-BR", tz="America/Sao_Paulo", langs="['pt-BR']")
     pg.goto(B + "/start"); pg.wait_for_timeout(900)
-    recs = pg.evaluate("[...document.querySelectorAll('.rec-opt')].map(e => e.value)")
+    recs = pg.evaluate("[...document.querySelectorAll('.rec-group:not(.ls-group) .rec-opt')].map(e => e.value)")
     check("おすすめ（ブラジル）は Portuguese が先頭", recs[:1] == ["Portuguese"] and "English" in recs, recs)
     check("エラーなし（ブラジル）", not errs, errs); ctx.close()
     # 3) 香港: 繁体字・広東語が候補に入る。台湾の言語設定
     ctx, pg, errs = new(locale="zh-HK", tz="Asia/Hong_Kong", langs="['zh-HK','en-US']")
     pg.goto(B + "/start"); pg.wait_for_timeout(900)
-    recs = pg.evaluate("[...document.querySelectorAll('.rec-opt')].map(e => e.value)")
+    recs = pg.evaluate("[...document.querySelectorAll('.rec-group:not(.ls-group) .rec-opt')].map(e => e.value)")
     check("おすすめ（香港）に 繁体字と広東語", "Chinese (Traditional)" in recs and "Cantonese" in recs, recs)
     ctx.close()
     # 4) 国旗の絵文字が無い言語（ウイグル語）は、ピンの中が赤い点になる

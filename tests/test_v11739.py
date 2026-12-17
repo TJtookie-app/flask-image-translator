@@ -13,7 +13,7 @@ def _read(*p):
 
 
 def test_version():
-    assert APP_VERSION == "1.17.47"
+    assert APP_VERSION == "1.17.48"
 
 
 def test_js_rules():
@@ -32,7 +32,7 @@ def test_picker_has_globe_ui():
             assert k in html, (t, k)
         assert '"Japanese":[' in html.replace(" ", "")                # 言語ごとの座標と国コード
         # 地図のコードは、最初のページには入れない（Globe を開いたときに読み込む）。入口の lang_globe.js だけ
-        assert html.count('<script src="') == 3                       # lang_voice.js・geo_modes.js・lang_globe.js（地図のコードは、まだ入れない）
+        assert html.count('<script src="') == 4                       # lang_voice.js・geo_modes.js・lang_share.js・lang_globe.js（地図のコードは、まだ入れない）
     # 確定ボタンは、フォームの外に出しても送れるよう form 属性つき
     assert html.index('id="lang-form"') < html.index('id="lang-confirm"')
 

@@ -84,7 +84,8 @@
             box.appendChild(c);
         });
         sec.appendChild(h); sec.appendChild(box);
-        grid.insertBefore(sec, grid.firstChild);
+        const ls = grid.querySelector('.ls-group');           // 国の言語（割合つき。lang_share.js）が先に出ていれば、その下に
+        grid.insertBefore(sec, ls ? ls.nextSibling : grid.firstChild);
         return sec;
     }
 
@@ -154,8 +155,7 @@
     const search = document.getElementById('start-search');
     if (search) search.addEventListener('input', () => {
         const q = search.value.trim();
-        const rec = grid.querySelector('.rec-group');
-        if (rec) rec.classList.toggle('hidden', !!q);          // 検索中は、おすすめを隠す（同じ言語が2回出ないように）
+        grid.querySelectorAll('.rec-group').forEach((g) => g.classList.toggle('hidden', !!q));   // 検索中は、おすすめ・国の言語（割合つき）を隠す（同じ言語が2回出ないように）
         later(() => { const f = grid.querySelector('.start-opt:not(.hidden)'); if (f && q && !picked) fly(f.value); });
     });
 
